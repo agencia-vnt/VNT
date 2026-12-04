@@ -4,11 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { mdxComponents } from "@/components/mdx";
+import { ProjectWebPreview } from "@/components/project-web-preview";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
+import { getProjectPreview } from "@/lib/project-previews";
 import { getAllProjects, getProject, isPublished } from "@/lib/projects";
 
 type PageParams = { params: Promise<{ locale: string; slug: string }> };
@@ -64,6 +66,7 @@ export default async function ProjectPage({ params }: PageParams) {
   const { title, client, year, summary, roles, stack, url, cover, coverAlt } =
     project.frontmatter;
   const { kind, scope } = project.frontmatter;
+  const preview = getProjectPreview(slug);
   const projects = await getAllProjects(locale);
   const currentIndex = projects.findIndex((item) => item.slug === slug);
   const nextProject =
@@ -105,7 +108,7 @@ export default async function ProjectPage({ params }: PageParams) {
           ))}
         </dl>
 
-        {url ? (
+        {url && !preview ? (
           <div className="mt-8">
             <a
               href={url}
@@ -119,7 +122,16 @@ export default async function ProjectPage({ params }: PageParams) {
         ) : null}
       </Container>
 
-      {cover ? (
+      {preview ? (
+        <Container className="mt-14 md:mt-20">
+          <ProjectWebPreview
+            key={slug}
+            preview={preview}
+            client={client}
+            labels={dict.work.preview}
+          />
+        </Container>
+      ) : cover ? (
         <div className="mt-14 md:mt-20">
           <Container>
             <Image

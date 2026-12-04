@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import "@/app/globals.css";
 import { hostGrotesk } from "@/app/fonts";
 import { ContactAnalytics } from "@/components/contact-analytics";
+import { EmbeddedNavigation } from "@/components/embedded-navigation";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SignatureArrival } from "@/components/signature-arrival";
@@ -75,6 +76,7 @@ export default async function LocaleLayout({
             por pestaña, y nunca si el sistema pide menos movimiento. */}
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: script inline, sin datos del usuario, tiene que correr antes del primer pintado */}
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
+        <EmbeddedNavigation />
 
         {/* Sin JavaScript no hay IntersectionObserver, así que las
             animaciones de entrada nunca dispararían y el contenido quedaría

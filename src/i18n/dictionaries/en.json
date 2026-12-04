@@ -67,6 +67,15 @@
     "viewAll": "See all projects",
     "viewProject": "View project",
     "visitSite": "Visit the site",
+    "preview": {
+      "title": "Website",
+      "device": "Device",
+      "desktop": "Desktop",
+      "mobile": "Mobile",
+      "explore": "Explore website",
+      "showCapture": "View screenshot",
+      "openSite": "Open website"
+    },
     "empty": "We're putting these case studies together. In the meantime, get in touch and we'll walk you through the work.",
     "backToWork": "Back to work",
     "nextProject": "Next project",
