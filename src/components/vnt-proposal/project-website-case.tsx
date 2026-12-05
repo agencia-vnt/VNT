@@ -26,6 +26,20 @@ function subscribeMobile(callback: () => void) {
   return () => media.removeEventListener("change", callback);
 }
 
+const argenStoryPhotos = [
+  {
+    src: "/projects/argenpel/planta.jpg",
+    alt: { es: "Área de producción de Argen Pel", en: "Argen Pel’s production floor" },
+  },
+  {
+    src: "/projects/argenpel/catalogo.jpg",
+    alt: {
+      es: "Rollos de papel y bobinas de distintas líneas de Argen Pel",
+      en: "Paper rolls from different Argen Pel product lines",
+    },
+  },
+] as const;
+
 const copy = {
   es: {
     heading: "Sitio web",
@@ -288,12 +302,32 @@ export function ProjectWebsiteCase({
         {[
           [labels.brief, story.brief],
           [labels.solution, story.solution],
-        ].map(([heading, text]) => (
-          <div className="vp-case-grid vp-project-website-story-row" key={heading}>
-            <h3>{heading}</h3>
-            <p>{text}</p>
-          </div>
-        ))}
+        ].map(([heading, text], index) => {
+          const photo = argen ? argenStoryPhotos[index] : null;
+          return photo ? (
+            <div
+              className="vp-case-grid vp-project-website-story-row vp-project-story-with-photo"
+              key={heading}
+            >
+              <Image
+                src={photo.src}
+                width={1600}
+                height={956}
+                sizes="(max-width: 800px) 92vw, (max-width: 1500px) 37vw, 550px"
+                alt={photo.alt[locale]}
+              />
+              <div>
+                <h3>{heading}</h3>
+                <p>{text}</p>
+              </div>
+            </div>
+          ) : (
+            <div className="vp-case-grid vp-project-website-story-row" key={heading}>
+              <h3>{heading}</h3>
+              <p>{text}</p>
+            </div>
+          );
+        })}
         {stack.length || tools.length ? (
           <div className="vp-case-grid vp-project-website-story-row vp-project-website-tools">
             <h3>{labels.tools}</h3>
