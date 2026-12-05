@@ -29,7 +29,7 @@ test("an oversized company reports its field and skips delivery", async () => {
   const state = await submitContact(makeForm({ company: "x".repeat(201) }), {
     send: async () => {
       deliveries += 1;
-      return true;
+      return "sent";
     },
     onSubmitted: async () => {
       events += 1;
@@ -37,6 +37,7 @@ test("an oversized company reports its field and skips delivery", async () => {
   });
   assert.deepEqual(state, {
     status: "error",
+    submissionId: "",
     fieldErrors: { company: true },
     fieldValues: { ...baseValues, company: "x".repeat(200) },
   });
@@ -61,6 +62,7 @@ test("validation reports all invalid editable fields", async () => {
   );
   assert.deepEqual(state, {
     status: "error",
+    submissionId: "",
     fieldErrors: { name: true, email: true, message: true },
     fieldValues: { ...baseValues, name: "  ", email: "invalid", message: "short" },
   });
@@ -70,7 +72,7 @@ test("an unsupported locale gets a visible general error without delivery", asyn
   const state = await submitContact(makeForm({ locale: "fr" }), {
     send: async () => assert.fail("Only configured locales may reach the provider"),
   });
-  assert.deepEqual(state, { status: "error", fieldValues: baseValues });
+  assert.deepEqual(state, { status: "error", fieldValues: baseValues, submissionId: "" });
 });
 
 test("accepted delivery trims inputs and only then records the locale", async () => {
@@ -86,7 +88,7 @@ test("accepted delivery trims inputs and only then records the locale", async ()
     {
       send: async (submission) => {
         calls.push(["delivery", submission]);
-        return true;
+        return "sent";
       },
       onSubmitted: async (...properties) => {
         calls.push(["analytics", ...properties]);
@@ -109,26 +111,57 @@ test("accepted delivery trims inputs and only then records the locale", async ()
   ]);
 });
 
-test("a provider rejection preserves original input without recording a submission", async () => {
+test("a delivery failure preserves the draft and retry ID and reports the logged reference", async () => {
   const originalMessage = "  Please preserve my original message.  ";
-  const state = await submitContact(makeForm({ message: originalMessage }), {
-    send: async () => false,
-    onSubmitted: async () => assert.fail("Rejected mail must not count as submitted"),
-  });
-  assert.deepEqual(state, {
-    status: "error",
-    fieldValues: { ...baseValues, message: originalMessage },
-  });
+  const submissionId = "050ae10f-6ebe-4718-9b78-8134528fc80a";
+  const formData = makeForm({ message: originalMessage, submissionId });
+  const references = new Set();
+  let events = 0;
+  for (const reason of ["unavailable", "uncertain", "limited"]) {
+    let reference;
+    const state = await submitContact(formData, {
+      send: async (_submission, id, logReference) => {
+        assert.equal(id, submissionId);
+        reference = logReference;
+        return reason;
+      },
+      onSubmitted: async () => {
+        events++;
+      },
+    });
+    assert.match(reference, /^[0-9a-f-]{36}$/);
+    references.add(reference);
+    assert.deepEqual(state, {
+      status: "error",
+      submissionId,
+      fieldValues: { ...baseValues, message: originalMessage },
+      deliveryError: { reason, reference },
+    });
+  }
+  assert.equal(references.size, 3);
+  assert.equal(events, 0);
 });
 
-test("a provider exception returns an error without recording a submission", async () => {
+test("an unexpected delivery exception logs only its reference and reports uncertainty", async (t) => {
+  const log = t.mock.method(console, "error", () => {});
+  let events = 0;
   const state = await submitContact(makeForm(), {
     send: async () => {
       throw new Error("Simulated provider outage");
     },
-    onSubmitted: async () => assert.fail("Failed mail must not count as submitted"),
+    onSubmitted: async () => {
+      events++;
+    },
   });
-  assert.deepEqual(state, { status: "error", fieldValues: baseValues });
+  assert.equal(state.status, "error");
+  assert.equal(state.submissionId, "");
+  assert.deepEqual(state.fieldValues, baseValues);
+  assert.equal(state.deliveryError.reason, "uncertain");
+  assert.deepEqual(log.mock.calls[0].arguments, [
+    "[contacto]",
+    { reference: state.deliveryError.reference, code: "unexpected_delivery_error" },
+  ]);
+  assert.equal(events, 0);
 });
 
 test("analytics failure preserves accepted delivery", async () => {
@@ -136,7 +169,7 @@ test("analytics failure preserves accepted delivery", async () => {
   const state = await submitContact(makeForm(), {
     send: async () => {
       accepted = true;
-      return true;
+      return "sent";
     },
     onSubmitted: async () => {
       assert.equal(accepted, true);
@@ -152,7 +185,7 @@ test("valid boundary lengths and an omitted company are accepted", async () => {
   const state = await submitContact(formData, {
     send: async (submission) => {
       assert.equal(submission.company, undefined);
-      return true;
+      return "sent";
     },
   });
   assert.deepEqual(state, { status: "success" });
@@ -170,6 +203,7 @@ test("oversized fields are rejected and values returned to the form are bounded"
   );
   assert.deepEqual(state, {
     status: "error",
+    submissionId: "",
     fieldErrors: { name: true, email: true, company: true, message: true },
     fieldValues: {
       name: "n".repeat(200),
@@ -189,6 +223,7 @@ test("file inputs are rejected and never become text field defaults", async () =
   });
   assert.deepEqual(state, {
     status: "error",
+    submissionId: "",
     fieldErrors: { message: true },
     fieldValues: {
       name: "Ada",

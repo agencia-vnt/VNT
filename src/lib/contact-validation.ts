@@ -1,5 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import type { ContactField, ContactState } from "./contact";
+import type { ContactDeliveryIssue, ContactField, ContactState } from "./contact";
 
 const fieldLimits = { name: 200, email: 254, company: 200, message: 5000 } as const;
 
@@ -14,8 +15,11 @@ const contactSchema = z.object({
 export type ContactSubmission = z.infer<typeof contactSchema>;
 
 type ContactDelivery = {
-  /** Sólo devuelve true cuando el proveedor acepta el correo. */
-  send: (submission: ContactSubmission) => Promise<boolean>;
+  send: (
+    submission: ContactSubmission,
+    submissionId: string | undefined,
+    reference: string,
+  ) => Promise<"sent" | ContactDeliveryIssue>;
   onSubmitted?: (locale: ContactSubmission["locale"]) => Promise<void>;
 };
 
@@ -33,7 +37,13 @@ export async function submitContact(
     if (typeof value === "string")
       fieldValues[field] = value.slice(0, fieldLimits[field]);
   }
-  const errorState: ContactState = { status: "error", fieldValues };
+  const id = z.uuid().safeParse(formData.get("submissionId"));
+  const submissionId = id.success ? id.data : undefined;
+  const errorState: ContactState = {
+    status: "error",
+    fieldValues,
+    submissionId: submissionId ?? "",
+  };
 
   const parsed = contactSchema.safeParse({
     name: formData.get("name"),
@@ -59,10 +69,16 @@ export async function submitContact(
     return Object.keys(fieldErrors).length ? { ...errorState, fieldErrors } : errorState;
   }
 
+  const reference = randomUUID();
+  let result: "sent" | ContactDeliveryIssue;
   try {
-    if (!(await delivery.send(parsed.data))) return errorState;
+    result = await delivery.send(parsed.data, submissionId, reference);
   } catch {
-    return errorState;
+    console.error("[contacto]", { reference, code: "unexpected_delivery_error" });
+    result = "uncertain";
+  }
+  if (result !== "sent") {
+    return { ...errorState, deliveryError: { reason: result, reference } };
   }
 
   try {

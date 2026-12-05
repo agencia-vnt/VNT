@@ -111,8 +111,11 @@
       "message": "Tell us about the project",
       "submit": "Send message",
       "sending": "Sending…",
-      "success": "Thanks, we got it. We'll write back to that address.",
-      "error": "We couldn't send your message. Please email us directly.",
+      "success": "Thanks for getting in touch. Your inquiry was sent and we'll reply by email.",
+      "unavailable": "Sending is currently unavailable. You can try again or email us directly.",
+      "limited": "The sending limit has been reached. Wait a few minutes before retrying or email us directly.",
+      "uncertain": "We couldn't confirm your submission. Your details are still here. You can retry with the same message or email us directly.",
+      "reference": "Submission reference:",
       "honeypot": "Leave this field empty",
       "validation": {
         "name": "Enter your name (up to 200 characters).",

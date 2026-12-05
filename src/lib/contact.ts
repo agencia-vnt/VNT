@@ -9,12 +9,17 @@
 
 export type ContactField = "name" | "email" | "company" | "message";
 
+export type ContactDeliveryIssue = "unavailable" | "limited" | "uncertain";
+
 export type ContactState = {
   status: "idle" | "success" | "error";
   /** Qué campos rebotaron. El texto del error lo pone el diccionario. */
   fieldErrors?: Partial<Record<ContactField, true>>;
   /** Valores acotados para reponer el formulario cuando React lo reinicia. */
   fieldValues?: Partial<Record<ContactField, string>>;
+  /** Vacío cuando se usó el envío HTML sin identificador de navegador. */
+  submissionId?: string;
+  deliveryError?: { reason: ContactDeliveryIssue; reference: string };
 };
 
 export const initialContactState: ContactState = { status: "idle" };

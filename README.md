@@ -33,8 +33,10 @@ Para probar el formulario de contacto hay que copiar `.env.example` a
 `.env.local` y poner una `RESEND_API_KEY`. Sin ella el formulario devuelve un
 error y no envía. Los mensajes no se escriben en los logs del servidor.
 El destinatario es el mismo correo público de `src/site.config.ts`:
-`vntclub@gmail.com`. `CONTACT_FROM_EMAIL` debe pertenecer a un dominio verificado
-en Resend; el correo del visitante se usa como `replyTo`.
+`vntclub@gmail.com`. `CONTACT_FROM_EMAIL` debe valer `web@vntagencia.com`, el
+remitente previsto en `src/site.config.ts`. El dominio se verifica en Resend y
+el correo del visitante se usa como `Reply-To`. Los pasos de producción están
+en [Configurar el envío de consultas](#configurar-el-envío-de-consultas).
 
 ## Comandos
 
@@ -125,11 +127,88 @@ Configuración y aceptación de producción:
 - `www` redirige al dominio sin `www`. La raíz redirige a `/es`.
 - Web Analytics está integrado. La carga del script no prueba que los eventos
   aparezcan en el panel; comprobar recepción en el proyecto y período correctos.
-- El formulario necesita `RESEND_API_KEY` y un `CONTACT_FROM_EMAIL` verificado.
-  No usar una dirección Gmail como remitente de Resend.
-- Después de publicar, enviar una sola consulta identificada como prueba y
-  confirmar recepción en Gmail y funcionamiento de la respuesta al remitente.
-  Un estado de éxito significa que Resend aceptó el envío; no confirma entrega.
+- Para habilitar el correo y comprobar su recepción en Gmail, seguir los pasos
+  de [configuración del formulario](#configurar-el-envío-de-consultas).
+
+## Configurar el envío de consultas
+
+Las consultas se envían desde `web@vntagencia.com` hacia `vntclub@gmail.com`.
+El destinatario sale de `siteConfig.email` y el visitante queda en `Reply-To`.
+
+### Resend y DNS
+
+1. Entrar a la cuenta de Resend de VNT y abrir **Domains**. Agregar
+   `vntagencia.com` o abrirlo si ya existe. Habilitar el envío del dominio.
+2. Abrir la configuración DNS de `vntagencia.com` en Vercel. Copiar los
+   registros que muestra Resend para ese dominio. Con la configuración
+   estándar, los nombres relativos son los de esta tabla. Los valores y la
+   prioridad del MX deben salir de la pantalla de Resend.
+
+   | Tipo | Nombre en Vercel | Función |
+   |---|---|---|
+   | TXT | `resend._domainkey` | Clave pública DKIM |
+   | MX | `send` | Return-Path de envío |
+   | TXT | `send` | SPF del Return-Path |
+
+3. Guardar los registros y volver a Resend. Pulsar **Verify DNS Records** y
+   esperar a que el dominio figure como **Verified** y el envío esté habilitado.
+   Si sigue pendiente, revisar nombres, tipos, valores y propagación DNS.
+
+El formulario recibe las consultas en Gmail. Su configuración utiliza los
+registros de envío de Resend. Los MX del dominio raíz y la configuración de
+correo entrante deben conservar su función actual. Si Resend muestra un
+Return-Path personalizado, usar los nombres que indique su panel.
+La guía oficial muestra cómo cargar los nombres relativos en Vercel.
+[DNS de Resend en Vercel](https://resend.com/docs/guides/dns/vercel)
+
+4. En **API Keys**, crear una clave para VNT con permiso **Sending access** y
+   restringida a `vntagencia.com`. Copiarla al crearla y guardarla en un lugar
+   privado para cargarla en Vercel. La clave se utiliza exclusivamente en el
+   servidor. [Claves de API de Resend](https://resend.com/docs/dashboard/api-keys/introduction)
+
+Una vez verificado el dominio, Resend permite enviar desde `web@vntagencia.com`
+sin crear una casilla para esa dirección.
+[Envío desde un dominio verificado](https://resend.com/docs/dashboard/emails/introduction)
+
+### Vercel
+
+1. Abrir el equipo **vnt4**, proyecto **vnt**, y entrar a **Settings →
+   Environment Variables**. Seleccionar el entorno **Production**.
+2. Cargar o revisar estas variables. Pegar los valores directamente, sin
+   comillas externas ni saltos de línea.
+
+   | Variable | Valor |
+   |---|---|
+   | `RESEND_API_KEY` | Clave privada de envío creada en Resend |
+   | `CONTACT_FROM_EMAIL` | `web@vntagencia.com` |
+
+3. Guardar. Publicar un despliegue de producción que incluya los cambios del
+   formulario y estas variables. Los cambios de variables se aplican a los
+   nuevos despliegues. Comprobar que el despliegue termine en **Ready** y que
+   sirva `vntagencia.com`.
+   [Variables de entorno de Vercel](https://vercel.com/docs/environment-variables/managing-environment-variables)
+
+### Comprobar una consulta real
+
+1. Abrir `/es/contacto` en el dominio público. Enviar una consulta identificada
+   como prueba, usando en el campo Email una dirección propia que permita
+   comprobar la respuesta.
+2. Confirmar que el formulario muestre éxito. En **Emails** de Resend, buscar
+   la consulta y revisar su estado de entrega.
+3. Abrir `vntclub@gmail.com`, revisar Recibidos y Spam, y confirmar que el
+   mensaje haya llegado desde `web@vntagencia.com`. Pulsar **Responder** y
+   comprobar que el destinatario sea el correo usado en el formulario.
+4. Ante un error, copiar la referencia técnica que muestra el formulario y
+   buscarla junto a `[contacto]` en los logs de **Production** del proyecto
+   `vnt`. Los registros informan la configuración o el estado/código del
+   proveedor y omiten claves, correos y contenido de la consulta. Mantener los
+   logs y detalles de Resend privados.
+
+El formulario conserva lo escrito ante un fallo. Reintentar la misma consulta
+desde el mismo formulario reutiliza su clave para evitar duplicados cuando la
+respuesta anterior fue incierta. Resend conserva esas claves durante 24 horas.
+La aceptación del proveedor y la recepción en Gmail se comprueban por separado.
+[Claves de idempotencia de Resend](https://resend.com/docs/dashboard/emails/idempotency-keys)
 
 ## Medición de consultas
 

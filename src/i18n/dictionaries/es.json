@@ -111,8 +111,11 @@
       "message": "Contanos del proyecto",
       "submit": "Enviar mensaje",
       "sending": "Enviando…",
-      "success": "Gracias, lo recibimos. Te escribimos a ese mail.",
-      "error": "No pudimos enviar el mensaje. Escribinos directo por mail.",
+      "success": "Gracias por escribirnos. Tu consulta fue enviada y te responderemos por email.",
+      "unavailable": "El envío no está disponible. Podés volver a intentarlo o escribirnos por email.",
+      "limited": "Se alcanzó el límite de envíos. Esperá unos minutos para reintentar o escribinos por email.",
+      "uncertain": "No pudimos confirmar el envío. Tus datos siguen acá. Podés reintentar con el mismo mensaje o escribirnos por email.",
+      "reference": "Referencia del intento:",
       "honeypot": "Dejá este campo vacío",
       "validation": {
         "name": "Poné tu nombre (hasta 200 caracteres).",

@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId, useRef } from "react";
 import { sendContact } from "@/app/[locale]/contacto/actions";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { type ContactState, initialContactState } from "@/lib/contact";
 import { cn } from "@/lib/utils";
+import { siteConfig } from "@/site.config";
 
 const fieldClass =
   "mt-2 w-full rounded-lg border border-line bg-transparent px-4 py-3 text-sm " +
@@ -23,6 +24,13 @@ export function ContactForm({ dict, locale }: { dict: Dictionary; locale: Locale
 
   const id = useId();
   const t = dict.contact.form;
+  const form = useRef<HTMLFormElement>(null);
+  const submissionId = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (state.fieldErrors)
+      form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state.fieldErrors]);
 
   if (state.status === "success") {
     return (
@@ -35,8 +43,26 @@ export function ContactForm({ dict, locale }: { dict: Dictionary; locale: Locale
   }
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form
+      ref={form}
+      action={formAction}
+      aria-busy={pending}
+      className="space-y-6"
+      noValidate
+      onSubmit={() => {
+        const input = submissionId.current;
+        if (input && !input.value && state.submissionId === undefined) {
+          input.value = globalThis.crypto?.randomUUID?.() ?? "";
+        }
+      }}
+    >
       <input type="hidden" name="locale" value={locale} />
+      <input
+        ref={submissionId}
+        type="hidden"
+        name="submissionId"
+        defaultValue={state.submissionId ?? ""}
+      />
       <div>
         <label htmlFor={`${id}-name`} className={labelClass}>
           {t.name}
@@ -155,7 +181,24 @@ export function ContactForm({ dict, locale }: { dict: Dictionary; locale: Locale
 
         {state.status === "error" ? (
           <p role="alert" className="text-sm text-lima">
-            {state.fieldErrors ? t.validation.summary : t.error}
+            {state.fieldErrors
+              ? t.validation.summary
+              : t[state.deliveryError?.reason ?? "unavailable"]}
+            {state.deliveryError ? (
+              <>
+                {" "}
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  data-contact-source="contact-page"
+                  className="underline underline-offset-4"
+                >
+                  {siteConfig.email}
+                </a>
+                <span className="mt-1 block break-all">
+                  {t.reference} {state.deliveryError.reference}
+                </span>
+              </>
+            ) : null}
           </p>
         ) : null}
       </div>

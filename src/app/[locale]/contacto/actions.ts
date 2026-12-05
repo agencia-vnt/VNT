@@ -2,8 +2,8 @@
 
 import { track } from "@vercel/analytics/server";
 import { headers } from "next/headers";
-import { Resend } from "resend";
 import type { ContactState } from "@/lib/contact";
+import { deliverContact } from "@/lib/contact-delivery";
 import { submitContact } from "@/lib/contact-validation";
 import { siteConfig } from "@/site.config";
 
@@ -14,44 +14,8 @@ export async function sendContact(
   formData: FormData,
 ): Promise<ContactState> {
   return submitContact(formData, {
-    send: async ({ name, email, company, message }) => {
-      const apiKey = process.env.RESEND_API_KEY;
-      if (!apiKey) {
-        console.warn("[contacto] Falta RESEND_API_KEY: el mensaje no se envió.");
-        return false;
-      }
-
-      try {
-        const resend = new Resend(apiKey);
-        const { data, error } = await resend.emails.send({
-          // Tiene que ser un dominio verificado en Resend.
-          from:
-            process.env.CONTACT_FROM_EMAIL ?? `web@${new URL(siteConfig.url).hostname}`,
-          to: siteConfig.email,
-          replyTo: email,
-          subject: `Consulta de ${name}${company ? ` (${company})` : ""}`,
-          text: [
-            `Nombre: ${name}`,
-            `Email: ${email}`,
-            company ? `Empresa: ${company}` : null,
-            "",
-            message,
-          ]
-            .filter((line) => line !== null)
-            .join("\n"),
-        });
-
-        if (error || !data?.id) {
-          console.error("[contacto] Resend no aceptó el correo.");
-          return false;
-        }
-
-        return true;
-      } catch {
-        console.error("[contacto] No se pudo enviar el mensaje.");
-        return false;
-      }
-    },
+    send: (submission, submissionId, reference) =>
+      deliverContact(submission, submissionId, reference, siteConfig),
     onSubmitted: async (locale) => {
       await track("contact_submitted", { locale }, { headers: await headers() });
     },

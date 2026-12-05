@@ -28,6 +28,7 @@ export const siteConfig = {
       : "http://localhost:3000"),
 
   email: "vntclub@gmail.com",
+  contactSender: "web@vntagencia.com",
 
   signature: {
     url: "https://vntagencia.com/r/vnt",
