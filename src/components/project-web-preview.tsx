@@ -9,6 +9,10 @@ import { cn } from "@/lib/utils";
 type Device = "desktop" | "mobile";
 
 const mobileQuery = "(max-width: 767px)";
+const styledScrollbarOrigins = new Set([
+  "https://akdemiaautoescuela.vercel.app",
+  "https://elfaraoncatering.com.ar",
+]);
 
 function subscribeToViewport(onChange: () => void) {
   const query = window.matchMedia(mobileQuery);
@@ -184,6 +188,15 @@ export function ProjectWebPreview({
                 key={`${device}-${current.url}`}
                 title={frameTitle}
                 src={current.url}
+                onLoad={(event) => {
+                  const origin = new URL(current.url).origin;
+                  if (styledScrollbarOrigins.has(origin)) {
+                    event.currentTarget.contentWindow?.postMessage(
+                      "vnt:preview:discreet-scrollbar",
+                      origin,
+                    );
+                  }
+                }}
                 sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                 referrerPolicy="no-referrer"
                 className="absolute left-0 top-0 origin-top-left border-0"
