@@ -13,6 +13,9 @@ import type { ProjectPreview } from "@/lib/project-previews";
 import { usePreviewGutter } from "./use-preview-gutter";
 
 const liveOrigin = "https://vntagencia.com";
+// The loopback fixture runs the real Argen Pel app with a read-only contact form.
+const argenLocalFrame = "http://127.0.0.1:4267";
+const argenLocalHost = "http://127.0.0.1:4259";
 const mobileQuery = "(max-width: 650px)";
 function subscribe() {
   return () => {};
@@ -86,6 +89,7 @@ export function ProjectWebsiteCase({
   const labels = copy[locale];
   const faraon = slug === "el-faraon-catering";
   const internal = !preview;
+  const argen = slug === "argenpel";
   const [selection, setSelection] = useState<0 | 1 | null>(null);
   const [showContact, setShowContact] = useState(false);
   const contact = preview?.contact;
@@ -96,6 +100,15 @@ export function ProjectWebsiteCase({
     () =>
       window.location.origin === liveOrigin &&
       (window.self === window.top || slug === "argenpel"),
+    () => false,
+  );
+  const localArgen = useSyncExternalStore(
+    subscribe,
+    () =>
+      process.env.NODE_ENV === "development" &&
+      process.env.NEXT_PUBLIC_ARGEN_LOCAL_PREVIEW === "1" &&
+      argen &&
+      window.location.origin === argenLocalHost,
     () => false,
   );
   const mobile = useSyncExternalStore(
@@ -110,7 +123,7 @@ export function ProjectWebsiteCase({
       ? [labels.landing, labels.menu]
       : [labels.desktop, labels.mobile];
   const external = selected === 0 ? preview?.desktop.url : preview?.mobile.url;
-  const url = live && !contact ? external : null;
+  const url = localArgen ? argenLocalFrame : live && !contact ? external : null;
   const gutter = usePreviewGutter(url);
   const contactScreen = showContact
     ? selected === 0
@@ -131,7 +144,7 @@ export function ProjectWebsiteCase({
   const compact = selected === 1 || (faraon && mobile);
   const size = compact
     ? { width: 390, height: faraon ? 720 : 760 }
-    : { width: 1280, height: faraon ? 720 : 800 };
+    : { width: 1280, height: faraon || argen ? 720 : 800 };
   const aspect =
     url || contactScreen ? size.width / size.height : screen.width / screen.height;
   const viewLabel = screenLabels[selected];
@@ -146,7 +159,11 @@ export function ProjectWebsiteCase({
   }, []);
 
   return (
-    <section className="vp-project-website" aria-labelledby="vp-project-website-title">
+    <section
+      className="vp-project-website"
+      data-fit-grid={argen ? "" : undefined}
+      aria-labelledby="vp-project-website-title"
+    >
       <div className="vp-case-grid vp-project-website-head">
         <h2 id="vp-project-website-title">
           {internal ? labels.product : labels.heading}
@@ -254,7 +271,7 @@ export function ProjectWebsiteCase({
         {contactScreen ? (
           <p>{labels.readOnly}</p>
         ) : internal || url ? (
-          <p>{internal ? labels.private : labels.live}</p>
+          <p>{internal ? labels.private : localArgen ? null : labels.live}</p>
         ) : null}
         {external ? (
           <a

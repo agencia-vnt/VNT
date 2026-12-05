@@ -18,10 +18,10 @@ const previews: Record<string, ProjectPreview> = {
   },
   argenpel: {
     desktop: {
-      url: "https://argen-pel.com.ar/productos/higienico",
+      url: "https://argen-pel.com.ar/",
     },
     mobile: {
-      url: "https://argen-pel.com.ar/productos/higienico",
+      url: "https://argen-pel.com.ar/",
     },
   },
   "el-faraon-catering": {

@@ -7,7 +7,7 @@ import { getProjectPreview } from "../src/lib/project-previews.ts";
 
 const cases = [
   ["mat-pilates", "https://matpilatescn.com/"],
-  ["argenpel", "https://argen-pel.com.ar/productos/higienico"],
+  ["argenpel", "https://argen-pel.com.ar/"],
   ["el-faraon-catering", "https://elfaraoncatering.com.ar/"],
   ["akdemia-autoescuela", "https://akdemiaautoescuela.vercel.app/"],
   ["aleatur", "https://aleatur.vercel.app/catalogo"],

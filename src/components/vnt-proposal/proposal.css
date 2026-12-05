@@ -1838,6 +1838,7 @@ body:has(.vnt-proposal) {
 .vp-project-website {
   --vp-faraon-height: clamp(320px, 64svh, 630px);
   margin-top: clamp(42px, 7vw, 100px);
+  scroll-margin-top: 112px;
 }
 .vp-project-website-head {
   align-items: center;
@@ -1885,6 +1886,12 @@ body:has(.vnt-proposal) {
   aspect-ratio: var(--vp-faraon-aspect);
   overflow: hidden;
   background: var(--vp-panel);
+}
+.vp-project-website[data-fit-grid] .vp-project-website-stage {
+  min-height: 0;
+}
+.vp-project-website[data-fit-grid] .vp-project-website-screen {
+  width: 100%;
 }
 .vp-project-website-screen :is(iframe, a) {
   position: absolute;
