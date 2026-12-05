@@ -1908,24 +1908,6 @@ body:has(.vnt-proposal) {
   display: block;
   object-fit: contain;
 }
-.vp-project-contact-capture {
-  position: absolute;
-  inset: 0;
-  overflow: auto;
-  scrollbar-width: none;
-  overscroll-behavior: contain;
-}
-.vp-project-contact-capture::-webkit-scrollbar {
-  display: none;
-}
-.vp-project-contact-capture img {
-  width: 100%;
-  height: auto;
-}
-.vp-project-contact-capture:focus-visible {
-  outline: 2px solid var(--color-lima);
-  outline-offset: -2px;
-}
 .vp-project-website-links {
   margin-top: 12px;
   font-size: 13px;

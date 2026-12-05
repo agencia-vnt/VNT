@@ -1,10 +1,6 @@
-type ContactCapture = { src: string; width: number; height: number };
-
 export type ProjectPreview = {
   desktop: { url: string };
   mobile: { url: string };
-  // Sites with a real form use screenshots in the portfolio, never an editable embed.
-  contact?: { url: string; desktop: ContactCapture; mobile: ContactCapture };
 };
 
 const previews: Record<string, ProjectPreview> = {
@@ -49,19 +45,6 @@ const previews: Record<string, ProjectPreview> = {
     },
   },
   luquisound: {
-    contact: {
-      url: "https://luquisound.com/contacto.html",
-      desktop: {
-        src: "/vista-vnt/casos/luquisound-contact-desktop.webp",
-        width: 2160,
-        height: 1350,
-      },
-      mobile: {
-        src: "/vista-vnt/casos/luquisound-contact-mobile.webp",
-        width: 585,
-        height: 1266,
-      },
-    },
     desktop: {
       url: "https://luquisound.com/",
     },
@@ -81,4 +64,14 @@ const previews: Record<string, ProjectPreview> = {
 
 export function getProjectPreview(slug: string): ProjectPreview | undefined {
   return Object.hasOwn(previews, slug) ? previews[slug] : undefined;
+}
+
+// The embedded site responds to this width, not to the size of the scaled frame.
+export function getProjectViewport(slug: string, compact: boolean) {
+  if (compact) {
+    return { width: 390, height: slug === "el-faraon-catering" ? 720 : 760 };
+  }
+  // Argen Pel switches its catalog to two columns only at 1330px.
+  if (slug === "argenpel") return { width: 1440, height: 810 };
+  return { width: 1280, height: slug === "el-faraon-catering" ? 720 : 800 };
 }

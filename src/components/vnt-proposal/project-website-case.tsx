@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { Locale } from "@/i18n/config";
-import type { ProjectPreview } from "@/lib/project-previews";
+import { getProjectViewport, type ProjectPreview } from "@/lib/project-previews";
 import { usePreviewGutter } from "./use-preview-gutter";
 
 const liveOrigin = "https://vntagencia.com";
@@ -53,10 +53,6 @@ const copy = {
     live: "Sitio en vivo",
     private: "Uso interno · Datos de ejemplo",
     open: "Abrir sitio real",
-    contact: "Contacto",
-    web: "Sitio",
-    readOnly: "Vista de solo lectura. Para enviar una consulta, abrí el sitio real.",
-    openContact: "Abrir contacto en el sitio real",
     brief: "El pedido",
     solution: "Cómo lo resolvimos",
     tools: "Herramientas y tecnologías",
@@ -73,10 +69,6 @@ const copy = {
     live: "Live site",
     private: "Internal tool · Sample data",
     open: "Open live site",
-    contact: "Contact",
-    web: "Website",
-    readOnly: "Read-only preview. Open the live site to send an inquiry.",
-    openContact: "Open contact on the live site",
     brief: "The brief",
     solution: "How we solved it",
     tools: "Tools and technologies",
@@ -103,10 +95,9 @@ export function ProjectWebsiteCase({
   const labels = copy[locale];
   const faraon = slug === "el-faraon-catering";
   const internal = !preview;
+  const luquisound = slug === "luquisound";
   const argen = slug === "argenpel";
   const [selection, setSelection] = useState<0 | 1 | null>(null);
-  const [showContact, setShowContact] = useState(false);
-  const contact = preview?.contact;
   const [displayWidth, setDisplayWidth] = useState(0);
   const frame = useRef<HTMLDivElement>(null);
   const live = useSyncExternalStore(
@@ -137,13 +128,8 @@ export function ProjectWebsiteCase({
       ? [labels.landing, labels.menu]
       : [labels.desktop, labels.mobile];
   const external = selected === 0 ? preview?.desktop.url : preview?.mobile.url;
-  const url = localArgen ? argenLocalFrame : live && !contact ? external : null;
-  const gutter = usePreviewGutter(url);
-  const contactScreen = showContact
-    ? selected === 0
-      ? contact?.desktop
-      : contact?.mobile
-    : undefined;
+  const url = localArgen ? argenLocalFrame : live ? external : null;
+  const gutter = usePreviewGutter(localArgen ? null : url);
   const screen = internal
     ? selected === 0
       ? { src: "/projects/luquisound-cotizador/mobile.webp", width: 390, height: 844 }
@@ -156,11 +142,8 @@ export function ProjectWebsiteCase({
           height: selected ? 1520 : 1000,
         };
   const compact = selected === 1 || (faraon && mobile);
-  const size = compact
-    ? { width: 390, height: faraon ? 720 : 760 }
-    : { width: 1280, height: faraon || argen ? 720 : 800 };
-  const aspect =
-    url || contactScreen ? size.width / size.height : screen.width / screen.height;
+  const size = getProjectViewport(slug, compact);
+  const aspect = url ? size.width / size.height : screen.width / screen.height;
   const viewLabel = screenLabels[selected];
 
   useEffect(() => {
@@ -182,44 +165,25 @@ export function ProjectWebsiteCase({
         <h2 id="vp-project-website-title">
           {internal ? labels.product : labels.heading}
         </h2>
-        <div className="vp-project-website-controls">
-          {contact ? (
+        {!luquisound ? (
+          <div className="vp-project-website-controls">
             <fieldset className="vp-project-website-tabs">
               <legend className="sr-only">
-                {locale === "es" ? "Sección del sitio" : "Website section"}
+                {locale === "es" ? "Cambiar vista" : "Change view"}
               </legend>
-              <button
-                type="button"
-                onClick={() => setShowContact(false)}
-                aria-pressed={!showContact}
-              >
-                {labels.web}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowContact(true)}
-                aria-pressed={showContact}
-              >
-                {labels.contact}
-              </button>
+              {([0, 1] as const).map((index) => (
+                <button
+                  type="button"
+                  key={index}
+                  aria-pressed={selected === index}
+                  onClick={() => setSelection(index)}
+                >
+                  {screenLabels[index]}
+                </button>
+              ))}
             </fieldset>
-          ) : null}
-          <fieldset className="vp-project-website-tabs">
-            <legend className="sr-only">
-              {locale === "es" ? "Cambiar vista" : "Change view"}
-            </legend>
-            {([0, 1] as const).map((index) => (
-              <button
-                type="button"
-                key={index}
-                aria-pressed={selected === index}
-                onClick={() => setSelection(index)}
-              >
-                {screenLabels[index]}
-              </button>
-            ))}
-          </fieldset>
-        </div>
+          </div>
+        ) : null}
       </div>
       <div className="vp-project-website-stage">
         <div
@@ -227,23 +191,7 @@ export function ProjectWebsiteCase({
           ref={frame}
           style={{ "--vp-faraon-aspect": aspect } as CSSProperties}
         >
-          {contactScreen ? (
-            <section
-              className="vp-project-contact-capture"
-              key={contactScreen.src}
-              // biome-ignore lint/a11y/noNoninteractiveTabindex: the long screenshot scrolls with the keyboard.
-              tabIndex={0}
-              aria-label={labels.readOnly}
-            >
-              <Image
-                src={contactScreen.src}
-                width={contactScreen.width}
-                height={contactScreen.height}
-                alt={`${client} · ${labels.contact} · ${viewLabel}`}
-                unoptimized
-              />
-            </section>
-          ) : url && displayWidth ? (
+          {url && displayWidth ? (
             <iframe
               src={url}
               title={`${client} · ${viewLabel}`}
@@ -282,19 +230,12 @@ export function ProjectWebsiteCase({
         </div>
       </div>
       <div className="vp-case-grid vp-project-website-links">
-        {contactScreen ? (
-          <p>{labels.readOnly}</p>
-        ) : internal || url ? (
+        {internal || url ? (
           <p>{internal ? labels.private : localArgen ? null : labels.live}</p>
         ) : null}
         {external ? (
-          <a
-            href={contactScreen && contact ? contact.url : external}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {contactScreen ? labels.openContact : labels.open}{" "}
-            <span aria-hidden="true">↗</span>
+          <a href={external} target="_blank" rel="noopener noreferrer">
+            {labels.open} <span aria-hidden="true">↗</span>
           </a>
         ) : null}
       </div>

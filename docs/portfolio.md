@@ -80,8 +80,9 @@ El inicio, Agencia, Contacto y los Proyectos (ES/EN) pueden mostrarse
 formulario de solo lectura, y para enviar una consulta enlaza al sitio de VNT. Las fichas incrustadas
 muestran capturas y enlaces externos para no anidar visores de clientes.
 Argen Pel se recorre dentro de su propio visor; el formulario se muestra
-sin edición cuando el sitio está embebido. Luquisound conserva una vista
-de Contacto de solo lectura con enlace oficial.
+sin edición cuando el sitio está embebido. En VNT, el sitio público de Luquisound se
+recorre con su propio menú, incluido el contacto original. Dentro de VALMA se
+mantiene la captura de Luquisound: el sitio externo solo autoriza a VNT como origen.
 
 ## Refinamiento posterior
 

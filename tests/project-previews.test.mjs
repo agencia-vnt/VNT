@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import matter from "gray-matter";
-import { getProjectPreview } from "../src/lib/project-previews.ts";
+import { getProjectPreview, getProjectViewport } from "../src/lib/project-previews.ts";
 
 const cases = [
   ["mat-pilates", "https://matpilatescn.com/"],
@@ -47,4 +47,10 @@ test("private, draft and unknown project slugs cannot obtain a live preview", ()
   ]) {
     assert.equal(getProjectPreview(slug), undefined);
   }
+});
+
+test("Argen Pel has a real desktop viewport without changing mobile or the other case sizes", () => {
+  assert.deepEqual(getProjectViewport("argenpel", false), { width: 1440, height: 810 });
+  assert.deepEqual(getProjectViewport("argenpel", true), { width: 390, height: 760 });
+  assert.deepEqual(getProjectViewport("luquisound", false), { width: 1280, height: 800 });
 });
