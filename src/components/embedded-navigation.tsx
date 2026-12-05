@@ -4,6 +4,7 @@ import { valmaPathPattern } from "@/lib/portfolio-framing.mjs";
 // la hidratación. El patrón es fijo y coincide con las cabeceras de VNT.
 const embeddedNavigationScript = `(() => {
   if (window.self === window.top) return;
+  document.documentElement.dataset.vntFramed = "true";
   const supported = new RegExp(${JSON.stringify(valmaPathPattern)});
 
   // An embedded preview never submits a form, including before hydration.

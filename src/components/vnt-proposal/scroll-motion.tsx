@@ -29,7 +29,6 @@ const pagePieces = [
   ".vp-project-website-links",
   ".vp-project-website-story-row",
   ".vp-case-body > *",
-  ".vp-case-foot",
   ".vp-luqui-tools > li",
   ".vp-luqui-site",
 ].join(", ");

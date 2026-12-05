@@ -79,8 +79,9 @@ El inicio, Agencia, Contacto y los Proyectos (ES/EN) pueden mostrarse
 únicamente dentro de `https://valmagraphic.com`. Contacto muestra un
 formulario de solo lectura, y para enviar una consulta enlaza al sitio de VNT. Las fichas incrustadas
 muestran capturas y enlaces externos para no anidar visores de clientes.
-Argen Pel y Luquisound tienen formularios propios: por eso el recorrido de
-estas dos fichas usa capturas, con una vista de Contacto y enlace oficial.
+Argen Pel se recorre dentro de su propio visor; el formulario se muestra
+sin edición cuando el sitio está embebido. Luquisound conserva una vista
+de Contacto de solo lectura con enlace oficial.
 
 ## Refinamiento posterior
 

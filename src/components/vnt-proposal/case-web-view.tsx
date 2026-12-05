@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { ProjectPreview } from "@/lib/project-previews";
+import { usePreviewGutter } from "./use-preview-gutter";
 
 const dimensions = {
   desktop: { width: 1280, height: 800 },
@@ -101,6 +102,7 @@ function LiveScreen({
   const viewport = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const size = dimensions[device];
+  const gutter = usePreviewGutter(url);
   useEffect(() => {
     const element = viewport.current;
     if (!element) return;
@@ -119,7 +121,7 @@ function LiveScreen({
           sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
           referrerPolicy="no-referrer"
           style={{
-            width: size.width,
+            width: size.width + gutter,
             height: size.height,
             transform: `scale(${width / size.width})`,
           }}

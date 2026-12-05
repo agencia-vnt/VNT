@@ -225,16 +225,16 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
               ) : null}
             </div>
           ) : null}
-
-          <footer className="vp-case-foot vp-case-grid">
-            <ProposalProjectsLink href={`${root}/proyectos`} className="vp-case-back">
-              <span aria-hidden="true">←</span> {dict.work.viewAll}
-            </ProposalProjectsLink>
-          </footer>
         </article>
         <section className="vp-studio-banner" aria-labelledby="vp-project-contact-title">
           <div className="vp-bound vp-banner-inner">
             <div className="vp-banner-copy">
+              <ProposalProjectsLink
+                href={`${root}/proyectos`}
+                className="vp-case-back vp-case-banner-back"
+              >
+                <span aria-hidden="true">←</span> {dict.work.viewAll}
+              </ProposalProjectsLink>
               <h2 className="vp-display" id="vp-project-contact-title">
                 {es ? "¿Tenés algo en mente?" : "Have something in mind?"}
               </h2>

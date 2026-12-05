@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { Locale } from "@/i18n/config";
 import type { ProjectPreview } from "@/lib/project-previews";
+import { usePreviewGutter } from "./use-preview-gutter";
 
 const liveOrigin = "https://vntagencia.com";
 const mobileQuery = "(max-width: 650px)";
@@ -92,7 +93,9 @@ export function ProjectWebsiteCase({
   const frame = useRef<HTMLDivElement>(null);
   const live = useSyncExternalStore(
     subscribe,
-    () => window.self === window.top && window.location.origin === liveOrigin,
+    () =>
+      window.location.origin === liveOrigin &&
+      (window.self === window.top || slug === "argenpel"),
     () => false,
   );
   const mobile = useSyncExternalStore(
@@ -108,6 +111,7 @@ export function ProjectWebsiteCase({
       : [labels.desktop, labels.mobile];
   const external = selected === 0 ? preview?.desktop.url : preview?.mobile.url;
   const url = live && !contact ? external : null;
+  const gutter = usePreviewGutter(url);
   const contactScreen = showContact
     ? selected === 0
       ? contact?.desktop
@@ -223,7 +227,7 @@ export function ProjectWebsiteCase({
                 }
               }}
               style={{
-                width: size.width,
+                width: size.width + gutter,
                 height: size.height,
                 transform: `scale(${displayWidth / size.width})`,
               }}

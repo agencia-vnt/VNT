@@ -1019,7 +1019,7 @@ body:has(.vnt-proposal) {
   }
   .vp-studio-banner[data-vp-cta="arrived"]
     :is(
-      .vp-banner-copy > :not(.vp-case-banner-detail),
+      .vp-banner-copy > :not(.vp-case-banner-detail, .vp-case-banner-back),
       .vp-case-banner-detail > *,
       .vp-banner-mark
     ) {
@@ -1028,7 +1028,7 @@ body:has(.vnt-proposal) {
   }
   .vp-studio-banner[data-vp-cta="waiting"]:not(:focus-within)
     :is(
-      .vp-banner-copy > :not(.vp-case-banner-detail),
+      .vp-banner-copy > :not(.vp-case-banner-detail, .vp-case-banner-back),
       .vp-case-banner-detail > *,
       .vp-banner-mark
     ) {
@@ -1037,7 +1037,7 @@ body:has(.vnt-proposal) {
   }
   .vp-studio-banner:focus-within
     :is(
-      .vp-banner-copy > :not(.vp-case-banner-detail),
+      .vp-banner-copy > :not(.vp-case-banner-detail, .vp-case-banner-back),
       .vp-case-banner-detail > *,
       .vp-banner-mark
     ) {
@@ -1464,14 +1464,15 @@ body:has(.vnt-proposal) {
 .vp-case-stack > span {
   color: var(--vp-muted);
 }
-.vp-case-foot {
-  margin-top: clamp(24px, 3vw, 42px);
-}
-.vp-case-foot > .vp-case-back {
-  grid-column: 1 / span 5;
+.vp-case-banner-back {
   width: fit-content;
+  min-height: 24px;
+  margin-bottom: clamp(12px, 2dvh, 24px);
   color: var(--vp-muted);
   font-size: 13px;
+}
+.vp-case-banner-back:hover {
+  color: var(--color-lima);
 }
 @media (max-width: 800px) {
   .vp-case-grid {
@@ -1480,8 +1481,7 @@ body:has(.vnt-proposal) {
   .vp-case-hero h1,
   .vp-case-information,
   .vp-case-story-copy,
-  .vp-case-story-media,
-  .vp-case-foot > .vp-case-back {
+  .vp-case-story-media {
     grid-column: 1 / -1;
     grid-row: auto;
   }
@@ -1905,8 +1905,11 @@ body:has(.vnt-proposal) {
   position: absolute;
   inset: 0;
   overflow: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   overscroll-behavior: contain;
+}
+.vp-project-contact-capture::-webkit-scrollbar {
+  display: none;
 }
 .vp-project-contact-capture img {
   width: 100%;
@@ -2395,4 +2398,11 @@ html[data-vp-logo-flight="on"]
     > .vp-nav {
     animation: vp-projects-chrome-in 260ms ease 70ms both;
   }
+}
+
+html[data-vnt-framed="true"] {
+  scrollbar-width: none;
+}
+html[data-vnt-framed="true"]::-webkit-scrollbar {
+  display: none;
 }

@@ -53,7 +53,11 @@ export default async function LocaleLayout({
   const dict = await getDictionary(locale);
 
   return (
-    <html lang={localeMap[locale]} className={hostGrotesk.variable}>
+    <html
+      lang={localeMap[locale]}
+      className={hostGrotesk.variable}
+      suppressHydrationWarning
+    >
       <head>
         <EmbeddedNavigation />
 

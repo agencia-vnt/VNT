@@ -17,19 +17,6 @@ const previews: Record<string, ProjectPreview> = {
     },
   },
   argenpel: {
-    contact: {
-      url: "https://argen-pel.com.ar/contacto",
-      desktop: {
-        src: "/vista-vnt/casos/argenpel-contact-desktop.webp",
-        width: 1440,
-        height: 1998,
-      },
-      mobile: {
-        src: "/vista-vnt/casos/argenpel-contact-mobile.webp",
-        width: 375,
-        height: 1761,
-      },
-    },
     desktop: {
       url: "https://argen-pel.com.ar/productos/higienico",
     },
