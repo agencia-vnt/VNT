@@ -15,6 +15,25 @@ const regions = [
   ".vp-contact h1",
   ".vp-contact-kicker",
 ].join(", ");
+// Elements with their own motion (the cover rail, CTA, title and form stages)
+// are deliberately kept out of this second reveal layer.
+const pagePieces = [
+  ".vp-studio-picture img",
+  ".vp-case-top",
+  ".vp-case-facts > div",
+  ".vp-case-actions > a",
+  ".vp-case-web-copy",
+  ".vp-case-screen-deck > figure",
+  ".vp-project-website-head > *",
+  ".vp-project-website-stage",
+  ".vp-project-website-links",
+  ".vp-project-website-story-row",
+  ".vp-case-body > *",
+  ".vp-case-foot",
+  ".vp-luqui-tools > li",
+  ".vp-luqui-site",
+].join(", ");
+
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (n: number) => 1 - (1 - clamp(n)) ** 1.9;
 const scrollEase = (n: number) => {
@@ -80,7 +99,7 @@ function MotionPage({ children, ambient }: { children: ReactNode; ambient: boole
           return [
             pane,
             {
-              bottom: bounds.bottom,
+              bottom: Math.min(bounds.bottom, height),
               topFade: clamp(pane.scrollTop / 40),
               bottomFade: clamp(remaining / 40),
             },
@@ -88,23 +107,31 @@ function MotionPage({ children, ambient }: { children: ReactNode; ambient: boole
         }),
       );
       const elapsed = now - opened;
+      const narrow = window.matchMedia("(max-width: 800px)").matches;
       const layouts = blocks.map(({ node, lift, delay }) => {
         const intro = ease((elapsed - delay) / introDuration);
         const rect = node.getBoundingClientRect();
         const top = rect.top - lift;
-        const clip = clips.get(
-          node.closest<HTMLElement>("[data-vp-scroll]") as HTMLElement,
-        );
+        const pane = node.closest<HTMLElement>("[data-vp-scroll]");
+        const clip = pane ? clips.get(pane) : undefined;
+        const mobileStudio = narrow && pane?.classList.contains("vp-studio-aside");
         const focused = node.contains(document.activeElement);
-        const entry = clip ? scrollEase((clip.bottom - top) / (edge * 2.35)) : 1;
+        const entry = clip
+          ? scrollEase((clip.bottom - top) / (mobileStudio ? 55 : edge * 2.35))
+          : 1;
         const liftIn = focused
           ? 0
           : Math.max(
-              (1 - entry) * (height < 740 ? 51 : 69),
-              (1 - intro) * (height < 740 ? 43 : 65),
+              (1 - entry) * (mobileStudio ? 20 : height < 740 ? 51 : 69),
+              (1 - intro) * (mobileStudio ? 20 : height < 740 ? 43 : 65),
             );
-        const opacity = focused ? 1 : (0.26 + entry * 0.74) * (0.22 + intro * 0.78);
-        const fog = focused ? 0 : Math.max((1 - entry) * 2.6, (1 - intro) * 5);
+        const opacity = focused
+          ? 1
+          : mobileStudio
+            ? (0.72 + entry * 0.28) * (0.72 + intro * 0.28)
+            : (0.26 + entry * 0.74) * (0.22 + intro * 0.78);
+        const fog =
+          focused || mobileStudio ? 0 : Math.max((1 - entry) * 2.6, (1 - intro) * 5);
         return { liftIn, opacity, fog };
       });
 
@@ -151,8 +178,8 @@ function MotionPage({ children, ambient }: { children: ReactNode; ambient: boole
     resize.observe(page);
     for (const pane of panes) {
       resize.observe(pane);
-      pane.addEventListener("scroll", schedule, { passive: true });
     }
+    page.addEventListener("scroll", schedule, { passive: true, capture: true });
     window.visualViewport?.addEventListener("resize", schedule);
     window.addEventListener("resize", schedule);
     page.addEventListener("focusin", schedule);
@@ -163,13 +190,44 @@ function MotionPage({ children, ambient }: { children: ReactNode; ambient: boole
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
-      for (const pane of panes) pane.removeEventListener("scroll", schedule);
+      page.removeEventListener("scroll", schedule, true);
       window.visualViewport?.removeEventListener("resize", schedule);
       window.removeEventListener("resize", schedule);
       page.removeEventListener("focusin", schedule);
       page.removeEventListener("focusout", schedule);
       preference.removeEventListener("change", syncPreference);
       reset();
+    };
+  }, []);
+
+  useEffect(() => {
+    const page = root.current;
+    if (!page || !("IntersectionObserver" in window)) return;
+    const pieces = Array.from(page.querySelectorAll<HTMLElement>(pagePieces));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let index = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const piece = entry.target as HTMLElement;
+          piece.style.setProperty("--vp-piece-delay", `${Math.min(200, index * 48)}ms`);
+          piece.dataset.vpPagePiece = "arrived";
+          observer.unobserve(piece);
+          index += 1;
+        }
+      },
+      { threshold: 0.04 },
+    );
+    for (const piece of pieces) {
+      piece.dataset.vpPagePiece = "waiting";
+      observer.observe(piece);
+    }
+    return () => {
+      observer.disconnect();
+      for (const piece of pieces) {
+        delete piece.dataset.vpPagePiece;
+        piece.style.removeProperty("--vp-piece-delay");
+      }
     };
   }, []);
 

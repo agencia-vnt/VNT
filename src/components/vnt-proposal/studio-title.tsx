@@ -26,9 +26,24 @@ export function StudioScreen({
     const body = outer.current;
     const pane = panel.current;
     if (!body || !pane) return;
+    const mobile = window.matchMedia("(max-width: 800px)");
+    const method = pane.querySelector<HTMLElement>(".vp-method");
     const remaining = () => pane.scrollHeight - pane.clientHeight - pane.scrollTop;
     const sync = () => {
-      setChanged((previous) => (previous ? pane.scrollTop > 10 : pane.scrollTop >= 35));
+      if (method) {
+        const visibleBottom = Math.min(
+          body.getBoundingClientRect().bottom,
+          mobile.matches ? window.innerHeight : pane.getBoundingClientRect().bottom,
+        );
+        const space = visibleBottom - method.getBoundingClientRect().top;
+        // Wait for the start of the section to enter the reading area.
+        setChanged((previous) => space >= (previous ? 13 : 26));
+      }
+      if (mobile.matches) {
+        delete body.dataset.end;
+        delete body.dataset.moving;
+        return;
+      }
       body.dataset.end = String(remaining() <= 1 || body.scrollTop > 0);
       body.dataset.moving = String(body.scrollTop > 0);
     };
@@ -37,6 +52,7 @@ export function StudioScreen({
       if (
         !body ||
         !pane ||
+        mobile.matches ||
         !event.cancelable ||
         event.ctrlKey ||
         event.metaKey ||
@@ -67,15 +83,18 @@ export function StudioScreen({
 
     const resize = new ResizeObserver(sync);
     resize.observe(pane);
+    if (method) resize.observe(method);
     pane.addEventListener("scroll", sync, { passive: true });
     body.addEventListener("scroll", sync, { passive: true });
     body.addEventListener("wheel", wheel, { passive: false });
+    mobile.addEventListener("change", sync);
     sync();
     return () => {
       resize.disconnect();
       pane.removeEventListener("scroll", sync);
       body.removeEventListener("scroll", sync);
       body.removeEventListener("wheel", wheel);
+      mobile.removeEventListener("change", sync);
     };
   }, []);
 

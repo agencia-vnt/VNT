@@ -2,12 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
+  useEffect,
   useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 
 import type { getCoverDesign } from "./project-covers";
@@ -19,6 +23,7 @@ export type Card = {
   href: string;
 };
 export function ProposalRail({ cards, label }: { cards: Card[]; label: string }) {
+  const router = useRouter();
   const rail = useRef<HTMLUListElement>(null);
   const move = useRef<(delta: number, immediate?: boolean) => void>(() => {});
   const drag = useRef<{
@@ -28,6 +33,15 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
     moved: boolean;
   } | null>(null);
   const cancelClick = useRef(false);
+  const pointer = useRef("");
+  const [revealed, setRevealed] = useState<string | null>(null);
+  const opening = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (opening.current !== null) window.clearTimeout(opening.current);
+    };
+  }, []);
   const looping = cards.length > 1;
 
   useLayoutEffect(() => {
@@ -136,8 +150,14 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
   }, [cards.length, looping]);
 
   function onDown(e: PointerEvent<HTMLUListElement>) {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    pointer.current = e.pointerType;
     cancelClick.current = false;
+    if (opening.current !== null) {
+      window.clearTimeout(opening.current);
+      opening.current = null;
+      setRevealed(null);
+    }
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
     drag.current = { id: e.pointerId, start: e.clientX, last: e.clientX, moved: false };
   }
   function onMove(e: PointerEvent<HTMLUListElement>) {
@@ -168,6 +188,30 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
       el.querySelector("li:not([data-vp-copy])")?.getBoundingClientRect().width ??
       el.clientWidth;
     move.current((e.key === "ArrowLeft" ? -1 : 1) * (width + gap));
+  }
+  function revealOnTap(event: MouseEvent<HTMLAnchorElement>, card: Card) {
+    if (
+      event.defaultPrevented ||
+      event.detail === 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey
+    )
+      return;
+    if (
+      pointer.current !== "touch" &&
+      (!matchMedia("(hover: none)").matches || pointer.current === "mouse")
+    )
+      return;
+    event.preventDefault();
+    if (opening.current !== null) window.clearTimeout(opening.current);
+    setRevealed(card.slug);
+    const delay = matchMedia("(prefers-reduced-motion: reduce)").matches ? 150 : 540;
+    opening.current = window.setTimeout(() => {
+      opening.current = null;
+      router.push(card.href);
+    }, delay);
   }
   const strips = looping ? [-1, 0, 1] : [0];
   return (
@@ -202,6 +246,8 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
                 href={card.href}
                 draggable={false}
                 tabIndex={copy !== 0 ? -1 : undefined}
+                data-vp-touch-color={revealed === card.slug || undefined}
+                onClick={(event) => revealOnTap(event, card)}
               >
                 <div
                   className="vp-project-cover"

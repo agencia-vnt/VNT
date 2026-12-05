@@ -86,9 +86,9 @@ export async function flyHomeMark(
       options,
     );
     await Promise.allSettled([move.finished, fadeLarge.finished, fadeCompact.finished]);
+    const page = navMark.closest<HTMLElement>(".vnt-proposal");
+    if (page) page.dataset.vpBrandArrived = "true";
     if (gallery) {
-      const page = navMark.closest<HTMLElement>(".vnt-proposal");
-      if (page) page.dataset.vpBrandArrived = "true";
       delete root.dataset.vpNavigation;
       await pause(125);
     }
