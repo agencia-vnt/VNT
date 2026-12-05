@@ -18,7 +18,9 @@ function subscribe() {
   return () => {};
 }
 function onApprovedOrigin() {
-  return window.location.origin === "https://vntagencia.com";
+  return (
+    window.self === window.top && window.location.origin === "https://vntagencia.com"
+  );
 }
 function serverOrigin() {
   return false;

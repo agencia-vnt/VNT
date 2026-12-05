@@ -73,6 +73,13 @@ de escritorio. En celular empieza con la captura y ofrece abrir la vista
 interactiva. Localhost y los despliegues de preview muestran capturas.
 El caso del cotizador interno usa su demostración estática.
 
+### VNT dentro de VALMA
+
+El inicio, Agencia, el índice de Proyectos y sus fichas públicas (ES/EN)
+pueden mostrarse únicamente dentro de `https://valmagraphic.com`. Contacto
+sigue abriéndose en la web de VNT, fuera del visor. Las fichas incrustadas
+muestran capturas y enlaces externos para no anidar visores de clientes.
+
 ## Refinamiento posterior
 
 - Mejorar portadas y selección de imágenes con cada revisión individual.

@@ -82,7 +82,7 @@ export function ProjectWebsiteCase({
   const frame = useRef<HTMLDivElement>(null);
   const live = useSyncExternalStore(
     subscribe,
-    () => window.location.origin === liveOrigin,
+    () => window.self === window.top && window.location.origin === liveOrigin,
     () => false,
   );
   const mobile = useSyncExternalStore(

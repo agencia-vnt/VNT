@@ -3,8 +3,19 @@ import { test } from "node:test";
 import { unstable_getResponseFromNextConfig } from "next/experimental/testing/server.js";
 import nextConfig from "../next.config.ts";
 
-test("only the two home documents allow the canonical VALMA origin", async () => {
-  for (const path of ["/es", "/en", "/es/", "/en?source=portfolio"]) {
+test("only public editorial routes allow the canonical VALMA origin", async () => {
+  for (const path of [
+    "/es",
+    "/en",
+    "/es/",
+    "/en?source=portfolio",
+    "/es/empresa",
+    "/en/empresa/",
+    "/es/proyectos",
+    "/en/proyectos/",
+    "/es/proyectos/mat-pilates",
+    "/en/proyectos/luquisound-herramientas",
+  ]) {
     const response = await unstable_getResponseFromNextConfig({
       url: `https://vntagencia.com${path}`,
       nextConfig,
@@ -21,8 +32,10 @@ test("only the two home documents allow the canonical VALMA origin", async () =>
 test("other documents and service routes reject framing", async () => {
   for (const path of [
     "/es/contacto",
-    "/en/proyectos",
-    "/es/proyectos/mat-pilates",
+    "/en/contacto",
+    "/es/empresa/extra",
+    "/en/proyectos/mat-pilates/extra",
+    "/pt/proyectos",
     "/api/signature-arrival",
     "/r/example-site",
     "/es/extra",

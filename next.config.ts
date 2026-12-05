@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { valmaOrigin, valmaPagePattern } from "./src/lib/portfolio-framing.mjs";
 
 const nextConfig: NextConfig = {
   // No anunciar la tecnología en los headers de respuesta.
@@ -37,21 +38,21 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/((?!es/?$|en/?$).*)",
+        source: `/((?!${valmaPagePattern}/?$).*)`,
         headers: [
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
           { key: "X-Frame-Options", value: "DENY" },
         ],
       },
-      ...["/es", "/en"].map((source) => ({
-        source,
+      {
+        source: `/(${valmaPagePattern})`,
         headers: [
           {
             key: "Content-Security-Policy",
-            value: "frame-ancestors https://valmagraphic.com",
+            value: `frame-ancestors ${valmaOrigin}`,
           },
         ],
-      })),
+      },
     ];
   },
 
