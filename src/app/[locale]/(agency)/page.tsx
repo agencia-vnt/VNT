@@ -19,6 +19,7 @@ export default async function PreviewHome({
         <Image
           src="/vista-vnt/vnt-lockup.svg"
           alt="VNT Agencia"
+          draggable={false}
           width={754}
           height={322}
           priority
