@@ -68,12 +68,28 @@ function MotionPage({ children, ambient }: { children: ReactNode; ambient: boole
       }),
     );
     const panes = Array.from(page.querySelectorAll<HTMLElement>("[data-vp-scroll]"));
+    const closingSections = Array.from(
+      page.querySelectorAll<HTMLElement>(".vp-studio-banner"),
+    ).flatMap((banner) => {
+      const context = banner.previousElementSibling;
+      const scroller = banner.parentElement;
+      return context instanceof HTMLElement &&
+        scroller &&
+        context.matches(".vp-studio, .vp-case")
+        ? [{ banner, context, scroller }]
+        : [];
+    });
+
     let frame = 0;
     const opened = performance.now();
 
     function reset() {
       if (!page) return;
       delete page.dataset.vpMotion;
+      for (const { context } of closingSections) {
+        context.style.removeProperty("--vp-cta-context-opacity");
+        delete context.dataset.vpCtaFaded;
+      }
       for (const pane of panes) {
         pane.parentElement?.style.removeProperty("--vp-edge-top-strength");
         pane.parentElement?.style.removeProperty("--vp-edge-bottom-strength");
@@ -135,7 +151,27 @@ function MotionPage({ children, ambient }: { children: ReactNode; ambient: boole
         return { liftIn, opacity, fog };
       });
 
+      const closing = closingSections.map(({ banner, context, scroller }) => {
+        const bannerBounds = banner.getBoundingClientRect();
+        const viewport = scroller.getBoundingClientRect();
+        const bottom = Math.min(height, viewport.bottom);
+        const top = Math.max(0, viewport.top);
+        const visible = Math.max(
+          0,
+          Math.min(bottom, bannerBounds.bottom) - Math.max(top, bannerBounds.top),
+        );
+        const fraction =
+          visible / Math.max(1, Math.min(bannerBounds.height, bottom - top));
+        // Fade while the previous section is still in the viewport. Tying it
+        // to scroll progress also reverses the effect without another timer.
+        return { context, opacity: 1 - scrollEase((fraction - 0.18) / 0.6) };
+      });
+
       page.dataset.vpMotion = "on";
+      for (const { context, opacity } of closing) {
+        context.style.setProperty("--vp-cta-context-opacity", opacity.toFixed(3));
+        context.dataset.vpCtaFaded = String(opacity < 0.01);
+      }
       for (const [pane, clip] of clips) {
         pane.parentElement?.style.setProperty(
           "--vp-edge-top-strength",
@@ -176,6 +212,10 @@ function MotionPage({ children, ambient }: { children: ReactNode; ambient: boole
 
     const resize = new ResizeObserver(schedule);
     resize.observe(page);
+    for (const { banner, scroller } of closingSections) {
+      resize.observe(banner);
+      resize.observe(scroller);
+    }
     for (const pane of panes) {
       resize.observe(pane);
     }

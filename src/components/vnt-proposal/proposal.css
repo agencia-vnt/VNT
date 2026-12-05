@@ -1002,7 +1002,13 @@ body:has(.vnt-proposal) {
   padding-block: clamp(48px, 9dvh, 100px);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .vp-studio-banner .vp-banner-copy > p {
+  :is(.vp-studio, .vp-case):has(+ .vp-studio-banner):not(:focus-within) {
+    opacity: var(--vp-cta-context-opacity, 1);
+  }
+  :is(.vp-studio, .vp-case)[data-vp-cta-faded="true"]:not(:focus-within) {
+    pointer-events: none;
+  }
+  .vp-studio-banner :is(.vp-banner-copy, .vp-case-banner-detail) > p {
     --vp-cta-delay: 120ms;
   }
   :where(.vp-studio-banner) .vp-banner-actions {
@@ -1011,16 +1017,30 @@ body:has(.vnt-proposal) {
   :where(.vp-studio-banner) .vp-banner-mark {
     --vp-cta-delay: 160ms;
   }
-  .vp-studio-banner[data-vp-cta="arrived"] :is(.vp-banner-copy > *, .vp-banner-mark) {
+  .vp-studio-banner[data-vp-cta="arrived"]
+    :is(
+      .vp-banner-copy > :not(.vp-case-banner-detail),
+      .vp-case-banner-detail > *,
+      .vp-banner-mark
+    ) {
     animation: vp-cta-arrive 880ms cubic-bezier(0.27, 0.68, 0.26, 1)
       var(--vp-cta-delay, 0ms) backwards;
   }
   .vp-studio-banner[data-vp-cta="waiting"]:not(:focus-within)
-    :is(.vp-banner-copy > *, .vp-banner-mark) {
+    :is(
+      .vp-banner-copy > :not(.vp-case-banner-detail),
+      .vp-case-banner-detail > *,
+      .vp-banner-mark
+    ) {
     opacity: 0;
     transform: translateY(clamp(48px, 9dvh, 78px));
   }
-  .vp-studio-banner:focus-within :is(.vp-banner-copy > *, .vp-banner-mark) {
+  .vp-studio-banner:focus-within
+    :is(
+      .vp-banner-copy > :not(.vp-case-banner-detail),
+      .vp-case-banner-detail > *,
+      .vp-banner-mark
+    ) {
     animation: none;
   }
 }
@@ -1040,7 +1060,7 @@ body:has(.vnt-proposal) {
 .vp-banner-copy h2 {
   font-size: clamp(43px, 6.35vw, 92px);
 }
-.vp-banner-copy > p {
+:is(.vp-banner-copy, .vp-case-banner-detail) > p {
   color: var(--vp-muted);
   max-width: 39ch;
   font-size: clamp(16px, 1.55vw, 22px);
@@ -1181,6 +1201,25 @@ body:has(.vnt-proposal) {
   min-height: 0;
   padding-block: clamp(28px, 5.3dvh, 54px) clamp(46px, 8dvh, 92px);
 }
+.vp-case-banner-detail > p {
+  margin-block: 16px 12px;
+}
+@media (min-width: 801px) {
+  .vp-case-banner-detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px clamp(14px, 1.6vw, 24px);
+    margin-top: clamp(12px, 1.65vw, 22px);
+  }
+  .vp-case-banner-detail > p {
+    margin: 0;
+  }
+  .vp-case-banner-detail > .vp-banner-actions {
+    flex: none;
+  }
+}
+
 .vp-case-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

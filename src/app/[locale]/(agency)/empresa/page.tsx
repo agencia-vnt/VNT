@@ -94,10 +94,10 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: "/empresa",
-    title: es ? "Estudio" : "Studio",
+    title: es ? "Agencia" : "Agency",
     description: es
-      ? "Diseño y desarrollo digital para negocios: conocé el estudio y cómo trabajamos."
-      : "Digital design and development for businesses: meet the studio and see how we work.",
+      ? "Diseño y desarrollo digital para negocios: conocé la agencia y cómo trabajamos."
+      : "Digital design and development for businesses: meet the agency and see how we work.",
     imageAlt: dictionary.meta.ogAlt,
   });
 }

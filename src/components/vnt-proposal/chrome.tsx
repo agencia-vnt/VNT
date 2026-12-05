@@ -13,7 +13,7 @@ export function ProposalHeader({ locale, active }: { locale: Locale; active: Are
   const root = `/${locale}`;
   const items = [
     ["proyectos", locale === "es" ? "Proyectos" : "Projects"],
-    ["empresa", locale === "es" ? "Estudio" : "Studio"],
+    ["empresa", locale === "es" ? "Agencia" : "Agency"],
     ["contacto", locale === "es" ? "Contacto" : "Contact"],
   ] as const;
   return (

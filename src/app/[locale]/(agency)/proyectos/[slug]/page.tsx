@@ -238,15 +238,17 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
               <h2 className="vp-display" id="vp-project-contact-title">
                 {es ? "¿Tenés algo en mente?" : "Have something in mind?"}
               </h2>
-              <p>
-                {es
-                  ? "Contanos qué necesitás y vemos cómo darle forma."
-                  : "Tell us what you need and we’ll figure out how to make it happen."}
-              </p>
-              <div className="vp-banner-actions">
-                <Link href={`${root}/contacto`} className="vp-compact vp-banner-link">
-                  {es ? "Hablemos" : "Let’s talk"} <span aria-hidden="true">↗</span>
-                </Link>
+              <div className="vp-case-banner-detail">
+                <p>
+                  {es
+                    ? "Contanos qué necesitás y vemos cómo darle forma."
+                    : "Tell us what you need and we’ll figure out how to make it happen."}
+                </p>
+                <div className="vp-banner-actions">
+                  <Link href={`${root}/contacto`} className="vp-compact vp-banner-link">
+                    {es ? "Hablemos" : "Let’s talk"} <span aria-hidden="true">↗</span>
+                  </Link>
+                </div>
               </div>
             </div>
             <Image
