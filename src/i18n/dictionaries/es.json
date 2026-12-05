@@ -67,6 +67,15 @@
     "viewAll": "Ver todos los proyectos",
     "viewProject": "Ver proyecto",
     "visitSite": "Visitar el sitio",
+    "preview": {
+      "title": "Sitio web",
+      "device": "Dispositivo",
+      "desktop": "Escritorio",
+      "mobile": "Móvil",
+      "explore": "Explorar web",
+      "showCapture": "Ver captura",
+      "openSite": "Abrir sitio"
+    },
     "empty": "Estamos preparando los casos de esta sección. Mientras tanto, escribinos y te mostramos el trabajo en detalle.",
     "backToWork": "Volver a proyectos",
     "nextProject": "Siguiente proyecto",

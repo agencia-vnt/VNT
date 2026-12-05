@@ -53,6 +53,18 @@ genera con la función real de exportación.
 Los originales documentales permanecen fuera del repositorio. En `public`
 entran solamente derivados de las capturas seleccionadas para el portfolio.
 
+## Sitios en vivo
+
+Las fichas con visor usan los destinos y las capturas de
+`src/lib/project-previews.ts`, compartidos entre ES y EN. Cada destino debe
+autorizar a `https://vntagencia.com` en su cabecera `frame-ancestors`.
+El enlace `url` del MDX y la portada se conservan como datos editoriales.
+
+En el dominio de producción, el visor carga el sitio al acercarse a la vista
+de escritorio. En celular empieza con la captura y ofrece abrir la vista
+interactiva. Localhost y los despliegues de preview muestran capturas.
+El caso del cotizador interno usa su demostración estática.
+
 ## Refinamiento posterior
 
 - Mejorar portadas y selección de imágenes con cada revisión individual.
