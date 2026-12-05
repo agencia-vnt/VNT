@@ -35,6 +35,7 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
   const cancelClick = useRef(false);
   const pointer = useRef("");
   const [revealed, setRevealed] = useState<string | null>(null);
+  const [touchedHref, setTouchedHref] = useState<string | null>(null);
   const opening = useRef<number | null>(null);
 
   useEffect(() => {
@@ -55,24 +56,34 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
     let cycle = 0;
     let initialized = false;
     let touchPoint: Touch | undefined;
-    let touchedLink: HTMLAnchorElement | null = null;
+    let candidateHref: string | null = null;
+    let colorTimer = 0;
     let releaseTimer = 0;
 
-    const updateTouchedLink = () => {
-      const hit =
-        touchPoint && document.elementFromPoint(touchPoint.clientX, touchPoint.clientY);
+    const updateTouchedLink = (firstContact = false) => {
+      if (!touchPoint) return;
+      const hit = document.elementFromPoint(touchPoint.clientX, touchPoint.clientY);
+      // Entre portadas se conserva la anterior hasta llegar a la siguiente.
+      if (hit === el) return;
       const link = hit?.closest("a");
-      const next = link && el.contains(link) ? link : null;
-      if (next === touchedLink) return;
-      touchedLink?.removeAttribute("data-touched");
-      next?.setAttribute("data-touched", "");
-      touchedLink = next;
+      const href = link && el.contains(link) ? link.getAttribute("href") : null;
+      if (href === candidateHref && !firstContact) return;
+      candidateHref = href;
+      window.clearTimeout(colorTimer);
+      // Al deslizar, el dedo y el scroll pueden cruzar el borde en fotogramas distintos.
+      if (firstContact || !href) {
+        setTouchedHref(href);
+      } else {
+        colorTimer = window.setTimeout(() => setTouchedHref(href), 65);
+      }
     };
     const clearTouch = () => {
+      window.clearTimeout(colorTimer);
       window.clearTimeout(releaseTimer);
       releaseTimer = 0;
       touchPoint = undefined;
-      updateTouchedLink();
+      candidateHref = null;
+      setTouchedHref(null);
     };
     const trackTouch = (event: TouchEvent) => {
       if (event.touches.length !== 1) {
@@ -82,7 +93,7 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
       window.clearTimeout(releaseTimer);
       releaseTimer = 0;
       touchPoint = event.touches[0];
-      updateTouchedLink();
+      updateTouchedLink(event.type === "touchstart");
     };
     // La inercia sigue pasando tarjetas bajo el último punto de contacto.
     const releaseTouch = () => {
@@ -296,7 +307,9 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
                 href={card.href}
                 draggable={false}
                 tabIndex={copy !== 0 ? -1 : undefined}
-                data-vp-touch-color={revealed === card.slug || undefined}
+                data-vp-touch-color={
+                  touchedHref === card.href || revealed === card.slug || undefined
+                }
                 onClick={(event) => revealOnTap(event, card)}
               >
                 <div
