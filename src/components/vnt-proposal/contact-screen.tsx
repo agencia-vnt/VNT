@@ -1,0 +1,144 @@
+"use client";
+
+import { type ReactNode, useEffect, useRef, useState } from "react";
+
+export function ContactScreen({ es, children }: { es: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const focusPending = useRef(false);
+  const gesture = useRef({ delta: 0, time: 0 });
+  const touch = useRef<{ x: number; y: number; canReturn: boolean } | null>(null);
+  const start = useRef<HTMLButtonElement>(null);
+  const pane = useRef<HTMLElement>(null);
+
+  function changeStage(next: boolean) {
+    focusPending.current = true;
+    gesture.current.delta = 0;
+    setOpen(next);
+  }
+
+  useEffect(() => {
+    if (!focusPending.current) return;
+    focusPending.current = false;
+    if (open) {
+      if (pane.current) pane.current.scrollTop = 0;
+      pane.current?.focus({ preventScroll: true });
+    } else start.current?.focus({ preventScroll: true });
+  }, [open]);
+
+  useEffect(() => {
+    const el = pane.current;
+    if (!open || !el) return;
+    const preserveReturnGesture = (event: TouchEvent) => {
+      const origin = touch.current;
+      const point = event.touches[0];
+      if (!origin?.canReturn || !point || event.touches.length !== 1) return;
+      const travel = point.clientY - origin.y;
+      if (travel > 6 && travel > Math.abs(point.clientX - origin.x) && event.cancelable) {
+        event.preventDefault();
+      }
+    };
+    el.addEventListener("touchmove", preserveReturnGesture, { passive: false });
+    return () => el.removeEventListener("touchmove", preserveReturnGesture);
+  }, [open]);
+
+  return (
+    <section
+      aria-label={es ? "Contacto" : "Contact"}
+      className="vp-bound vp-contact"
+      data-open={open}
+      onWheel={(event) => {
+        const travel = open ? -event.deltaY : event.deltaY;
+        if (
+          event.ctrlKey ||
+          travel <= 0 ||
+          Math.abs(event.deltaX) > travel ||
+          (open && (pane.current?.scrollTop ?? 0) > 2)
+        ) {
+          gesture.current.delta = 0;
+          return;
+        }
+        const now = performance.now();
+        if (now - gesture.current.time > 240) gesture.current.delta = 0;
+        gesture.current.time = now;
+        gesture.current.delta +=
+          travel * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 160 : 1);
+        if (gesture.current.delta >= (open ? 125 : 160)) changeStage(!open);
+      }}
+      onKeyDown={(event) => {
+        if (!open) return;
+        if (
+          event.key === "Escape" ||
+          (event.key === "PageUp" &&
+            event.target === pane.current &&
+            (pane.current?.scrollTop ?? 0) <= 2)
+        ) {
+          event.preventDefault();
+          changeStage(false);
+        }
+      }}
+      onTouchStart={(event) => {
+        const point = event.touches[0];
+        touch.current =
+          event.touches.length === 1
+            ? {
+                x: point.clientX,
+                y: point.clientY,
+                canReturn: open && (pane.current?.scrollTop ?? 0) <= 2,
+              }
+            : null;
+      }}
+      onTouchCancel={() => {
+        touch.current = null;
+      }}
+      onTouchEnd={(event) => {
+        const origin = touch.current;
+        touch.current = null;
+        const point = event.changedTouches[0];
+        if (!origin || !point || (open && !origin.canReturn)) return;
+        const travel = open ? point.clientY - origin.y : origin.y - point.clientY;
+        if (travel >= 75 && travel > Math.abs(origin.x - point.clientX))
+          changeStage(!open);
+      }}
+    >
+      <section className="vp-contact-intro" aria-hidden={open} inert={open}>
+        <h1 className="vp-display">
+          {es ? "Hablemos de" : "Let’s talk about"}
+          <br />
+          {es ? "tu proyecto." : "your project."}
+        </h1>
+        <div className="vp-contact-kicker">
+          <p>
+            {es
+              ? "Contanos qué necesitás y te escribimos."
+              : "Tell us what you need and we’ll get in touch."}
+          </p>
+          <button
+            ref={start}
+            className="vp-compact"
+            type="button"
+            aria-controls="formulario"
+            onClick={() => changeStage(true)}
+          >
+            {es ? "Empezar" : "Start"} <span aria-hidden="true">↓</span>
+          </button>
+        </div>
+      </section>
+      <div
+        className="vp-scroll-frame vp-contact-form-frame"
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <section
+          id="formulario"
+          className="vp-scroll-pane"
+          ref={pane}
+          data-vp-scroll
+          aria-label={es ? "Formulario de contacto" : "Contact form"}
+          tabIndex={-1}
+        >
+          {children}
+        </section>
+      </div>
+    </section>
+  );
+}

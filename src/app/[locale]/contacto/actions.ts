@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import type { ContactState } from "@/lib/contact";
 import { deliverContact } from "@/lib/contact-delivery";
 import { submitContact } from "@/lib/contact-validation";
+import { prepareProposalContact } from "@/lib/proposal-contact";
 import { siteConfig } from "@/site.config";
 
 // Este archivo sólo puede exportar funciones async: los tipos y el estado
@@ -20,4 +21,14 @@ export async function sendContact(
       await track("contact_submitted", { locale }, { headers: await headers() });
     },
   });
+}
+
+export async function sendProposalContact(
+  previous: ContactState,
+  formData: FormData,
+): Promise<ContactState> {
+  if (formData.get("website")) return { status: "success" };
+  const prepared = prepareProposalContact(formData);
+  if (!prepared) return { status: "error" };
+  return sendContact(previous, prepared);
 }

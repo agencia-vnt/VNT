@@ -1,0 +1,55 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ProposalLanguageLink } from "@/components/vnt-proposal/language-link";
+import {
+  ProposalHomeLink,
+  ProposalProjectsLink,
+} from "@/components/vnt-proposal/projects-link";
+import type { Locale } from "@/i18n/config";
+
+type Area = "inicio" | "proyectos" | "empresa" | "contacto";
+export function ProposalHeader({ locale, active }: { locale: Locale; active: Area }) {
+  const home = active === "inicio";
+  const root = `/${locale}`;
+  const items = [
+    ["proyectos", locale === "es" ? "Proyectos" : "Projects"],
+    ["empresa", locale === "es" ? "Estudio" : "Studio"],
+    ["contacto", locale === "es" ? "Contacto" : "Contact"],
+  ] as const;
+  return (
+    <header className="vp-header vp-bound" data-home={home}>
+      {home ? null : (
+        <Link
+          href={root}
+          className="vp-nav-logo"
+          aria-label={locale === "es" ? "VNT Agencia, inicio" : "VNT Agency, home"}
+        >
+          <Image src="/vista-vnt/vnt-logo.svg" alt="" width={137} height={34} priority />
+        </Link>
+      )}
+      <nav
+        aria-label={locale === "es" ? "Navegación principal" : "Main navigation"}
+        className="vp-nav"
+      >
+        {items.map(([key, label]) => {
+          const NavLink = home
+            ? ProposalHomeLink
+            : key === "proyectos"
+              ? ProposalProjectsLink
+              : Link;
+          return (
+            <NavLink
+              key={key}
+              href={`${root}/${key}`}
+              aria-current={active === key ? "page" : undefined}
+            >
+              {label}
+              <span aria-hidden="true">↗</span>
+            </NavLink>
+          );
+        })}
+        <ProposalLanguageLink current={locale} />
+      </nav>
+    </header>
+  );
+}

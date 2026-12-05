@@ -1,9 +1,8 @@
-<!-- Isotipo oficial en la combinación lima sobre índigo autorizada por el
-     manual de marca. El viewBox conserva área de seguridad a tamaño favicon. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="240 125 920 920" width="32" height="32">
-  <rect x="240" y="125" width="920" height="920" fill="#281d49" />
-  <path
-    fill="#dfe37a"
-    d="M814.69,292.54c95.74,195.54,191.49,391.08,287.23,586.62h-220.34v-338.88l-289.34,338.88c-98.5-1.06-197-2.12-295.51-3.18,172.65-194.48,345.3-388.95,517.96-583.43Z"
-  />
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .vnt-mark { fill: #f8f7f7; }
+    }
+  </style>
+  <path class="vnt-mark" fill="#4a378d" d="M814.69,292.54c95.74,195.54,191.49,391.08,287.23,586.62h-220.34v-338.88l-289.34,338.88c-98.5-1.06-197-2.12-295.51-3.18,172.65-194.48,345.3-388.95,517.96-583.43Z" />
 </svg>

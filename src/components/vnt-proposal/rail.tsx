@@ -1,0 +1,240 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  useLayoutEffect,
+  useRef,
+} from "react";
+
+import type { getCoverDesign } from "./project-covers";
+
+export type Card = {
+  slug: string;
+  name: string;
+  cover: ReturnType<typeof getCoverDesign>;
+  href: string;
+};
+export function ProposalRail({ cards, label }: { cards: Card[]; label: string }) {
+  const rail = useRef<HTMLUListElement>(null);
+  const move = useRef<(delta: number, immediate?: boolean) => void>(() => {});
+  const drag = useRef<{
+    id: number;
+    start: number;
+    last: number;
+    moved: boolean;
+  } | null>(null);
+  const cancelClick = useRef(false);
+  const looping = cards.length > 1;
+
+  useLayoutEffect(() => {
+    const el = rail.current;
+    const screen = el?.closest(".vnt-proposal");
+    const first = el?.querySelector<HTMLElement>('[data-vp-entry="first"]');
+    if (!el || !screen || !first) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let target = 0;
+    let cycle = 0;
+    let initialized = false;
+
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    // The three strips look identical. Rebase within their overlap so the
+    // viewport never reaches the real ends while rotating through the cards.
+    const normalize = (position: number) => {
+      if (!cycle) return Math.max(0, Math.min(el.scrollWidth - el.clientWidth, position));
+      const low = cycle * 0.5;
+      return low + ((((position - low) % cycle) + cycle) % cycle);
+    };
+    const place = (left: number) => {
+      const next = normalize(left);
+      el.scrollLeft = next;
+      return next - left;
+    };
+    const measure = () => {
+      stop();
+      const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
+      const period = (first.getBoundingClientRect().width + gap) * cards.length;
+      const nextCycle = looping && period > el.clientWidth + gap ? period : 0;
+      const phase = cycle ? (((el.scrollLeft % cycle) + cycle) % cycle) / cycle : 0;
+      if (initialized && nextCycle === cycle) return;
+      cycle = nextCycle;
+      el.dataset.loop = cycle ? "on" : "off";
+      el.scrollLeft = cycle ? (1 + phase) * cycle : 0;
+      initialized = true;
+    };
+    const animate = () => {
+      const left = el.scrollLeft;
+      const remaining = target - left;
+      if (Math.abs(remaining) <= 1.5) {
+        place(target);
+        frame = 0;
+        return;
+      }
+      const step =
+        Math.sign(remaining) * Math.max(1, Math.round(Math.abs(remaining) * 0.32));
+      target += place(left + step);
+      frame = requestAnimationFrame(animate);
+    };
+    move.current = (delta, immediate = false) => {
+      if (!delta) return;
+      if (immediate || reduced.matches) {
+        stop();
+        place(el.scrollLeft + delta);
+        return;
+      }
+      target = (frame ? target : el.scrollLeft) + delta;
+      // A large wheel burst should not queue several laps.
+      if (cycle)
+        target = Math.max(el.scrollLeft - cycle, Math.min(el.scrollLeft + cycle, target));
+      else target = normalize(target);
+      if (!frame) frame = requestAnimationFrame(animate);
+    };
+
+    const onScroll = () => {
+      if (frame || !cycle || el.querySelector(":focus-visible")) return;
+      const left = el.scrollLeft;
+      const next = normalize(left);
+      // Ignore tiny flex/subpixel differences.
+      if (Math.abs(next - left) > 1) el.scrollLeft = next;
+    };
+    const wheel = (event: Event) => {
+      if (!(event instanceof WheelEvent) || event.ctrlKey || event.metaKey) return;
+      const horizontal = Math.abs(event.deltaX) >= Math.abs(event.deltaY);
+      if (horizontal && event.target instanceof Node && el.contains(event.target)) {
+        stop();
+        return; // Native trackpad and touch scrolling rebase via onScroll.
+      }
+      const delta = horizontal ? event.deltaX : event.deltaY;
+      if (!delta || el.scrollWidth <= el.clientWidth) return;
+      const unit =
+        event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientWidth : 1;
+      if (event.cancelable) event.preventDefault();
+      move.current(delta * unit);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    observer.observe(first);
+    screen.addEventListener("wheel", wheel, { passive: false });
+    el.addEventListener("scroll", onScroll, { passive: true });
+    el.addEventListener("pointerdown", stop);
+    return () => {
+      stop();
+      observer.disconnect();
+      screen.removeEventListener("wheel", wheel);
+      el.removeEventListener("scroll", onScroll);
+      el.removeEventListener("pointerdown", stop);
+      move.current = () => {};
+    };
+  }, [cards.length, looping]);
+
+  function onDown(e: PointerEvent<HTMLUListElement>) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    cancelClick.current = false;
+    drag.current = { id: e.pointerId, start: e.clientX, last: e.clientX, moved: false };
+  }
+  function onMove(e: PointerEvent<HTMLUListElement>) {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId || (Math.abs(e.clientX - d.start) < 6 && !d.moved))
+      return;
+    if (!d.moved) {
+      d.moved = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      e.currentTarget.dataset.dragging = "true";
+    }
+    move.current(d.last - e.clientX, true);
+    d.last = e.clientX;
+  }
+  function onEnd(e: PointerEvent<HTMLUListElement>) {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    cancelClick.current = d.moved;
+    drag.current = null;
+    delete e.currentTarget.dataset.dragging;
+  }
+  function onKey(e: KeyboardEvent<HTMLUListElement>) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
+    const width =
+      el.querySelector("li:not([data-vp-copy])")?.getBoundingClientRect().width ??
+      el.clientWidth;
+    move.current((e.key === "ArrowLeft" ? -1 : 1) * (width + gap));
+  }
+  const strips = looping ? [-1, 0, 1] : [0];
+  return (
+    <div className="vp-gallery">
+      <ul
+        ref={rail}
+        id="vp-project-rail"
+        className="vp-rail"
+        aria-label={label}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onEnd}
+        onPointerCancel={onEnd}
+        onKeyDown={onKey}
+        onClickCapture={(e) => {
+          if (cancelClick.current) {
+            e.preventDefault();
+            cancelClick.current = false;
+          }
+        }}
+      >
+        {strips.flatMap((copy) =>
+          cards.map((card, i) => (
+            <li
+              key={`${copy}:${card.slug}`}
+              aria-hidden={copy !== 0 || undefined}
+              data-vp-copy={copy !== 0 ? copy : undefined}
+              data-vp-entry={copy === 0 && i === 0 ? "first" : undefined}
+              style={{ "--vp-card-index": i } as CSSProperties}
+            >
+              <Link
+                href={card.href}
+                draggable={false}
+                tabIndex={copy !== 0 ? -1 : undefined}
+              >
+                <div
+                  className="vp-project-cover"
+                  style={
+                    {
+                      "--vp-cover-surface": card.cover.surface,
+                      "--vp-cover-position": card.cover.position,
+                    } as CSSProperties
+                  }
+                >
+                  <div className="vp-project-cover-art">
+                    <Image
+                      src={card.cover.src}
+                      width={card.cover.width}
+                      height={card.cover.height}
+                      unoptimized
+                      alt=""
+                      draggable={false}
+                      priority={copy === 0 && i < 2}
+                    />
+                  </div>
+                  <span
+                    className="vp-project-cover-title"
+                    data-long={card.name.length >= 24 || undefined}
+                  >
+                    {card.name}
+                  </span>
+                </div>
+              </Link>
+            </li>
+          )),
+        )}
+      </ul>
+    </div>
+  );
+}

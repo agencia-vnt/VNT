@@ -1,12 +1,17 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/config";
-import { luquisoundBrandPath } from "@/lib/luquisound";
 import { languageAlternates } from "@/lib/metadata";
 import { getAllProjects } from "@/lib/projects";
 import { siteConfig } from "@/site.config";
 
 /** Rutas fijas del sitio, sin el prefijo de idioma. */
-const staticPaths = ["", "/proyectos", "/contacto", luquisoundBrandPath];
+const staticPaths = [
+  "",
+  "/proyectos",
+  "/empresa",
+  "/contacto",
+  "/proyectos/luquisound-herramientas",
+];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
