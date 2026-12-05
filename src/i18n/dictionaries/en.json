@@ -63,10 +63,40 @@
   },
   "work": {
     "title": "Work",
+    "featuredTitle": "Featured projects",
     "intro": "A selection of recent projects.",
     "viewAll": "See all projects",
     "viewProject": "View project",
     "visitSite": "Visit the site",
+    "luquisound": {
+      "cardLabel": "Website and custom systems",
+      "cardTitle": "Luquisound",
+      "cardSummary": "A website to showcase the workshop's installations and three tools to prepare quotes, track work orders, and consult the team's knowledge.",
+      "cardCta": "Explore the four projects",
+      "backToBrand": "The four projects",
+      "backToHome": "Back to VNT home",
+      "workLabels": {
+        "luquisound": "Public website",
+        "luquisound-cotizador": "Quoting tool",
+        "luquisound-ot": "Workshop management",
+        "luquisound-laboratorio": "Internal assistant"
+      },
+      "coverAlt": "Green Ford Mustang at the Luquisound workshop",
+      "pageTitle": "Luquisound",
+      "pageSummary": "Showing a workshop's craft and supporting the work behind each installation.",
+      "eyebrow": "Car audio and soundproofing",
+      "intro": "For someone looking to improve their car, the first step is seeing a similar project. For the workshop, every request involves deciding what to install, preparing a quote, and recording what was agreed. Together with Luquisound, we designed and built four projects around those needs.",
+      "worksTitle": "The four projects",
+      "workDescriptions": {
+        "luquisound": "From a real installation to an inquiry about another vehicle.",
+        "luquisound-cotizador": "From the first calculation to the quote the customer receives.",
+        "luquisound-ot": "The agreement, visits, and materials for each vehicle.",
+        "luquisound-laboratorio": "Questions and drafts with sources the workshop can review."
+      },
+      "imageAlt": "Mustang floor with the seats removed during the installation of soundproofing material",
+      "credit": "Digital design and development by VNT. Brand assets supplied by Luquisound.",
+      "contactCta": "Let's talk about your project"
+    },
     "preview": {
       "title": "Website",
       "device": "Device",

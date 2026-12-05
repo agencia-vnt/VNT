@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { LuquisoundCard } from "@/components/luquisound-card";
 import { ProjectCard } from "@/components/project-card";
 import { Reveal } from "@/components/ui/reveal";
 import { Section } from "@/components/ui/section";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { isLuquisoundWork } from "@/lib/luquisound";
 import { getFeaturedProjects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +16,9 @@ export async function FeaturedWork({
   locale: Locale;
   dict: Dictionary;
 }) {
-  const projects = await getFeaturedProjects(locale);
+  const projects = (await getFeaturedProjects(locale)).filter(
+    ({ slug }) => !isLuquisoundWork(slug),
+  );
 
   /**
    * La grilla se adapta a cuántos casos hay publicados. Con `draft` de por
@@ -38,7 +42,7 @@ export async function FeaturedWork({
   return (
     <Section id="proyectos">
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <h2 className="text-h2">{dict.work.title}</h2>
+        <h2 className="text-h2">{dict.work.featuredTitle}</h2>
         <Link
           href={`/${locale}/proyectos`}
           className="group inline-flex shrink-0 items-center gap-2 text-body-s text-blanco transition-colors hover:text-lima"
@@ -53,25 +57,23 @@ export async function FeaturedWork({
         </Link>
       </div>
 
-      {projects.length === 0 ? (
-        <p className="mt-13 rounded-2xl border border-dashed border-line p-8 text-body-s text-muted">
-          {dict.work.empty}
-        </p>
-      ) : (
-        <div className={cn("mt-13 grid gap-8", layout.columns)}>
+      <div className="mt-13">
+        <LuquisoundCard locale={locale} labels={dict.work.luquisound} featured />
+      </div>
+      {projects.length > 0 ? (
+        <div className={cn("mt-8 grid gap-8", layout.columns)}>
           {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 0.06} className="h-full">
               <ProjectCard
                 project={project}
                 locale={locale}
                 dict={dict}
-                priority={index === 0}
                 sizes={layout.sizes}
               />
             </Reveal>
           ))}
         </div>
-      )}
+      ) : null}
     </Section>
   );
 }

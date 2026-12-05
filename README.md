@@ -88,7 +88,7 @@ El sitio sirve `/es` y `/en`; `/` redirige a `/es`. Los segmentos de URL quedan
 en español en ambos idiomas (`/en/proyectos`) para que los links no se rompan.
 
 `es.json` es la fuente de verdad: si se agrega una clave ahí y falta en
-`en.json`, el `typecheck` falla. Los ocho casos publicados tienen `es.mdx` y
+`en.json`, el `typecheck` falla. Los casos publicados tienen `es.mdx` y
 `en.mdx`. El fallback a español sigue disponible para borradores y futuras
 incorporaciones, pero un caso nuevo se considera completo cuando tiene ambos.
 Las capturas de las interfaces de clientes se comparten entre idiomas;

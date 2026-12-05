@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { LuquisoundCard } from "@/components/luquisound-card";
 import { ProjectCard } from "@/components/project-card";
 import { Reveal } from "@/components/ui/reveal";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { isLuquisoundWork } from "@/lib/luquisound";
 import { pageMetadata } from "@/lib/metadata";
-import { getAllProjects } from "@/lib/projects";
+import { getPortfolioProjects } from "@/lib/projects";
 
 type PageParams = { params: Promise<{ locale: string }> };
 
@@ -29,7 +31,7 @@ export default async function ProjectsPage({ params }: PageParams) {
   if (!isLocale(locale)) notFound();
 
   const dict = await getDictionary(locale);
-  const projects = await getAllProjects(locale);
+  const projects = await getPortfolioProjects(locale);
 
   return (
     <Section className="cover-scroll-clean">
@@ -43,14 +45,18 @@ export default async function ProjectsPage({ params }: PageParams) {
         <div className="mt-14 grid gap-x-10 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 0.06} className="h-full">
-              <ProjectCard
-                project={project}
-                locale={locale}
-                dict={dict}
-                headingLevel="h2"
-                priority={index === 0}
-                sizes="(min-width: 1440px) 400px, (min-width: 1280px) calc((100vw - 240px) / 3), (min-width: 1024px) calc((100vw - 208px) / 3), (min-width: 768px) calc((100vw - 120px) / 2), calc(100vw - 48px)"
-              />
+              {isLuquisoundWork(project.slug) ? (
+                <LuquisoundCard locale={locale} labels={dict.work.luquisound} />
+              ) : (
+                <ProjectCard
+                  project={project}
+                  locale={locale}
+                  dict={dict}
+                  headingLevel="h2"
+                  priority={index === 0}
+                  sizes="(min-width: 1440px) 400px, (min-width: 1280px) calc((100vw - 240px) / 3), (min-width: 1024px) calc((100vw - 208px) / 3), (min-width: 768px) calc((100vw - 120px) / 2), calc(100vw - 48px)"
+                />
+              )}
             </Reveal>
           ))}
         </div>

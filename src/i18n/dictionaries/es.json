@@ -63,10 +63,40 @@
   },
   "work": {
     "title": "Proyectos",
+    "featuredTitle": "Proyectos destacados",
     "intro": "Una selección de trabajos recientes.",
     "viewAll": "Ver todos los proyectos",
     "viewProject": "Ver proyecto",
     "visitSite": "Visitar el sitio",
+    "luquisound": {
+      "cardLabel": "Web y sistemas a medida",
+      "cardTitle": "Luquisound",
+      "cardSummary": "Una web para mostrar las instalaciones del taller y tres herramientas para preparar presupuestos, seguir órdenes de trabajo y consultar el conocimiento del equipo.",
+      "cardCta": "Ver los cuatro trabajos",
+      "backToBrand": "Los cuatro trabajos",
+      "backToHome": "Volver al inicio de VNT",
+      "workLabels": {
+        "luquisound": "Sitio público",
+        "luquisound-cotizador": "Herramienta comercial",
+        "luquisound-ot": "Gestión del taller",
+        "luquisound-laboratorio": "Asistente interno"
+      },
+      "coverAlt": "Ford Mustang verde en el taller de Luquisound",
+      "pageTitle": "Luquisound",
+      "pageSummary": "Cómo mostrar el oficio de un taller y acompañar el trabajo que hay detrás de cada instalación.",
+      "eyebrow": "Audio e insonorización automotriz",
+      "intro": "Para quien quiere mejorar su auto, el primer paso es ver un trabajo parecido. Para el taller, cada pedido implica decidir qué instalar, presupuestarlo y dejar registro de lo acordado. Junto a Luquisound diseñamos y desarrollamos cuatro trabajos que responden a esas necesidades.",
+      "worksTitle": "Los cuatro trabajos",
+      "workDescriptions": {
+        "luquisound": "De una instalación real a la consulta por otro vehículo.",
+        "luquisound-cotizador": "Del primer cálculo al presupuesto que recibe el cliente.",
+        "luquisound-ot": "Lo acordado, las visitas y los materiales de cada vehículo.",
+        "luquisound-laboratorio": "Consultas y borradores con fuentes que el taller puede revisar."
+      },
+      "imageAlt": "Piso del Mustang con los asientos retirados durante la instalación de material de insonorización",
+      "credit": "Diseño y desarrollo digital por VNT. Recursos de marca provistos por Luquisound.",
+      "contactCta": "Hablemos de tu proyecto"
+    },
     "preview": {
       "title": "Sitio web",
       "device": "Dispositivo",

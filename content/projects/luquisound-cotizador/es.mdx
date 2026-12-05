@@ -1,8 +1,8 @@
 ---
-title: Cotizador interno
+title: Cotizador del taller
 client: Luquisound
 year: 2026
-summary: Diseño y desarrollo de un cotizador interno para preparar propuestas personalizadas de audio e instalación, calcular totales en pesos y dólares y compartir una imagen desde el celular.
+summary: Una instalación puede combinar equipos en dólares, mano de obra en pesos y accesorios incluidos. El cotizador reúne esos conceptos en una propuesta que el taller puede editar y compartir desde el celular.
 roles:
   - Diseño web
   - Desarrollo web
@@ -16,7 +16,8 @@ kind: internal-tool
 scope:
   - Editor móvil
   - Cálculos
-  - Exportación PNG
+  - Tablero compartido
+  - Revisiones y exportación PNG
 cover: /projects/luquisound-cotizador/portada-studio-v6.webp
 coverAlt: Cotizador de Luquisound abierto en un celular y presupuesto exportado
 featured: false
@@ -24,67 +25,33 @@ order: 6
 draft: false
 ---
 
-## Una herramienta para preparar cada propuesta
+<CaseStory>
+<div>
 
-Luquisound combina equipos, instalación y accesorios según el trabajo que
-necesita cada vehículo. Para preparar esas propuestas personalizadas,
-desarrollamos un cotizador interno pensado para usar desde el celular.
+## El presupuesto a la vista
 
-VNT realizó íntegramente el diseño y el desarrollo web de la herramienta,
-utilizando los recursos de marca suministrados por Luquisound. El objetivo fue
-conectar la edición de los conceptos, el cálculo y la imagen que se comparte
-con el cliente dentro de un mismo recorrido.
+El equipo edita cada renglón sobre la propia plantilla. Puede ajustar
+cantidades, monedas y descuentos, y distinguir un precio pendiente de un
+concepto sin cargo. Si falta un precio, la imagen que recibe el cliente
+identifica el total como parcial o pendiente.
 
-## El presupuesto como interfaz
+## Qué versión se acordó
 
-La pantalla principal muestra la propuesta. Se toca el título o un renglón para
-editarlo, mientras la vista previa conserva la composición gráfica que tendrá
-el archivo final. Esa relación permite revisar el contenido dentro de su
-contexto y mantener juntos los equipos, la instalación y los totales.
+El tablero compartido permite retomar presupuestos y guardar revisiones.
+Cuando el cliente acuerda una propuesta completa, el taller puede vincular esa
+versión a una orden de trabajo. Así queda constancia del alcance y del importe
+que se acordaron.
 
-<Figure
-  src="/projects/luquisound-cotizador/mobile.webp"
-  width={390}
-  height={844}
-  narrow
-  alt="Cotizador interno de Luquisound en celular con conceptos ficticios en una propuesta de demostración"
-  caption="La propuesta se edita desde el celular. Los datos mostrados son ficticios."
-/>
-
-Las categorías de audio ayudan a ordenar los conceptos, y también se pueden
-agregar renglones libres. Los equipos quedan separados de la instalación y los
-accesorios. Cada renglón tiene cantidad, precio y moneda propios, con posibilidad
-de editar la descripción para el trabajo concreto.
-
-## Cálculos que respetan cada importe
-
-El cotizador admite pesos y dólares dentro de la misma propuesta. Suma los
-importes en su moneda y calcula ambos totales con la referencia de cambio
-indicada. Un precio pendiente, un cero explícito y un concepto incluido sin
-cargo conservan significados distintos durante la edición y al preparar la
-imagen.
-
-El presupuesto en curso se recupera en el mismo navegador. Esa continuidad
-acompaña la edición sin convertir la herramienta en un archivo de presupuestos:
-su función es preparar la propuesta actual. Las plantillas fijas de Luquisound
-se mantienen como un recurso separado.
-
-## Una imagen lista para compartir
-
-El último paso genera un PNG con la propuesta, sus conceptos y los totales. Los
-controles y las ayudas de edición quedan fuera del archivo. La imagen se puede
-descargar o compartir mediante las opciones disponibles en el dispositivo.
+</div>
+<div>
 
 <Figure
-  src="/projects/luquisound-cotizador/output.webp"
-  width={1080}
-  height={1401}
-  narrow
-  alt="Presupuesto exportado de Luquisound con equipos, instalación, subtotales y totales de demostración en pesos y dólares"
-  caption="Imagen generada con la exportación del cotizador. Conceptos, importes y tipo de cambio manual ilustrativos, sin validez comercial."
+  src="/projects/luquisound-cotizador/portada-studio-v6.webp"
+  width={1600}
+  height={1040}
+  alt="Cotizador en el celular junto al presupuesto de demostración exportado con la marca Luquisound"
+  caption="El editor y el presupuesto que se comparte como imagen. Los conceptos e importes de esta demostración son ficticios."
 />
 
-La herramienta quedó entregada para uso interno del taller. Este caso utiliza
-datos ficticios para mostrar el recorrido y mantiene la información comercial
-fuera de las capturas. El [sitio de Luquisound](/es/proyectos/luquisound) se
-presenta en otro caso, centrado en los servicios y los trabajos.
+</div>
+</CaseStory>

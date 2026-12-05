@@ -3,15 +3,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { LuquisoundCase } from "@/components/luquisound-case";
 import { mdxComponents } from "@/components/mdx";
 import { ProjectWebPreview } from "@/components/project-web-preview";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import {
+  isLuquisoundWork,
+  luquisoundBrandPath,
+  luquisoundWorkSlugs,
+} from "@/lib/luquisound";
 import { pageMetadata } from "@/lib/metadata";
 import { getProjectPreview } from "@/lib/project-previews";
-import { getAllProjects, getProject, isPublished } from "@/lib/projects";
+import {
+  getAllProjects,
+  getPortfolioProjects,
+  getProject,
+  isPublished,
+} from "@/lib/projects";
 
 type PageParams = { params: Promise<{ locale: string; slug: string }> };
 
@@ -67,7 +78,26 @@ export default async function ProjectPage({ params }: PageParams) {
     project.frontmatter;
   const { kind, scope } = project.frontmatter;
   const preview = getProjectPreview(slug);
-  const projects = await getAllProjects(locale);
+
+  if (isLuquisoundWork(slug)) {
+    const published = await getAllProjects(locale);
+    const works = luquisoundWorkSlugs.flatMap((workSlug) => {
+      const work = published.find((item) => item.slug === workSlug);
+      return work ? [work] : [];
+    });
+    const index = works.findIndex((work) => work.slug === slug);
+    return (
+      <LuquisoundCase
+        project={project}
+        locale={locale}
+        dict={dict}
+        nextProject={works[index + 1]}
+        preview={preview}
+      />
+    );
+  }
+
+  const projects = await getPortfolioProjects(locale);
   const currentIndex = projects.findIndex((item) => item.slug === slug);
   const nextProject =
     projects.length > 1 ? projects[(currentIndex + 1) % projects.length] : null;
@@ -190,10 +220,17 @@ export default async function ProjectPage({ params }: PageParams) {
             <div>
               <p className="text-label uppercase text-muted">{dict.work.nextProject}</p>
               <Link
-                href={`/${locale}/proyectos/${nextProject.slug}`}
+                href={
+                  isLuquisoundWork(nextProject.slug)
+                    ? `/${locale}${luquisoundBrandPath}`
+                    : `/${locale}/proyectos/${nextProject.slug}`
+                }
                 className="mt-3 block text-h3 transition-colors hover:text-lima"
               >
-                {nextProject.frontmatter.title} <span aria-hidden="true">→</span>
+                {isLuquisoundWork(nextProject.slug)
+                  ? dict.work.luquisound.cardTitle
+                  : nextProject.frontmatter.title}{" "}
+                <span aria-hidden="true">→</span>
               </Link>
               <Link
                 href={`/${locale}/proyectos`}

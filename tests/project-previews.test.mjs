@@ -38,6 +38,8 @@ test("public previews use the authorized live documents in both locales", async 
 test("private, draft and unknown project slugs cannot obtain a live preview", () => {
   for (const slug of [
     "luquisound-cotizador",
+    "luquisound-ot",
+    "luquisound-laboratorio",
     "ejemplo",
     "unknown",
     "constructor",

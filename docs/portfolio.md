@@ -2,9 +2,9 @@
 
 ## Alcance editorial
 
-El portfolio presenta trabajos, no una ficha general por marca. Cada caso tiene
-su propio alcance, evidencia y recorrido. Luquisound tiene dos casos: el sitio
-del taller y el cotizador interno. Instagram y pauta no forman parte de ellos.
+El portfolio presenta trabajos con su propio alcance, evidencia y recorrido.
+Luquisound tiene una entrada de marca en `/[locale]/proyectos/marcas/luquisound`
+que reúne cuatro fichas independientes. La home y el índice enlazan a esa entrada.
 
 | Trabajo | Slug | Estado registrado |
 |---|---|---|
@@ -14,6 +14,8 @@ del taller y el cotizador interno. Instagram y pauta no forman parte de ellos.
 | MAT Pilates | `mat-pilates` | Entregado |
 | Luquisound: sitio | `luquisound` | Entregado |
 | Luquisound: cotizador | `luquisound-cotizador` | Entregado |
+| Luquisound: órdenes de trabajo | `luquisound-ot` | Entregado |
+| Luquisound: laboratorio de conocimiento | `luquisound-laboratorio` | Entregado |
 | Aleatur | `aleatur` | Publicado, en uso y en evolución |
 | Rodrigo Stampone | `rodrigo-stampone` | Entregado y en uso |
 
@@ -34,8 +36,10 @@ colaboración directa. La gestión estudiada no llegó a implementarse.
   en desarrollo puede tener un caso público.
 - `kind` identifica el tipo de trabajo y `scope` enumera entregables concretos.
 - ES y EN se completan juntos. Se traducen textos, roles, epígrafes y alt.
-- Cada caso cierra con contacto y el siguiente trabajo del listado.
-- La home conserva tres destacados; el listado contiene todos los trabajos.
+- Las fichas de Luquisound siguen el orden web, cotizador, órdenes de trabajo y
+  laboratorio. Todas enlazan a la marca. Los demás casos siguen el orden del índice.
+- La home abre la sección de proyectos con Luquisound y conserva la selección
+  de destacados a continuación.
 - Las tecnologías se muestran después del relato para priorizar el alcance.
 
 ## Evidencia visual
@@ -52,6 +56,10 @@ genera con la función real de exportación.
 
 Los originales documentales permanecen fuera del repositorio. En `public`
 entran solamente derivados de las capturas seleccionadas para el portfolio.
+
+La presentación de Luquisound incorpora fotografías públicas del Ford Mustang
+y la captura de su ficha de insonorización. Órdenes de trabajo y Laboratorio
+usan ejemplos editoriales identificados como ficticios o ilustrativos.
 
 ## Sitios en vivo
 

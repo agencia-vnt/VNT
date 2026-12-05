@@ -5,6 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import matter from "gray-matter";
 import { defaultLocale, locales } from "../src/i18n/config.ts";
+import { luquisoundWorkSlugs } from "../src/lib/luquisound.ts";
 import { createProjectContent, isPublished } from "../src/lib/project-content.ts";
 
 const base = {
@@ -226,6 +227,12 @@ test("repository portfolio validates both locales and hides every draft", async 
     const visibleSlugs = (await production.getAllProjects(locale)).map(
       ({ slug }) => slug,
     );
+    for (const slug of luquisoundWorkSlugs) {
+      assert.ok(
+        visibleSlugs.includes(slug),
+        `Missing Luquisound case: ${locale}/${slug}`,
+      );
+    }
     for (const project of await development.getAllProjects(locale)) {
       if (project.frontmatter.draft)
         assert.equal(visibleSlugs.includes(project.slug), false);

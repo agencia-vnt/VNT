@@ -54,6 +54,26 @@ export function Grid({ children }: { children: React.ReactNode }) {
   return <div className="my-10 grid gap-4 md:grid-cols-2">{children}</div>;
 }
 
+/** Relato y evidencia del mismo trabajo, juntos en escritorio y apilados en móvil. */
+export function CaseStory({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "grid items-start gap-10 md:grid-cols-2 md:gap-12 [&>div]:min-w-0",
+        "[&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-h3 [&_h2:first-child]:mt-0 [&_p]:my-0",
+        "[&_figure]:mx-0 [&_figure]:my-0 [&_figure_img]:rounded-lg [&_figcaption]:px-0",
+        "[&_aside]:grid [&_aside]:gap-4 [&_aside]:rounded-2xl [&_aside]:bg-ink-elev [&_aside]:p-6 md:[&_aside]:p-8",
+        "[&_aside_h2]:my-0 [&_aside>p:first-child]:text-label [&_aside>p:first-child]:uppercase [&_aside>p:first-child]:text-lima",
+        "[&_dl]:grid [&_dl]:gap-4 [&_dl>div]:border-t [&_dl>div]:border-line [&_dl>div]:pt-3",
+        "[&_dt]:text-sm [&_dt]:text-muted [&_dd]:mt-1 [&_dd]:text-body-s",
+        "[&_blockquote]:border-l-2 [&_blockquote]:border-lima [&_blockquote]:pl-4 [&_blockquote]:text-lg",
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** Una cita destacada del cliente. Vale oro en un caso de estudio. */
 export function Quote({
   children,
@@ -130,5 +150,6 @@ export const mdxComponents: MDXComponents = {
   ),
   Figure,
   Grid,
+  CaseStory,
   Quote,
 };
