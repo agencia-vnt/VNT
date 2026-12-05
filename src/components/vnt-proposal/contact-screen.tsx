@@ -1,9 +1,11 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEmbeddedView } from "./use-embedded-view";
 
 export function ContactScreen({ es, children }: { es: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const embedded = useEmbeddedView();
   const focusPending = useRef(false);
   const gesture = useRef({ delta: 0, time: 0 });
   const touch = useRef<{ x: number; y: number; canReturn: boolean } | null>(null);
@@ -108,9 +110,13 @@ export function ContactScreen({ es, children }: { es: boolean; children: ReactNo
         </h1>
         <div className="vp-contact-kicker">
           <p>
-            {es
-              ? "Contanos qué necesitás y te escribimos."
-              : "Tell us what you need and we’ll get in touch."}
+            {embedded
+              ? es
+                ? "Vista previa del formulario de contacto."
+                : "Contact form preview."
+              : es
+                ? "Contanos qué necesitás y te escribimos."
+                : "Tell us what you need and we’ll get in touch."}
           </p>
           <button
             ref={start}
@@ -119,7 +125,8 @@ export function ContactScreen({ es, children }: { es: boolean; children: ReactNo
             aria-controls="formulario"
             onClick={() => changeStage(true)}
           >
-            {es ? "Empezar" : "Start"} <span aria-hidden="true">↓</span>
+            {embedded ? (es ? "Ver formulario" : "View form") : es ? "Empezar" : "Start"}{" "}
+            <span aria-hidden="true">↓</span>
           </button>
         </div>
       </section>

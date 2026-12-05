@@ -75,10 +75,12 @@ El caso del cotizador interno usa su demostración estática.
 
 ### VNT dentro de VALMA
 
-El inicio, Agencia, el índice de Proyectos y sus fichas públicas (ES/EN)
-pueden mostrarse únicamente dentro de `https://valmagraphic.com`. Contacto
-sigue abriéndose en la web de VNT, fuera del visor. Las fichas incrustadas
+El inicio, Agencia, Contacto y los Proyectos (ES/EN) pueden mostrarse
+únicamente dentro de `https://valmagraphic.com`. Contacto muestra un
+formulario de solo lectura, y para enviar una consulta enlaza al sitio de VNT. Las fichas incrustadas
 muestran capturas y enlaces externos para no anidar visores de clientes.
+Argen Pel y Luquisound tienen formularios propios: por eso el recorrido de
+estas dos fichas usa capturas, con una vista de Contacto y enlace oficial.
 
 ## Refinamiento posterior
 

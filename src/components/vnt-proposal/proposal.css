@@ -1850,8 +1850,14 @@ body:has(.vnt-proposal) {
   letter-spacing: -0.04em;
   line-height: 1.1;
 }
-.vp-project-website-tabs {
+.vp-project-website-controls {
   grid-column: 7 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px 15px;
+}
+.vp-project-website-tabs {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
@@ -1895,6 +1901,21 @@ body:has(.vnt-proposal) {
   display: block;
   object-fit: contain;
 }
+.vp-project-contact-capture {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.vp-project-contact-capture img {
+  width: 100%;
+  height: auto;
+}
+.vp-project-contact-capture:focus-visible {
+  outline: 2px solid var(--color-lima);
+  outline-offset: -2px;
+}
 .vp-project-website-links {
   margin-top: 12px;
   font-size: 13px;
@@ -1934,10 +1955,11 @@ body:has(.vnt-proposal) {
     --vp-faraon-height: clamp(275px, 55svh, 470px);
   }
   .vp-project-website-head h2,
-  .vp-project-website-tabs,
+  .vp-project-website-controls,
   .vp-project-website-story-row :is(h3, p) {
     grid-column: 1 / -1;
   }
+  .vp-project-website-controls,
   .vp-project-website-tabs {
     justify-content: flex-start;
   }
@@ -2004,6 +2026,12 @@ body:has(.vnt-proposal) {
 }
 .vp-contact .vp-detail-fields textarea {
   min-height: 70px;
+}
+.vp-form[data-readonly="true"] :is(.vp-service-options label, input, textarea) {
+  cursor: default;
+}
+.vp-form[data-readonly="true"] textarea {
+  resize: none;
 }
 .vp-contact .vp-form-actions .vp-submit {
   margin-top: 0;

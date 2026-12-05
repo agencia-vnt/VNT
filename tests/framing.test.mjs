@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { unstable_getResponseFromNextConfig } from "next/experimental/testing/server.js";
 import nextConfig from "../next.config.ts";
 
-test("only public editorial routes allow the canonical VALMA origin", async () => {
+test("public editorial routes and the contact preview allow the canonical VALMA origin", async () => {
   for (const path of [
     "/es",
     "/en",
@@ -11,6 +11,8 @@ test("only public editorial routes allow the canonical VALMA origin", async () =
     "/en?source=portfolio",
     "/es/empresa",
     "/en/empresa/",
+    "/es/contacto",
+    "/en/contacto/",
     "/es/proyectos",
     "/en/proyectos/",
     "/es/proyectos/mat-pilates",
@@ -31,8 +33,8 @@ test("only public editorial routes allow the canonical VALMA origin", async () =
 
 test("other documents and service routes reject framing", async () => {
   for (const path of [
-    "/es/contacto",
-    "/en/contacto",
+    "/es/contacto/extra",
+    "/en/contacto/extra",
     "/es/empresa/extra",
     "/en/proyectos/mat-pilates/extra",
     "/pt/proyectos",

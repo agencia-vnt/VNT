@@ -1,6 +1,10 @@
+type ContactCapture = { src: string; width: number; height: number };
+
 export type ProjectPreview = {
   desktop: { url: string };
   mobile: { url: string };
+  // Sites with a real form use screenshots in the portfolio, never an editable embed.
+  contact?: { url: string; desktop: ContactCapture; mobile: ContactCapture };
 };
 
 const previews: Record<string, ProjectPreview> = {
@@ -13,6 +17,19 @@ const previews: Record<string, ProjectPreview> = {
     },
   },
   argenpel: {
+    contact: {
+      url: "https://argen-pel.com.ar/contacto",
+      desktop: {
+        src: "/vista-vnt/casos/argenpel-contact-desktop.webp",
+        width: 1440,
+        height: 1998,
+      },
+      mobile: {
+        src: "/vista-vnt/casos/argenpel-contact-mobile.webp",
+        width: 375,
+        height: 1761,
+      },
+    },
     desktop: {
       url: "https://argen-pel.com.ar/productos/higienico",
     },
@@ -45,6 +62,19 @@ const previews: Record<string, ProjectPreview> = {
     },
   },
   luquisound: {
+    contact: {
+      url: "https://luquisound.com/contacto.html",
+      desktop: {
+        src: "/vista-vnt/casos/luquisound-contact-desktop.webp",
+        width: 2160,
+        height: 1350,
+      },
+      mobile: {
+        src: "/vista-vnt/casos/luquisound-contact-mobile.webp",
+        width: 585,
+        height: 1266,
+      },
+    },
     desktop: {
       url: "https://luquisound.com/",
     },

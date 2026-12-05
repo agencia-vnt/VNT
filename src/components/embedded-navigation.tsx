@@ -6,6 +6,9 @@ const embeddedNavigationScript = `(() => {
   if (window.self === window.top) return;
   const supported = new RegExp(${JSON.stringify(valmaPathPattern)});
 
+  // An embedded preview never submits a form, including before hydration.
+  document.addEventListener("submit", (event) => event.preventDefault(), true);
+
   document.addEventListener("click", (event) => {
     if (event.button !== 0 || !(event.target instanceof Element)) return;
 
@@ -20,7 +23,7 @@ const embeddedNavigationScript = `(() => {
   }, true);
 })();`;
 
-/** Conserva la navegación editorial y abre el contacto en otra pestaña. */
+/** Conserva la navegación del visor y deja los envíos para el sitio real. */
 export function EmbeddedNavigation() {
   return (
     // biome-ignore lint/security/noDangerouslySetInnerHtml: script estático, sin datos del usuario, anterior a la hidratación
