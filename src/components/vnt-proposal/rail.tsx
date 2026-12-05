@@ -54,6 +54,42 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
     let target = 0;
     let cycle = 0;
     let initialized = false;
+    let touchPoint: Touch | undefined;
+    let touchedLink: HTMLAnchorElement | null = null;
+    let releaseTimer = 0;
+
+    const updateTouchedLink = () => {
+      const hit =
+        touchPoint && document.elementFromPoint(touchPoint.clientX, touchPoint.clientY);
+      const link = hit?.closest("a");
+      const next = link && el.contains(link) ? link : null;
+      if (next === touchedLink) return;
+      touchedLink?.removeAttribute("data-touched");
+      next?.setAttribute("data-touched", "");
+      touchedLink = next;
+    };
+    const clearTouch = () => {
+      window.clearTimeout(releaseTimer);
+      releaseTimer = 0;
+      touchPoint = undefined;
+      updateTouchedLink();
+    };
+    const trackTouch = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        clearTouch();
+        return;
+      }
+      window.clearTimeout(releaseTimer);
+      releaseTimer = 0;
+      touchPoint = event.touches[0];
+      updateTouchedLink();
+    };
+    // La inercia sigue pasando tarjetas bajo el último punto de contacto.
+    const releaseTouch = () => {
+      if (!touchPoint) return;
+      window.clearTimeout(releaseTimer);
+      releaseTimer = window.setTimeout(clearTouch, 120);
+    };
 
     const stop = () => {
       cancelAnimationFrame(frame);
@@ -112,11 +148,16 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
     };
 
     const onScroll = () => {
-      if (frame || !cycle || el.querySelector(":focus-visible")) return;
-      const left = el.scrollLeft;
-      const next = normalize(left);
-      // Ignore tiny flex/subpixel differences.
-      if (Math.abs(next - left) > 1) el.scrollLeft = next;
+      if (!frame && cycle && !el.querySelector(":focus-visible")) {
+        const left = el.scrollLeft;
+        const next = normalize(left);
+        // Ignore tiny flex/subpixel differences.
+        if (Math.abs(next - left) > 1) el.scrollLeft = next;
+      }
+      if (touchPoint) {
+        updateTouchedLink();
+        if (releaseTimer) releaseTouch();
+      }
     };
     const wheel = (event: Event) => {
       if (!(event instanceof WheelEvent) || event.ctrlKey || event.metaKey) return;
@@ -139,12 +180,21 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
     screen.addEventListener("wheel", wheel, { passive: false });
     el.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("pointerdown", stop);
+    el.addEventListener("touchstart", trackTouch, { passive: true });
+    el.addEventListener("touchmove", trackTouch, { passive: true });
+    el.addEventListener("touchend", releaseTouch);
+    el.addEventListener("touchcancel", clearTouch);
     return () => {
       stop();
+      clearTouch();
       observer.disconnect();
       screen.removeEventListener("wheel", wheel);
       el.removeEventListener("scroll", onScroll);
       el.removeEventListener("pointerdown", stop);
+      el.removeEventListener("touchstart", trackTouch);
+      el.removeEventListener("touchmove", trackTouch);
+      el.removeEventListener("touchend", releaseTouch);
+      el.removeEventListener("touchcancel", clearTouch);
       move.current = () => {};
     };
   }, [cards.length, looping]);

@@ -2252,10 +2252,10 @@ body:has(.vnt-proposal) {
     transform: translateY(5px);
   }
 }
-.vp-rail a[data-vp-touch-color="true"] .vp-project-cover-art img {
+.vp-rail a:is([data-touched], [data-vp-touch-color="true"]) .vp-project-cover-art img {
   filter: grayscale(0);
 }
-.vp-rail a[data-vp-touch-color="true"] .vp-project-cover::after {
+.vp-rail a:is([data-touched], [data-vp-touch-color="true"]) .vp-project-cover::after {
   opacity: 0.65;
   background: linear-gradient(180deg, transparent 50%, rgb(9 6 13 / 86%) 100%);
 }
