@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "VNT — Diseño y desarrollo de soluciones digitales",
-    "description": "Diseño y desarrollo de soluciones digitales. Identidad, sitios web, sistemas y herramientas a medida.",
+    "description": "Diseñamos y desarrollamos sitios web, catálogos digitales y sistemas a medida para negocios.",
     "ogAlt": "VNT — Diseño y desarrollo de soluciones digitales"
   },
   "nav": {
@@ -14,29 +14,29 @@
   },
   "hero": {
     "title": "Diseño y desarrollo de soluciones digitales",
-    "subtitle": "Identidad y sitios web. Sistemas y herramientas a medida.",
+    "subtitle": "Sitios web, catálogos y sistemas a medida. Trabajás directo con quienes diseñan y desarrollan tu proyecto.",
     "ctaPrimary": "Ver proyectos",
     "ctaSecondary": "Hablemos"
   },
   "services": {
-    "title": "Cubrimos todo el recorrido",
-    "intro": "De la necesidad a la solución implementada. Diseño, construcción y puesta en marcha con el mismo equipo de principio a fin.",
+    "title": "Qué podemos hacer por tu negocio",
+    "intro": "Desde tu primera web hasta una herramienta para simplificar el trabajo de tu equipo.",
     "items": [
       {
-        "title": "Identidad y sitios web",
-        "description": "Identidad visual y sitios para presentar tu negocio. Diseño y prototipos navegables para ver y decidir antes de construir."
+        "title": "Sitios web y landings",
+        "description": "Mostrá qué hacés y facilitá que tus clientes te contacten. Si necesitás un catálogo, organizamos tus productos con categorías, filtros y fichas."
       },
       {
-        "title": "Sistemas y herramientas",
-        "description": "Paneles de administración y herramientas internas a medida. Partimos de cómo trabaja tu equipo y qué necesita resolver."
+        "title": "Sistemas a medida",
+        "description": "Turnos, cotizadores y paneles de gestión. Diseñamos la herramienta alrededor de cómo trabaja tu equipo."
       },
       {
         "title": "Puesta en marcha",
-        "description": "Dominio, hosting, métricas y posicionamiento en buscadores. Te lo entregamos andando y documentado."
+        "description": "Nos ocupamos de publicar el sitio y configurar el dominio, las métricas y las bases para que lo encuentren en buscadores."
       },
       {
         "title": "Mantenimiento y mejoras",
-        "description": "Seguimos cerca: funciones nuevas, ajustes de velocidad y soporte cuando lo necesites."
+        "description": "Si el proyecto necesita ajustes o funciones nuevas después del lanzamiento, podemos seguir acompañándote."
       }
     ]
   },
@@ -72,9 +72,8 @@
       "device": "Dispositivo",
       "desktop": "Escritorio",
       "mobile": "Móvil",
-      "explore": "Explorar web",
-      "showCapture": "Ver captura",
-      "openSite": "Abrir sitio"
+      "openSite": "Abrir sitio real",
+      "externalOnly": "La vista navegable está disponible en el sitio de VNT. También podés abrir la web real en una pestaña nueva."
     },
     "empty": "Estamos preparando los casos de esta sección. Mientras tanto, escribinos y te mostramos el trabajo en detalle.",
     "backToWork": "Volver a proyectos",
@@ -124,7 +123,7 @@
       }
     },
     "orEmail": "O escribinos a",
-    "ctaIntro": "Contanos qué necesitás resolver. Empezamos por una charla.",
+    "ctaIntro": "¿Necesitás una web nueva o querés simplificar un proceso de tu negocio? Contanos qué querés resolver.",
     "ctaButton": "Hablemos"
   },
   "footer": {

@@ -17,7 +17,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
  */
 export function Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
-    <section className="relative isolate overflow-hidden bg-ink">
+    <section className="cover-scroll-clean relative isolate overflow-hidden bg-ink">
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 md:bottom-auto md:h-[calc(100svh-5rem)]"

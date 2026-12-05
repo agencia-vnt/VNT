@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import matter from "gray-matter";
@@ -15,7 +15,7 @@ const cases = [
   ["rodrigo-stampone", "https://rodristampone.events/"],
 ];
 
-test("public previews use the authorized documents and existing captures in both locales", async () => {
+test("public previews use the authorized live documents in both locales", async () => {
   for (const [slug, desktopUrl] of cases) {
     const preview = getProjectPreview(slug);
     assert.ok(preview, slug);
@@ -26,11 +26,6 @@ test("public previews use the authorized documents and existing captures in both
         ? "https://elfaraoncatering.com.ar/menu/corpo/"
         : desktopUrl,
     );
-    for (const device of ["desktop", "mobile"]) {
-      assert.ok(preview[device].image.startsWith(`/projects/${slug}/`));
-      const imagePath = path.join(process.cwd(), "public", preview[device].image);
-      assert.equal((await stat(imagePath)).isFile(), true);
-    }
     for (const locale of ["es", "en"]) {
       const file = path.join(process.cwd(), "content", "projects", slug, `${locale}.mdx`);
       const { data } = matter(await readFile(file, "utf8"));

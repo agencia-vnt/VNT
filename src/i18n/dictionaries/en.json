@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "VNT — Design and development of digital solutions",
-    "description": "Design and development of digital solutions. Brand identity, websites, custom systems and tools.",
+    "description": "We design and build websites, online catalogs, and custom systems for businesses.",
     "ogAlt": "VNT — Design and development of digital solutions"
   },
   "nav": {
@@ -14,29 +14,29 @@
   },
   "hero": {
     "title": "Design and development of digital solutions",
-    "subtitle": "Brand identity and websites. Custom systems and tools.",
+    "subtitle": "Websites, catalogs, and custom systems. Work directly with the people who design and build your project.",
     "ctaPrimary": "See our work",
     "ctaSecondary": "Let's talk"
   },
   "services": {
-    "title": "We cover the whole path",
-    "intro": "From the need to the working solution. Design, build and launch with the same team from start to finish.",
+    "title": "What we can build for your business",
+    "intro": "From your first website to a tool that makes work easier for your team.",
     "items": [
       {
-        "title": "Brand identity and websites",
-        "description": "Visual identity and websites that present your business. Design and clickable prototypes so you can see and decide before we build."
+        "title": "Websites and landing pages",
+        "description": "Show what you do and make it easy for customers to get in touch. If you need a catalog, we organize products with categories, filters, and detail pages."
       },
       {
-        "title": "Systems and tools",
-        "description": "Custom admin panels and internal tools. We start with how your team works and what it needs to solve."
+        "title": "Custom systems",
+        "description": "Booking tools, quote calculators, and admin dashboards. We build around the way your team works."
       },
       {
-        "title": "Getting it live",
-        "description": "Domain, hosting, analytics and search. We hand it over running and documented."
+        "title": "Launch",
+        "description": "We get your site live and set up your domain, analytics, and the basics for search visibility."
       },
       {
-        "title": "Maintenance & improvements",
-        "description": "We stay close: new features, speed work and support whenever you need it."
+        "title": "Maintenance and improvements",
+        "description": "If you need changes or new features after launch, we can keep working with you."
       }
     ]
   },
@@ -72,9 +72,8 @@
       "device": "Device",
       "desktop": "Desktop",
       "mobile": "Mobile",
-      "explore": "Explore website",
-      "showCapture": "View screenshot",
-      "openSite": "Open website"
+      "openSite": "Open live site",
+      "externalOnly": "The interactive preview is available on the VNT website. You can also open the live site in a new tab."
     },
     "empty": "We're putting these case studies together. In the meantime, get in touch and we'll walk you through the work.",
     "backToWork": "Back to work",
@@ -124,7 +123,7 @@
       }
     },
     "orEmail": "Or email us at",
-    "ctaIntro": "Tell us what you need to solve. We start with a conversation.",
+    "ctaIntro": "Need a new website or a simpler way to run part of your business? Tell us what you want to solve.",
     "ctaButton": "Let's talk"
   },
   "footer": {

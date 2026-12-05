@@ -187,3 +187,11 @@
     }
   }
 }
+
+/* Mantiene el scroll de página; solamente oculta la barra en Inicio y la grilla. */
+html:has(.cover-scroll-clean) {
+  scrollbar-width: none;
+}
+html:has(.cover-scroll-clean)::-webkit-scrollbar {
+  display: none;
+}

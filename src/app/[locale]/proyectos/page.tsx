@@ -32,7 +32,7 @@ export default async function ProjectsPage({ params }: PageParams) {
   const projects = await getAllProjects(locale);
 
   return (
-    <Section>
+    <Section className="cover-scroll-clean">
       <SectionHeading as="h1" title={dict.work.title} intro={dict.work.intro} />
 
       {projects.length === 0 ? (
@@ -40,7 +40,7 @@ export default async function ProjectsPage({ params }: PageParams) {
           {dict.work.empty}
         </p>
       ) : (
-        <div className="mt-14 grid gap-x-10 gap-y-14 md:grid-cols-2">
+        <div className="mt-14 grid gap-x-10 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 0.06} className="h-full">
               <ProjectCard
@@ -49,7 +49,7 @@ export default async function ProjectsPage({ params }: PageParams) {
                 dict={dict}
                 headingLevel="h2"
                 priority={index === 0}
-                sizes="(min-width: 768px) 50vw, 100vw"
+                sizes="(min-width: 1440px) 400px, (min-width: 1280px) calc((100vw - 240px) / 3), (min-width: 1024px) calc((100vw - 208px) / 3), (min-width: 768px) calc((100vw - 120px) / 2), calc(100vw - 48px)"
               />
             </Reveal>
           ))}

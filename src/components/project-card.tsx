@@ -40,7 +40,7 @@ export function ProjectCard({
         href={`/${locale}/proyectos/${slug}`}
         className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-ink-elev transition-colors hover:border-violeta"
       >
-        <div className="relative aspect-[405/250] overflow-hidden">
+        <div className="relative aspect-[20/13] overflow-hidden bg-ink">
           {frontmatter.cover ? (
             <Image
               src={frontmatter.cover}
@@ -48,7 +48,7 @@ export function ProjectCard({
               fill
               priority={priority}
               sizes={sizes}
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              className="object-contain"
             />
           ) : (
             // Sin portada todavía: el degradado con el pico del diseño, que es

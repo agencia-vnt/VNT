@@ -138,10 +138,10 @@ export default async function ProjectPage({ params }: PageParams) {
               src={cover}
               alt={coverAlt ?? ""}
               width={1600}
-              height={1000}
+              height={1040}
               priority
               sizes="(min-width: 1024px) 1024px, 100vw"
-              className="w-full rounded-lg bg-ink-elev"
+              className="w-full rounded-lg bg-ink"
             />
           </Container>
         </div>

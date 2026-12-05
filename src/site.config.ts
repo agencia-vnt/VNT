@@ -56,7 +56,7 @@ export const siteConfig = {
       name: "Valentina Masso",
       role: { es: "Diseño", en: "Design" },
       links: [
-        { label: "Portfolio", href: "https://valma-portfolio.vercel.app" },
+        { label: "Portfolio", href: "https://valmagraphic.com/" },
         { label: "LinkedIn", href: "https://www.linkedin.com/in/valentina-masso/" },
         { label: "Behance", href: "https://www.behance.net/valentinamasso1" },
       ],
