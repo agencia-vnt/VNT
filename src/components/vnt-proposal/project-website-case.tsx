@@ -142,11 +142,7 @@ export function ProjectWebsiteCase({
   }, []);
 
   return (
-    <section
-      className="vp-project-website"
-      data-fit-grid={argen ? "" : undefined}
-      aria-labelledby="vp-project-website-title"
-    >
+    <section className="vp-project-website" aria-labelledby="vp-project-website-title">
       <div className="vp-case-grid vp-project-website-head">
         <h2 id="vp-project-website-title">
           {internal ? labels.product : labels.heading}

@@ -1887,12 +1887,6 @@ body:has(.vnt-proposal) {
   overflow: hidden;
   background: var(--vp-panel);
 }
-.vp-project-website[data-fit-grid] .vp-project-website-stage {
-  min-height: 0;
-}
-.vp-project-website[data-fit-grid] .vp-project-website-screen {
-  width: 100%;
-}
 .vp-project-website-screen :is(iframe, a) {
   position: absolute;
   inset: 0 auto auto 0;

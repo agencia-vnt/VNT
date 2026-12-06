@@ -50,7 +50,7 @@ test("private, draft and unknown project slugs cannot obtain a live preview", ()
 });
 
 test("Argen Pel has a real desktop viewport without changing mobile or the other case sizes", () => {
-  assert.deepEqual(getProjectViewport("argenpel", false), { width: 1440, height: 810 });
+  assert.deepEqual(getProjectViewport("argenpel", false), { width: 1440, height: 900 });
   assert.deepEqual(getProjectViewport("argenpel", true), { width: 390, height: 760 });
   assert.deepEqual(getProjectViewport("luquisound", false), { width: 1280, height: 800 });
 });

@@ -71,7 +71,8 @@ export function getProjectViewport(slug: string, compact: boolean) {
   if (compact) {
     return { width: 390, height: slug === "el-faraon-catering" ? 720 : 760 };
   }
-  // Argen Pel switches its catalog to two columns only at 1330px.
-  if (slug === "argenpel") return { width: 1440, height: 810 };
+  // Keep the catalog above its 1330px desktop breakpoint. Use the same 16:10
+  // ratio as the other desktop cases so the outer preview has the same size.
+  if (slug === "argenpel") return { width: 1440, height: 900 };
   return { width: 1280, height: slug === "el-faraon-catering" ? 720 : 800 };
 }
