@@ -1946,25 +1946,6 @@ body:has(.vnt-proposal) {
   font-size: clamp(14px, 1.15vw, 17px);
   line-height: 1.52;
 }
-.vp-project-story-with-photo > img {
-  grid-column: 1 / span 5;
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.vp-project-story-with-photo > div {
-  grid-column: 7 / -1;
-  display: grid;
-  gap: clamp(8px, 1.1vw, 16px);
-}
-@media (max-width: 800px) {
-  .vp-project-story-with-photo > :is(img, div) {
-    grid-column: 1 / -1;
-  }
-  .vp-project-website-story .vp-project-story-with-photo {
-    row-gap: 15px;
-  }
-}
 @media (max-width: 800px) {
   .vp-project-website {
     --vp-faraon-height: clamp(275px, 55svh, 470px);
