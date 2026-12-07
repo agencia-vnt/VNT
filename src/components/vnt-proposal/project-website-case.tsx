@@ -81,7 +81,6 @@ export function ProjectWebsiteCase({
   const labels = copy[locale];
   const faraon = slug === "el-faraon-catering";
   const internal = !preview;
-  const luquisound = slug === "luquisound";
   const argen = slug === "argenpel";
   const [selection, setSelection] = useState<0 | 1 | null>(null);
   const [displayWidth, setDisplayWidth] = useState(0);
@@ -147,25 +146,23 @@ export function ProjectWebsiteCase({
         <h2 id="vp-project-website-title">
           {internal ? labels.product : labels.heading}
         </h2>
-        {!luquisound ? (
-          <div className="vp-project-website-controls">
-            <fieldset className="vp-project-website-tabs">
-              <legend className="sr-only">
-                {locale === "es" ? "Cambiar vista" : "Change view"}
-              </legend>
-              {([0, 1] as const).map((index) => (
-                <button
-                  type="button"
-                  key={index}
-                  aria-pressed={selected === index}
-                  onClick={() => setSelection(index)}
-                >
-                  {screenLabels[index]}
-                </button>
-              ))}
-            </fieldset>
-          </div>
-        ) : null}
+        <div className="vp-project-website-controls">
+          <fieldset className="vp-project-website-tabs">
+            <legend className="sr-only">
+              {locale === "es" ? "Cambiar vista" : "Change view"}
+            </legend>
+            {([0, 1] as const).map((index) => (
+              <button
+                type="button"
+                key={index}
+                aria-pressed={selected === index}
+                onClick={() => setSelection(index)}
+              >
+                {screenLabels[index]}
+              </button>
+            ))}
+          </fieldset>
+        </div>
       </div>
       <div className="vp-project-website-stage">
         <div
