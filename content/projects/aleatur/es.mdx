@@ -1,17 +1,18 @@
 ---
-title: |-
-  Perfumería con gestión
-  agent-first
+title: Un agente de IA para el catálogo
 client: Aleatur
 year: 2026
-summary: Diseñamos y desarrollamos la tienda de Aleatur y el panel que la mantiene al día. Los clientes pueden descubrir fragancias y armar una consulta por WhatsApp. El equipo puede gestionar el catálogo desde cualquier dispositivo o pedirle a un agente de IA que prepare, revise y publique los cambios que elija.
+summary: Aleatur le pide a su agente de IA que compare fragancias, publique las fichas elegidas y compruebe el resultado en la tienda. Del otro lado, el cliente arma su selección de perfumes y la lleva a WhatsApp.
 roles:
   - Diseño web
   - Desarrollo
 stack:
-  - Agente de IA
+  - Dot
   - React
   - Vite
+  - Node.js
+  - PostgreSQL
+  - Google Sheets
   - Vercel
 status: live
 kind: mixed
@@ -19,7 +20,7 @@ scope:
   - Tienda y catálogo
   - Fichas de producto
   - Selección para WhatsApp
-  - Panel de administración
+  - Panel operable con IA
 url: https://www.aleaturperfumes.com.ar
 cover: /projects/aleatur/portada-studio-v6.webp
 coverAlt: Vista del proyecto en un monitor y un celular
@@ -31,7 +32,7 @@ draft: false
 ## El pedido
 
 Aleatur necesitaba que una persona pudiera encontrar un perfume, compartir su
-ficha o consultar por varias fragancias en un solo mensaje. A la vez, el equipo
+ficha o preparar una consulta por varias fragancias. A la vez, el equipo
 necesitaba decidir qué productos mostrar, actualizar sus fotos y elegir los
 destacados de portada.
 
@@ -40,14 +41,14 @@ destacados de portada.
 En la tienda, cada perfume tiene una ficha propia. Se puede buscar por nombre,
 marca o código y guardar varios productos en «Mi selección». Al abrir WhatsApp,
 la consulta ya incluye las fragancias elegidas para que Aleatur pueda confirmar
-precio y disponibilidad.
+precio y disponibilidad. Las selecciones extensas se distribuyen en mensajes
+listos para enviar.
 
-## Un panel agent-first
+## Un agente al frente de la gestión
 
-El equipo puede gestionar el catálogo desde cualquier dispositivo o delegar
-tareas en un agente de IA. Por ejemplo, quien administra puede pedirle a su
-agente «Mostrame qué cambió en las notas de estos dos perfumes». El agente
-compara las fichas publicadas con la planilla del catálogo y muestra las
-diferencias. Con esa información, la persona puede indicarle «Publicá solo la
-primera». El agente actualiza esa ficha y verifica que el cambio haya llegado
-a la tienda.
+El panel conecta la planilla maestra de Google Sheets con las fotos de Drive,
+las fichas publicadas y el historial de publicaciones. El equipo puede operar
+desde cualquier dispositivo o dirigir a un agente de IA que usa ese mismo panel.
+Una indicación como «Mostrame qué cambió en estos dos perfumes» lleva a una
+comparación concreta. Con «Publicá solo el primero», el agente aplica la selección
+y comprueba que el cambio haya llegado a la tienda.

@@ -1,8 +1,8 @@
 ---
-title: Event and ticket landing page
+title: Event schedule and tickets
 client: Rodrigo Stampone
 year: 2026
-summary: An events landing page with links to tickets, venue locations and table enquiries, supported by a dashboard for managing the schedule, profile and links.
+summary: Rodrigo Stampone's schedule brings together tickets, venue locations and table enquiries. The team publishes and features dates from its dashboard, and expired events leave the schedule automatically.
 roles:
   - Web design
   - Development
@@ -11,12 +11,11 @@ stack:
   - Astro
   - TypeScript
   - Sanity
-  - React
   - Vercel
 status: delivered
 kind: website
 scope:
-  - Events landing page
+  - Event schedule
   - Tickets and table enquiries
   - Content dashboard
   - Mobile layouts
@@ -89,12 +88,17 @@ Events expire automatically after their date, with an option to set a
 different expiry. Upcoming and past events are separated in the dashboard
 to make reviewing content easier.
 
+Astro generates the website from the published schedule. Sanity Studio, built
+with React, handles content editing. Vercel publishes new versions and
+refreshes the schedule's HTML daily, while the browser removes events when
+their visibility period ends.
+
 ## The result
 
 The landing page is complete, delivered and in use. It brings the schedule
 and contact channels together at a dedicated address, with content
 administration to support changes in programming.
 
-Future tracking can measure ticket link visits and enquiries started from
-each date; we are
-not yet presenting conversion figures or sales attributed to the website.
+Each date has its own ticket, location and table enquiry links. The WhatsApp
+message includes the event name and date, so the conversation starts with
+the relevant details.

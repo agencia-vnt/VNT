@@ -6,117 +6,117 @@ const stories: Record<string, Record<Locale, CaseText>> = {
   "el-faraon-catering": {
     es: {
       brief:
-        "El Faraón necesitaba una web para presentar sus servicios de catering y una forma más práctica de comunicar el menú del día en los comedores internos de Telefe. Hasta entonces lo compartían por WhatsApp y en carteles, que había que actualizar cada vez que algo cambiaba.",
+        "En los comedores de Telefe, un plato podía agotarse al mediodía mientras seguía en el cartel o en el último mensaje de WhatsApp. El Faraón necesitaba que cada local pudiera comunicar qué quedaba para servir.",
       solution:
-        "Diseñamos y desarrollamos una landing para presentar los servicios y un menú digital que se abre por QR. El equipo puede actualizar los platos y sus precios, y gestionar la disponibilidad por local desde un panel, sin tocar código ni cambiar el QR.",
+        "Diseñamos la web de catering y un menú para consultar en la mesa. El equipo publica platos y precios desde el celular. Si se agota una opción, la marca en el panel de ese local y la siguiente persona que abre el mismo QR ve la disponibilidad actualizada.",
     },
     en: {
       brief:
-        "El Faraón needed a site to present its catering services and a simpler way to share the daily menu in Telefe’s staff dining rooms. They had been relying on WhatsApp and printed signs, which had to be updated every time something changed.",
+        "In Telefe’s staff dining rooms, a dish could sell out at lunch while it was still on the printed menu or in the latest WhatsApp message. El Faraón needed a way for each location to show what it could still serve.",
       solution:
-        "We designed and built a landing page for the catering services and a digital menu that opens via QR code. Staff can update dishes and prices and manage availability by location from a dashboard, without changing the code or replacing the QR code.",
+        "We designed the catering website and a menu diners can open at the table. Staff publish dishes and prices from a phone. When a dish sells out, they mark it in that location’s dashboard. The next diner to scan the same QR code sees the updated selection.",
     },
   },
   argenpel: {
     es: {
       brief:
-        "ARGEN PEL necesitaba renovar una web que había quedado desactualizada y ordenar su catálogo: incorporar los productos nuevos, quitar los que ya no vendía y actualizar las especificaciones. La web tenía que servir para consultar, no para comprar.",
+        "Para hacer una consulta mayorista de papel tissue importa el detalle. Dos productos parecidos en una foto pueden tener distintos pesos, calidades o presentaciones. ARGEN PEL necesitaba que esas diferencias quedaran claras en la web.",
       solution:
-        "Rediseñamos la web institucional y agrupamos el catálogo en cuatro categorías. Cada ficha reúne fotos y datos técnicos del producto, y las consultas se derivan a los canales de la empresa, sin sumar un carrito.",
+        "Ordenamos los nueve productos en cuatro categorías. Cada ficha muestra las fotos y las especificaciones que corresponden a ese producto. Así, el comprador puede identificar la presentación que necesita antes de consultar al equipo comercial.",
     },
     en: {
       brief:
-        "ARGEN PEL needed to update an outdated website and bring its catalog in line with what it actually sold: add new products, remove discontinued ones, and update specifications. The site was meant for inquiries, not online purchases.",
+        "When buying tissue paper wholesale, the details matter. Two products can look similar in a photo yet come in different weights, grades or pack sizes. ARGEN PEL needed its website to make those distinctions clear.",
       solution:
-        "We redesigned the company site and organized the catalog into four categories. Each product page brings together photos and technical details, and buyers can contact the company directly instead of checking out online.",
+        "We organized nine products into four categories. Each listing pairs product photos with its own specifications, so buyers can identify the pack or grade they need before they contact the sales team.",
     },
   },
   "mat-pilates": {
     es: {
       brief:
-        "MAT Pilates estaba por abrir su estudio en Canning. Necesitaba una landing que explicara el método Hot Mat, mostrara qué clases ofrecían y ayudara a resolver las dudas antes de la primera visita.",
+        "Antes de su primera visita al estudio de Canning, la gente quería saber cómo se entrena con calor, qué clase elegir y qué día podía ir. La web tenía que responder esas tres preguntas en el mismo recorrido.",
       solution:
-        "Diseñamos y desarrollamos la landing a partir de la identidad de CONTRAST3. Conectamos la información de cada clase con la grilla de horarios, adaptada a escritorio y celular. Desde cada propuesta se puede consultar por WhatsApp.",
+        "Llevamos la identidad de CONTRAST3 a una web donde cada una de las cuatro clases abre sus horarios. También se puede empezar por el día disponible, volver al detalle de la clase y consultar por WhatsApp con su nombre ya escrito.",
     },
     en: {
       brief:
-        "MAT Pilates was preparing to open its studio in Canning. It needed a landing page to explain its Hot Mat method, show the classes on offer, and answer questions before a first visit.",
+        "Before their first visit to the Canning studio, people wanted to know what training in the heat felt like, which class to choose and when they could go. The website needed to answer all three questions in one visit.",
       solution:
-        "We designed and built the landing page using CONTRAST3’s visual identity. Each class links to the weekly schedule, adapted for desktop and mobile, with a WhatsApp link to ask about that specific class.",
+        "We brought CONTRAST3’s visual identity to a site where each of the four classes links to its times. Visitors can also start with a day that suits them, open the class details and ask about it on WhatsApp with the class name already filled in.",
     },
   },
   "akdemia-autoescuela": {
     es: {
       brief:
-        "AKDemia atendía consultas desde Instagram, pero no tenía una web que reuniera cómo eran las clases, quién las daba y en qué barrios trabajaban. La comunicación tenía que dar confianza a quienes querían aprender, aunque les diera miedo empezar.",
+        "Para quien posterga aprender a manejar por miedo, la primera decisión es animarse a tomar una clase. AKDemia quería transmitir la calma de sus clases desde el primer contacto, en Instagram y en la web.",
       solution:
-        "Diseñamos una landing que explica la modalidad y qué esperar en la primera clase. Sumamos un mapa acompañado por una lista de barrios y un acceso a WhatsApp para confirmar la cobertura de una dirección.",
+        "«Paso a paso» guía la identidad, el tono y las piezas de redes. En la web se puede conocer al instructor, ver qué pasa en la primera clase y encontrar los diez barrios de cobertura. La consulta por una dirección puntual se resuelve con la escuela por WhatsApp.",
     },
     en: {
       brief:
-        "AKDemia handled inquiries through Instagram but had no website covering how lessons worked, who taught them, or which neighborhoods they served. The site needed to reassure people who were nervous about learning to drive.",
+        "For someone who has put off learning to drive out of fear, booking the first lesson is a big step. AKDemia wanted people to feel the calm of its lessons from their first encounter with the school, on Instagram and on the web.",
       solution:
-        "We designed a landing page that explains the lesson format and what to expect in the first class. A coverage map, a written neighborhood list, and a WhatsApp link help people check whether lessons are available at their address.",
+        "“Paso a paso” (“Step by step”) shapes the identity, voice and social posts. On the site, prospective students can meet the instructor, see what happens in a first lesson and check the ten neighborhoods served. They can ask the school about a specific address on WhatsApp.",
     },
   },
   aleatur: {
     es: {
       brief:
-        "Aleatur necesitaba que una persona pudiera encontrar un perfume, compartir su ficha o consultar por varias fragancias en un solo mensaje. A la vez, el equipo necesitaba decidir qué productos mostrar, actualizar sus fotos y elegir los destacados de portada.",
+        "Aleatur trabaja con una planilla de fragancias y una biblioteca de fotos. El desafío era llevar a la tienda exactamente los cambios que el equipo eligiera y darle al cliente una forma de consultar por varios perfumes juntos.",
       solution:
-        "En la tienda, cada perfume tiene una ficha propia. Se puede buscar por nombre, marca o código y guardar varios productos en «Mi selección». Al abrir WhatsApp, la consulta ya incluye las fragancias elegidas para que Aleatur pueda confirmar precio y disponibilidad.",
+        "Diseñamos un panel que el equipo puede operar con Dot, su agente de IA. Cuando le piden «mostrame qué cambió en estas dos fragancias», Dot compara las fichas. Con «publicá solo la primera», aplica la elección en el panel y comprueba que el cambio llegó a la tienda.",
       solutionDetail:
-        "Diseñamos el panel con un enfoque agent-first. Por ejemplo, quien administra puede pedirle a su agente «Mostrame qué cambió en las notas de estos dos perfumes». El agente compara las fichas publicadas con la planilla del catálogo y muestra las diferencias. Con esa información, la persona puede indicarle «Publicá solo la primera». El agente actualiza esa ficha y verifica que el cambio haya llegado a la tienda.",
+        "Del lado del cliente, cada perfume tiene una ficha para compartir. Se puede buscar por nombre, marca o código, guardar los favoritos en «Mi selección» y llevar esa lista a WhatsApp para consultar precio y disponibilidad.",
     },
     en: {
       brief:
-        "Aleatur needed a way for customers to find a fragrance, share its product page or ask about several fragrances in one message. The team also needed to choose which products to show, update their photos and select the home page highlights.",
+        "Aleatur keeps its fragrances in a spreadsheet and its photos in an image library. The team wanted to choose exactly which changes reached the store, while giving customers a way to ask about several perfumes at once.",
       solution:
-        "Each fragrance has its own page in the store. Customers can search by name, brand or code and save several products to “Mi selección” (My selection). Opening WhatsApp prepares an enquiry containing the chosen fragrances, so Aleatur can confirm prices and availability.",
+        "We built a dashboard the team can operate with Dot, its AI agent. Ask it to “show me what changed for these two fragrances” and Dot compares the listings. With “publish just the first one,” it applies that choice in the dashboard and checks that the update reached the store.",
       solutionDetail:
-        "We designed the admin panel with an agent-first approach. For example, the person managing the catalog can ask their agent to “Show me what changed in the notes for these two fragrances.” The agent compares the published product pages with the catalog spreadsheet and shows the differences. The person can then ask it to “Publish only the first one.” The agent updates that product page and checks that the change has reached the store.",
+        "On the storefront, each perfume has a page customers can share. They can search by name, brand or product code, save favorites to “Mi selección” (My selection) and take that list to WhatsApp to ask about price and availability.",
     },
   },
   luquisound: {
     es: {
       brief:
-        "Luquisound necesitaba explicar qué trabajos hace en audio, insonorización y personalización de vehículos. Una lista de servicios no alcanzaba para mostrar cómo quedan las instalaciones ni el trabajo detrás de cada una.",
+        "Buena parte del oficio de Luquisound queda escondida cuando vuelve a armar un auto. El taller quería que alguien que consulta por audio o insonorización pudiera ver qué implica una instalación en un vehículo real.",
       solution:
-        "Conectamos cada servicio con instalaciones reales en una galería de fotos y videos. Así, la persona puede ver ejemplos antes de escribir por WhatsApp para consultar por su vehículo.",
+        "En la galería del Ford Mustang se ve el piso con los asientos retirados y el tratamiento del túnel central. Quien busca algo parecido puede consultar desde ese trabajo. El mensaje de WhatsApp lleva la instalación de referencia, el modelo y el año de su auto.",
     },
     en: {
       brief:
-        "Luquisound needed to explain its car audio, soundproofing, and customization services. A list alone couldn’t show how each installation turned out or what went into it.",
+        "Much of Luquisound’s craft disappears from view once a car is put back together. The workshop wanted people interested in audio or soundproofing to see what an installation involves on an actual vehicle.",
       solution:
-        "We connected each service to real installations in a photo and video gallery. Visitors can see examples before getting in touch over WhatsApp about their own vehicle.",
+        "The Ford Mustang gallery shows the floor with the seats out and the soundproofing fitted to the center tunnel. Someone looking for similar work can start an inquiry from that installation. The WhatsApp message includes the job they saw and their own car’s model and year.",
     },
   },
   "luquisound-cotizador": {
     es: {
       brief:
-        "Luquisound necesitaba preparar presupuestos personalizados desde el celular. Cada instalación combina equipos, accesorios y mano de obra, con importes que pueden estar en pesos o dólares.",
+        "Una instalación puede combinar equipos en dólares, mano de obra en pesos y un accesorio que todavía no tiene precio. El taller necesita preparar la propuesta desde el celular y volver a ella cuando el cliente confirma el trabajo.",
       solution:
-        "Diseñamos y desarrollamos un cotizador interno que permite editar los rubros sobre la misma vista del presupuesto, calcular totales en ambas monedas y exportar un PNG para compartir con el cliente.",
+        "El equipo edita sobre la misma plantilla que recibe el cliente. Puede dejar un precio pendiente, retomar el presupuesto desde el tablero compartido y registrar una seña. Al exportar la imagen, decide si incluye los pagos y el saldo.",
     },
     en: {
       brief:
-        "Luquisound needed to prepare custom quotes from a phone. Each installation combines equipment, accessories, and labor, with prices that can be in pesos or US dollars.",
+        "One installation can combine equipment priced in dollars, labor in pesos and an accessory still awaiting a price. The workshop needs to prepare the offer on a phone and pick it up again when the customer confirms the job.",
       solution:
-        "We designed and built an internal tool that lets the team edit line items directly on the quote, calculate totals in both currencies, and export a PNG to share with the customer.",
+        "Staff edit the same layout the customer will receive. They can leave a price pending, reopen the quote from the shared board and record a deposit. When they export the image, they choose whether to include payments and the outstanding balance.",
     },
   },
   "rodrigo-stampone": {
     es: {
       brief:
-        "Rodrigo Stampone necesitaba reunir en una sola página la agenda de eventos, los links de entradas y las consultas por mesas. También tenía que poder actualizar las fechas sin depender de cambios en el sitio.",
+        "Con cada fecha cambian el lugar, el flyer y el enlace de entradas. Rodrigo necesitaba una sola dirección para compartir toda la temporada, con la programación vigente y el contacto para reservar mesas.",
       solution:
-        "Armamos una landing que pone primero los próximos eventos y separa las acciones de comprar entradas, ver la ubicación y consultar por mesas. Con un panel en Sanity, el equipo puede editar y publicar fechas, actualizar enlaces y destacar eventos.",
+        "Cada evento reúne el acceso a la venta de entradas, la ubicación disponible y una consulta por mesas que ya lleva el nombre y la fecha. El equipo elige qué evento destacar desde su panel. Cuando vence, la web lo retira de la agenda pública.",
     },
     en: {
       brief:
-        "Rodrigo Stampone needed one page for upcoming events, ticket links, and table inquiries, with a way to update the schedule without changing the website itself.",
+        "The venue, artwork and ticket link change with each event. Rodrigo needed one address to share all season, with the current lineup and a way for guests to ask about tables.",
       solution:
-        "We built a landing page that puts upcoming events first and gives tickets, directions, and table inquiries separate actions. A Sanity dashboard lets the team publish dates, update links, and feature events.",
+        "Each event brings together its ticket link, directions when available and a table inquiry prefilled with the event name and date. The team chooses what to feature in its dashboard. When an event expires, the site takes it off the public schedule.",
     },
   },
 };

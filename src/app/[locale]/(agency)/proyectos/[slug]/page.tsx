@@ -7,7 +7,6 @@ import { CaseStickyStory } from "@/components/vnt-proposal/case-sticky-story";
 import { caseStoryLayout } from "@/components/vnt-proposal/case-story-layout";
 import { CaseWebView } from "@/components/vnt-proposal/case-web-view";
 import { ProposalHeader } from "@/components/vnt-proposal/chrome";
-import { faraonCopy } from "@/components/vnt-proposal/faraon-copy";
 import { getProjectCaseCopy } from "@/components/vnt-proposal/project-case-copy";
 import { getProjectToolNotes } from "@/components/vnt-proposal/project-case-tools";
 import { ProjectWebsiteCase } from "@/components/vnt-proposal/project-website-case";
@@ -101,7 +100,6 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
   const labels = dict.work.meta;
   const { title, client, year, summary, roles, scope, kind, stack, url } =
     project.frontmatter;
-  const copy = slug === "el-faraon-catering" ? faraonCopy[locale] : undefined;
   const preview = getProjectPreview(slug);
   const story = getProjectCaseCopy(slug, locale);
   const storefront = slug === "aleatur" ? dict.work.preview.storefront : undefined;
@@ -111,8 +109,8 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
   const facts = [
     { label: labels.client, values: [client] },
     { label: labels.year, values: [String(year)] },
-    { label: labels.roles, values: copy?.roles ?? roles },
-    { label: labels.scope, values: copy?.scope ?? scope },
+    { label: labels.roles, values: roles },
+    { label: labels.scope, values: scope },
   ];
 
   return (
@@ -129,7 +127,7 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
             </div>
             <h1 className="vp-display whitespace-pre-line">{title}</h1>
             <div className="vp-case-information">
-              <p className="vp-case-summary">{copy?.summary ?? summary}</p>
+              <p className="vp-case-summary">{summary}</p>
               <dl className="vp-case-facts">
                 {facts
                   .filter((fact) => fact.values.length)

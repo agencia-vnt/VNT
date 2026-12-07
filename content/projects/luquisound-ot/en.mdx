@@ -2,7 +2,7 @@
 title: Work orders
 client: Luquisound
 year: 2026
-summary: When a vehicle returns, the team can look up what the customer requested, what was quoted, and what was done during each visit.
+summary: Every vehicle has a history at the workshop. The team retrieves the customer's request, the agreed quote and the work completed on each visit, with purchasing and materials in the same system.
 roles:
   - Web design
   - Web development
@@ -10,6 +10,8 @@ stack:
   - JavaScript
   - Cloudflare Workers
   - Supabase
+  - Google Sheets
+  - Apps Script
 status: delivered
 kind: internal-tool
 scope:
@@ -32,8 +34,10 @@ and totals. If the proposal changes, previous revisions remain available.
 
 ## Tracking materials
 
-The workshop tracks its purchases and the materials used on each job, such as
-soundproofing sheets.
+The workshop tracks purchases and materials for each job, such as soundproofing
+sheets. Cloudflare Workers serves the private application and Supabase stores
+vehicle records, agreed quotes and stock movements. Google Sheets and Apps Script
+connect work orders to the workshop's operational records.
 
 </div>
 <div>

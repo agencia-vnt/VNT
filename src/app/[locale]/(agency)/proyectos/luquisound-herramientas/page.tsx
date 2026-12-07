@@ -22,8 +22,8 @@ export async function generateMetadata({
     path: "/proyectos/luquisound-herramientas",
     title: es ? "Luquisound · Herramientas internas" : "Luquisound · Internal tools",
     description: es
-      ? "El Cotizador, Órdenes de Trabajo y Laboratorio de conocimiento de Luquisound."
-      : "Luquisound’s Quote Calculator, Work Orders and Knowledge Lab.",
+      ? "Presupuestos, órdenes de trabajo y un asistente de IA con el conocimiento de Luquisound."
+      : "Quotes, work orders and an AI assistant with Luquisound’s workshop knowledge.",
     imageAlt: dictionary.meta.ogAlt,
   });
 }
@@ -62,8 +62,8 @@ export default async function LuquisoundTools({
             <div className="vp-case-information">
               <p className="vp-case-summary">
                 {es
-                  ? "Tres herramientas para el día a día del taller: preparar presupuestos, llevar el seguimiento de los trabajos y consultar su conocimiento técnico."
-                  : "Three tools for the workshop’s day-to-day work: preparing quotes, tracking jobs, and referring to its technical knowledge."}
+                  ? "Presupuestos desde el celular, el historial de cada vehículo y un asistente de IA con el conocimiento del taller. Tres herramientas que acompañan el trabajo de Luquisound, de la primera consulta a la próxima visita."
+                  : "Quotes from a phone, every vehicle’s history and an AI assistant with the workshop’s knowledge. Three tools that support Luquisound’s work, from the first inquiry to the next visit."}
               </p>
               <ul className="vp-luqui-tools">
                 {tools.map(({ slug, frontmatter }, index) => (

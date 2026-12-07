@@ -1,17 +1,18 @@
 ---
-title: |-
-  Fragrance store with
-  agent-first management
+title: An AI agent for the fragrance catalog
 client: Aleatur
 year: 2026
-summary: We designed and built Aleatur's store and the panel that keeps it up to date. Customers can discover fragrances and prepare a WhatsApp enquiry. The team can manage the catalog from any device or ask an AI agent to prepare, review and publish the changes they choose.
+summary: Aleatur can ask its AI agent to compare fragrances, publish selected listings and check the result on the storefront. Customers build their own fragrance shortlist and take it to WhatsApp.
 roles:
   - Web design
   - Development
 stack:
-  - AI agent
+  - Dot
   - React
   - Vite
+  - Node.js
+  - PostgreSQL
+  - Google Sheets
   - Vercel
 status: live
 kind: mixed
@@ -19,7 +20,7 @@ scope:
   - Store and catalog
   - Product pages
   - Selection for WhatsApp
-  - Admin panel
+  - AI-assisted admin panel
 url: https://www.aleaturperfumes.com.ar
 cover: /projects/aleatur/portada-studio-v6.webp
 coverAlt: Project shown on a desktop monitor and phone
@@ -31,7 +32,7 @@ draft: false
 ## The brief
 
 Aleatur needed a way for customers to find a fragrance, share its product page
-or ask about several fragrances in one message. The team also needed to choose
+or prepare an enquiry about several fragrances. The team also needed to choose
 which products to show, update their photos and select the home page highlights.
 
 ## How we solved it
@@ -39,14 +40,14 @@ which products to show, update their photos and select the home page highlights.
 Each fragrance has its own page in the store. Customers can search by name,
 brand or code and save several products to “Mi selección” (My selection).
 Opening WhatsApp prepares an enquiry containing the chosen fragrances, so
-Aleatur can confirm prices and availability.
+Aleatur can confirm prices and availability. Longer selections are split into
+messages ready to send.
 
-## An agent-first admin panel
+## An agent handling catalog management
 
-The team can manage the catalog from any device or delegate tasks to an AI
-agent. For example, the person managing the catalog can ask their agent to
-“Show me what changed in the notes for these two fragrances.” The agent
-compares the published product pages with the catalog spreadsheet and shows
-the differences. The person can then ask it to “Publish only the first one.”
-The agent updates that product page and checks that the change has reached
-the store.
+The panel connects the Google Sheets master catalog with Drive photos,
+published product pages and the publication history. The team can operate
+it from any device or direct an AI agent that uses the same panel. An
+instruction such as “Show me what changed in these two fragrances” brings
+up a comparison. With “Publish only the first one”, the agent applies the
+selection and checks that the change has reached the store.

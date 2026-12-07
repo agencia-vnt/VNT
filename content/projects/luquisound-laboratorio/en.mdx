@@ -1,19 +1,20 @@
 ---
-title: Knowledge laboratory
+title: Workshop AI assistant
 client: Luquisound
 year: 2026
-summary: A private space where the owner can consult Luquisound's reviewed knowledge cards and prepare a draft that reflects the workshop's approach.
+summary: Luquisound turns hands-on experience into answers it can check. Its AI assistant drafts a reply and shows which workshop reference supports it.
 roles:
   - Web design
   - Web development
 stack:
+  - OpenAI
   - Next.js
   - TypeScript
-  - OpenAI
+  - Supabase
 status: delivered
 kind: internal-tool
 scope:
-  - Knowledge queries
+  - AI assistant
   - Sources and revisions
   - Drafts
   - History and corrections
@@ -25,17 +26,18 @@ draft: false
 <CaseStory>
 <div>
 
-## An answer with its source
+## From question to source
 
-Alongside a draft, the owner can open the knowledge card supporting the answer
-and see the exact revision used. They can check the text against that reference
-before using it.
+The owner asks a question in their own words. The assistant uses OpenAI to draft
+a reply from Luquisound’s reviewed reference cards. Opening a citation takes
+the owner to the exact revision used for that answer.
 
 ## Correcting and consulting again
 
-The history lets the owner return to a conversation. If an answer needs an
-adjustment, they can propose a correction linked to the original message and
-review it before adding it to the approved knowledge.
+Next.js brings queries, sources and history together in a private interface.
+Supabase manages access and stores conversations, knowledge cards and revisions.
+The owner returns to a conversation, proposes a correction linked to the original
+message and reviews it before adding it to the approved knowledge.
 
 </div>
 <div>

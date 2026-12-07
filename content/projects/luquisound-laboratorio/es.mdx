@@ -1,19 +1,20 @@
 ---
-title: Laboratorio de conocimiento
+title: Asistente de IA del taller
 client: Luquisound
 year: 2026
-summary: Un espacio privado donde el titular puede consultar las fichas revisadas de Luquisound y preparar un borrador con el criterio del taller.
+summary: Luquisound convierte el oficio del taller en respuestas que puede comprobar. Su asistente de IA prepara un borrador y muestra qué ficha respalda lo que dice.
 roles:
   - Diseño web
   - Desarrollo web
 stack:
+  - OpenAI
   - Next.js
   - TypeScript
-  - OpenAI
+  - Supabase
 status: delivered
 kind: internal-tool
 scope:
-  - Consulta de conocimiento
+  - Asistente de IA
   - Fuentes y revisiones
   - Borradores
   - Historial y correcciones
@@ -25,17 +26,18 @@ draft: false
 <CaseStory>
 <div>
 
-## Una respuesta con su fuente
+## De la pregunta a la fuente
 
-Junto al borrador se puede abrir la ficha que respalda la respuesta y ver la
-revisión exacta utilizada. Quien prepara el texto puede cotejarlo con esa
-referencia antes de usarlo.
+El titular hace una pregunta con sus propias palabras. El asistente usa OpenAI
+para redactar un borrador a partir de las fichas revisadas de Luquisound. Desde
+una cita se abre la versión exacta de la ficha que se usó para responder.
 
 ## Corregir y volver a consultar
 
-El historial permite recuperar una conversación. Si una respuesta necesita un
-ajuste, el titular puede proponer una corrección vinculada al mensaje original
-y revisarla antes de incorporarla al conocimiento aprobado.
+Next.js reúne consultas, fuentes e historial en una interfaz privada. Supabase
+gestiona el acceso y conserva conversaciones, fichas y revisiones. El titular
+recupera una conversación, propone una corrección vinculada al mensaje original
+y la revisa antes de incorporarla al conocimiento aprobado.
 
 </div>
 <div>

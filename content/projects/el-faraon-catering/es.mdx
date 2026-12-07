@@ -1,11 +1,10 @@
 ---
-title: Landing y menú digital
+title: Web y menú por QR
 client: El Faraón Catering
 year: 2026
-summary: Rebranding completo y menú digital por QR para una empresa familiar de catering que atiende entre 200 y 300 comensales por día. El cliente edita el menú desde el celular y publica sin tocar código.
+summary: Una web para presentar los servicios de El Faraón y un menú por QR para sus comedores en Telefe. Desde el celular, el equipo administra platos, precios y disponibilidad por local.
 roles:
-  - Identidad
-  - Diseño
+  - Diseño web
   - Desarrollo
 stack:
   - Astro
@@ -17,8 +16,7 @@ url: https://elfaraoncatering.com.ar
 status: live
 kind: mixed
 scope:
-  - Identidad visual
-  - Sitio institucional
+  - Landing institucional
   - Menú por QR
   - Panel de gestión
 cover: /projects/el-faraon-catering/portada-studio-v6.webp
@@ -49,7 +47,8 @@ digital construido sobre eso iba a heredar el problema.
 
 ## Qué hicimos
 
-Partimos el trabajo en tres etapas, en este orden: identidad, menú, landing.
+La identidad, el menú digital y la web institucional forman un mismo sistema
+para presentar los servicios y acompañar la operación de los comedores.
 
 ### La identidad
 
@@ -96,15 +95,13 @@ día en el celular, sin instalar nada.
   caption="El menú operativo: platos, precios y categorías en una página para consultar desde el celular."
 />
 
-La decisión técnica de fondo fue separar lo que cambia de lo que no. La
-estructura del menú —platos, precios, categorías, fotos— se hornea como HTML
-estático en cada build. Lo único que viaja en vivo es la disponibilidad: si se
-acabó la milanesa, el cambio impacta al instante sin reconstruir el sitio.
+Astro genera el menú con los platos, precios, categorías y fotos de la última
+publicación. Al abrir la página, consulta en Supabase la disponibilidad del
+local. Si se acaba un plato, el equipo puede ocultarlo desde el panel y el
+cambio se muestra al volver a abrir o actualizar el menú.
 
-Esa separación también vuelve al menú resistente a fallos: si la base de datos
-se cae, sigue funcionando con el contenido del último build. Un comedor con 300
-personas por día no puede depender de que un servicio externo esté disponible a
-las 12:30.
+El contenido publicado sigue disponible para consultar aunque falle la lectura
+de disponibilidad. El comedor conserva una carta accesible durante el servicio.
 
 ### El panel
 
@@ -138,7 +135,6 @@ institucional, el menú de cada local y el panel funcionan sobre la misma
 identidad, que ahora está documentada en un manual y no en la memoria de quien
 diseñó la última pieza.
 
-Todavía no tenemos números. El próximo paso es medir escaneos de QR por
-comedor y por día, cuántas veces por semana
-el equipo usa el panel sin pedirnos ayuda, y si bajan las consultas al mostrador
-sobre qué hay para comer.
+El equipo mantiene el menú desde el celular y cada comedor conserva su QR.
+Los cambios de platos y precios se publican desde el panel, que permite seguir
+el avance hasta que la nueva versión está disponible.

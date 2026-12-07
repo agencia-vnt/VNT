@@ -1,11 +1,10 @@
 ---
-title: Landing page and digital menu
+title: Website and QR menu
 client: El Faraón Catering
 year: 2026
-summary: A complete rebrand and QR-based digital menu for a family catering business serving 200 to 300 diners a day. The team edits and publishes the menu from a phone without touching code.
+summary: A website for El Faraón's catering services and a QR menu for its dining rooms at Telefe. Staff manage dishes, prices and availability by location from their phones.
 roles:
-  - Brand identity
-  - Design
+  - Web design
   - Development
 stack:
   - Astro
@@ -17,8 +16,7 @@ url: https://elfaraoncatering.com.ar
 status: live
 kind: mixed
 scope:
-  - Brand identity
-  - Company website
+  - Company landing page
   - QR menu
   - Admin panel
 cover: /projects/el-faraon-catering/portada-studio-v6.webp
@@ -47,7 +45,8 @@ digital menu on that foundation would carry the same problem forward.
 
 ## What we did
 
-We split the work into three stages, in order: identity, menu and landing page.
+The identity, digital menu and company website form one system for presenting
+the catering services and supporting daily operations in the dining rooms.
 
 ### The identity
 
@@ -93,15 +92,13 @@ menu on a phone, with nothing to install.
   caption="The working menu: dishes, prices and categories on a page designed for a phone. The client interface is in Spanish."
 />
 
-The key technical decision was to separate what changes from what stays
-fixed. The menu structure, including dishes, prices, categories and photos,
-is generated as static HTML at each build. Availability is updated live: when
-a dish runs out, the team can change its status without rebuilding the site.
+Astro generates the menu from the dishes, prices, categories and photos in
+the latest publication. When the page opens, it reads the location's
+availability from Supabase. Staff can hide a sold-out dish from the panel,
+and the change appears when diners reopen or refresh the menu.
 
-That separation also helps the menu tolerate failures. If the database goes
-down, the page can still serve the content from the last build. A dining room
-serving hundreds of people should not lose its entire menu because an
-external service is unavailable at lunchtime.
+The published content remains available even if the availability request
+fails, keeping the menu accessible during service.
 
 ### The admin panel
 
@@ -135,6 +132,6 @@ landing page, each location's menu and the admin panel share one identity,
 documented in a manual rather than in the memory of whoever designed the last
 piece.
 
-We do not yet have measured results. The next step is to measure QR scans per
-dining room and day, how often staff use the panel without asking for help,
-and whether enquiries at the counter about available dishes decrease.
+Staff maintain the menu from their phones, and each dining room keeps its QR
+code. Dishes and prices are published from the panel, where the team can
+follow progress until the new version is available.

@@ -2,7 +2,7 @@
 title: Órdenes de trabajo
 client: Luquisound
 year: 2026
-summary: Al volver a ver un vehículo, el equipo puede recuperar qué pidió el cliente, qué se presupuestó y qué se hizo en cada visita.
+summary: Cada vehículo tiene su historia en el taller. El equipo recupera lo que pidió el cliente, el presupuesto acordado y los trabajos realizados en cada visita, con compras y materiales en el mismo sistema.
 roles:
   - Diseño web
   - Desarrollo web
@@ -10,6 +10,8 @@ stack:
   - JavaScript
   - Cloudflare Workers
   - Supabase
+  - Google Sheets
+  - Apps Script
 status: delivered
 kind: internal-tool
 scope:
@@ -33,8 +35,10 @@ disponibles.
 
 ## Seguimiento de materiales
 
-El taller lleva el seguimiento de las compras y de los materiales que utiliza
-en cada trabajo, como las placas de insonorización.
+El taller registra compras y materiales por trabajo, como las placas de
+insonorización. Cloudflare Workers sirve la aplicación privada y Supabase
+conserva las fichas, los acuerdos y los movimientos. Google Sheets y Apps Script
+conectan las órdenes con el registro operativo del taller.
 
 </div>
 <div>

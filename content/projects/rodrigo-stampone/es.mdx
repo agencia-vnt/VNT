@@ -1,8 +1,8 @@
 ---
-title: Landing de eventos y entradas
+title: Agenda de eventos y entradas
 client: Rodrigo Stampone
 year: 2026
-summary: Landing de eventos con accesos a entradas, ubicación y mesas, acompañada de un panel para administrar la agenda, el perfil y los enlaces.
+summary: La agenda de Rodrigo Stampone reúne entradas, ubicación y consultas por mesas. El equipo publica y destaca fechas desde su panel, y los eventos vencidos dejan de mostrarse automáticamente.
 roles:
   - Diseño web
   - Desarrollo
@@ -11,12 +11,11 @@ stack:
   - Astro
   - TypeScript
   - Sanity
-  - React
   - Vercel
 status: delivered
 kind: website
 scope:
-  - Landing de eventos
+  - Agenda de eventos
   - Entradas y consultas de mesas
   - Panel de administración
   - Adaptación a móviles
@@ -90,12 +89,17 @@ tienen una expiración automática después de su fecha, con una opción para
 definir otra vigencia. El panel separa próximos y pasados para facilitar la
 revisión del contenido.
 
+Astro genera la web con la agenda publicada. Sanity Studio, desarrollado con
+React, concentra la edición del contenido. Vercel publica las nuevas versiones
+y actualiza el HTML de la agenda diariamente, mientras el navegador retira los
+eventos cuando vence su vigencia.
+
 ## El resultado
 
 La landing está terminada, entregada y en uso. Reúne la agenda y los canales
 de contacto en una dirección propia, con administración del contenido para
 acompañar los cambios de programación.
 
-El seguimiento puede medir los accesos a entradas y las consultas iniciadas
-desde cada fecha; todavía
-no presentamos cifras de conversión ni de ventas atribuibles a la web.
+Cada fecha tiene sus accesos a entradas, ubicación y mesas. La consulta por
+WhatsApp incluye el nombre y la fecha del evento para que la conversación
+empiece con esa información.
