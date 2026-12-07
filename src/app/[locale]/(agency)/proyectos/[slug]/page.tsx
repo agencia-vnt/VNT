@@ -79,7 +79,7 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: `/proyectos/${slug}`,
-    title,
+    title: title.replaceAll("\n", " "),
     description: summary,
     type: "article",
     image: cover ? { url: cover, alt: coverAlt ?? title } : undefined,
@@ -127,7 +127,7 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
               </ProposalProjectsLink>
               <p>{dict.work.kinds[kind]}</p>
             </div>
-            <h1 className="vp-display">{title}</h1>
+            <h1 className="vp-display whitespace-pre-line">{title}</h1>
             <div className="vp-case-information">
               <p className="vp-case-summary">{copy?.summary ?? summary}</p>
               <dl className="vp-case-facts">
