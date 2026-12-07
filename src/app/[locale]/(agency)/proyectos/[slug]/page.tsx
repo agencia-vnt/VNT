@@ -13,6 +13,7 @@ import { ProjectWebsiteCase } from "@/components/vnt-proposal/project-website-ca
 import { ProposalProjectsLink } from "@/components/vnt-proposal/projects-link";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { isLuquisoundWork } from "@/lib/luquisound";
 import { pageMetadata } from "@/lib/metadata";
 import { getProjectPreview } from "@/lib/project-previews";
 import { getAllProjects, getProject, isPublished } from "@/lib/projects";
@@ -120,9 +121,18 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
         <article className="vp-bound vp-case">
           <header className="vp-case-hero vp-case-grid">
             <div className="vp-case-top">
-              <ProposalProjectsLink href={`${root}/proyectos`} className="vp-case-back">
-                <span aria-hidden="true">←</span> {dict.work.backToWork}
-              </ProposalProjectsLink>
+              {kind === "internal-tool" && isLuquisoundWork(slug) ? (
+                <Link
+                  href={`${root}/proyectos/luquisound-herramientas`}
+                  className="vp-case-back"
+                >
+                  <span aria-hidden="true">←</span> {dict.work.backToInternalTools}
+                </Link>
+              ) : (
+                <ProposalProjectsLink href={`${root}/proyectos`} className="vp-case-back">
+                  <span aria-hidden="true">←</span> {dict.work.backToWork}
+                </ProposalProjectsLink>
+              )}
               <p>{dict.work.kinds[kind]}</p>
             </div>
             <h1 className="vp-display whitespace-pre-line">{title}</h1>

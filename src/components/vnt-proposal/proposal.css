@@ -1253,9 +1253,12 @@ body:has(.vnt-proposal) {
 .vp-case-back:hover {
   color: var(--color-lima);
 }
-.vp-case-hero h1 {
+.vp-case-hero > h1,
+.vp-luqui-heading {
   grid-column: 1 / span 5;
   grid-row: 2;
+}
+.vp-case-hero h1 {
   font-size: clamp(31px, 4.85vw, 69px);
   line-height: 1.06;
   letter-spacing: -0.055em;
@@ -1277,10 +1280,13 @@ body:has(.vnt-proposal) {
   max-width: 53ch;
 }
 /* Luquisound’s internal work uses the same editorial grid as the cases. */
+.vp-luqui-overview {
+  padding-bottom: clamp(8px, 1.5dvh, 16px);
+}
 .vp-luqui-tools {
   display: grid;
   gap: clamp(24px, 4dvh, 42px);
-  margin-block: clamp(28px, 5dvh, 54px);
+  margin-top: clamp(28px, 5dvh, 54px);
   list-style: none;
 }
 .vp-luqui-tools a {
@@ -1307,9 +1313,13 @@ body:has(.vnt-proposal) {
 .vp-luqui-tools a > span {
   color: var(--color-lima);
 }
-.vp-luqui-tools-index,
-.vp-luqui-site {
+.vp-luqui-tools-index {
   font-size: 12px;
+}
+.vp-luqui-site {
+  margin-top: clamp(12px, 2dvh, 20px);
+  color: var(--vp-muted);
+  font-size: clamp(14px, 1.1vw, 16px);
 }
 .vp-case-facts {
   display: grid;
@@ -1478,7 +1488,8 @@ body:has(.vnt-proposal) {
   .vp-case-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .vp-case-hero h1,
+  .vp-case-hero > h1,
+  .vp-luqui-heading,
   .vp-case-information,
   .vp-case-story-copy,
   .vp-case-story-media {

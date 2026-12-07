@@ -48,7 +48,7 @@ export default async function LuquisoundTools({
     <>
       <ProposalHeader locale={locale} active="proyectos" />
       <div className="vp-case-document">
-        <article className="vp-bound vp-case">
+        <article className="vp-bound vp-case vp-luqui-overview">
           <header className="vp-case-hero vp-case-grid">
             <div className="vp-case-top">
               <ProposalProjectsLink href={root} className="vp-case-back">
@@ -56,9 +56,15 @@ export default async function LuquisoundTools({
               </ProposalProjectsLink>
               <p>Luquisound</p>
             </div>
-            <h1 className="vp-display">
-              {es ? "Herramientas internas" : "Internal tools"}
-            </h1>
+            <div className="vp-luqui-heading">
+              <h1 className="vp-display">
+                {es ? "Herramientas internas" : "Internal tools"}
+              </h1>
+              <Link href={`${root}/luquisound`} className="vp-case-back vp-luqui-site">
+                {es ? "Ver el caso de la web pública" : "Explore the public website case"}
+                <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
             <div className="vp-case-information">
               <p className="vp-case-summary">
                 {es
@@ -81,10 +87,6 @@ export default async function LuquisoundTools({
                   </li>
                 ))}
               </ul>
-              <Link href={`${root}/luquisound`} className="vp-case-back vp-luqui-site">
-                {es ? "Ver el caso de la web pública" : "Explore the public website case"}
-                <span aria-hidden="true">↗</span>
-              </Link>
             </div>
           </header>
         </article>
