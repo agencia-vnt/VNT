@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
 
-type DemoImage = { src: string; width: number; height: number };
+type DemoImage = { src: string; width: number; height: number; captureWidth?: number };
 type DemoText = { label: string; alt: string };
 type DemoAsset = DemoImage & Record<Locale, DemoText>;
 export type DemoScreen = DemoImage & DemoText;
@@ -37,8 +37,9 @@ const demos: Record<string, [DemoAsset, DemoAsset]> = {
   "luquisound-ot": [
     {
       src: "/projects/luquisound-ot/acordado.webp",
-      width: 700,
-      height: 1092,
+      width: 860,
+      height: 1456,
+      captureWidth: 430,
       es: {
         label: "Presupuesto acordado",
         alt: "Orden 42 de ejemplo. El presupuesto incluye seis placas de insonorización y la instalación en las dos puertas delanteras.",
@@ -50,8 +51,9 @@ const demos: Record<string, [DemoAsset, DemoAsset]> = {
     },
     {
       src: "/projects/luquisound-ot/realizado.webp",
-      width: 700,
-      height: 1200,
+      width: 860,
+      height: 2210,
+      captureWidth: 430,
       es: {
         label: "Trabajo realizado",
         alt: "Historial de la orden 42 de ejemplo con el presupuesto acordado, la colocación de las placas y el armado de los paneles delanteros.",
@@ -67,6 +69,7 @@ const demos: Record<string, [DemoAsset, DemoAsset]> = {
       src: "/projects/luquisound-laboratorio/consulta.webp",
       width: 780,
       height: 1688,
+      captureWidth: 390,
       es: {
         label: "Consulta",
         alt: "Ante una consulta de audio, el borrador pide marca y modelo, año y mejora buscada, y cita la ficha S1.",
@@ -79,7 +82,8 @@ const demos: Record<string, [DemoAsset, DemoAsset]> = {
     {
       src: "/projects/luquisound-laboratorio/fuente.webp",
       width: 780,
-      height: 1688,
+      height: 1840,
+      captureWidth: 390,
       es: {
         label: "Fuente citada",
         alt: "Ficha de ejemplo «Datos para una primera consulta», revisión 2, con los tres datos que pide el borrador.",
@@ -98,6 +102,7 @@ export function getProjectDemo(slug: string, locale: Locale): DemoScreen[] | und
     src: screen.src,
     width: screen.width,
     height: screen.height,
+    captureWidth: screen.captureWidth,
     ...screen[locale],
   }));
 }

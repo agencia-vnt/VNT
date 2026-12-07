@@ -40,6 +40,7 @@ const copy = {
     live: "Sitio en vivo",
     private: "Uso interno · Datos de ejemplo",
     open: "Abrir sitio real",
+    enlarge: "Ampliar captura",
     brief: "El pedido",
     solution: "Cómo lo resolvimos",
     tools: "Herramientas y tecnologías",
@@ -54,6 +55,7 @@ const copy = {
     live: "Live site",
     private: "Internal tool · Sample data",
     open: "Open live site",
+    enlarge: "Enlarge screenshot",
     brief: "The brief",
     solution: "How we solved it",
     tools: "Tools and technologies",
@@ -144,6 +146,7 @@ export function ProjectWebsiteCase({
   const size = getProjectViewport(slug, compact);
   const aspect = url ? size.width / size.height : screen.width / screen.height;
   const viewLabel = screenLabels[selected];
+  const fullView = external ?? (demoScreen?.captureWidth ? screen.src : undefined);
 
   useEffect(() => {
     if (!frame.current) return;
@@ -179,8 +182,14 @@ export function ProjectWebsiteCase({
       <div className="vp-project-website-stage">
         <div
           className="vp-project-website-screen"
+          data-full-capture={demoScreen?.captureWidth ? true : undefined}
           ref={frame}
-          style={{ "--vp-faraon-aspect": aspect } as CSSProperties}
+          style={
+            {
+              "--vp-faraon-aspect": aspect,
+              maxWidth: demoScreen?.captureWidth,
+            } as CSSProperties
+          }
         >
           {url && displayWidth ? (
             <iframe
@@ -224,9 +233,9 @@ export function ProjectWebsiteCase({
         {demo || url ? (
           <p>{demo ? labels.private : localArgen ? null : labels.live}</p>
         ) : null}
-        {external ? (
-          <a href={external} target="_blank" rel="noopener noreferrer">
-            {labels.open} <span aria-hidden="true">↗</span>
+        {fullView ? (
+          <a href={fullView} target="_blank" rel="noopener noreferrer">
+            {external ? labels.open : labels.enlarge} <span aria-hidden="true">↗</span>
           </a>
         ) : null}
       </div>

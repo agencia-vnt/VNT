@@ -1898,6 +1898,10 @@ body:has(.vnt-proposal) {
   overflow: hidden;
   background: var(--vp-panel);
 }
+.vp-project-website-screen[data-full-capture] {
+  /* Leave room for the fixed case header above the complete screenshot. */
+  --vp-faraon-height: max(1px, 100svh - 8rem);
+}
 .vp-project-website-screen :is(iframe, a) {
   position: absolute;
   inset: 0 auto auto 0;
