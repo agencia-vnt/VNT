@@ -8,6 +8,7 @@ import { caseStoryLayout } from "@/components/vnt-proposal/case-story-layout";
 import { CaseWebView } from "@/components/vnt-proposal/case-web-view";
 import { ProposalHeader } from "@/components/vnt-proposal/chrome";
 import { getProjectCaseCopy } from "@/components/vnt-proposal/project-case-copy";
+import { getProjectDemo } from "@/components/vnt-proposal/project-case-demos";
 import { getProjectToolNotes } from "@/components/vnt-proposal/project-case-tools";
 import { ProjectWebsiteCase } from "@/components/vnt-proposal/project-website-case";
 import { ProposalProjectsLink } from "@/components/vnt-proposal/projects-link";
@@ -102,7 +103,8 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
   const { title, client, year, summary, roles, scope, kind, stack, url } =
     project.frontmatter;
   const preview = getProjectPreview(slug);
-  const story = getProjectCaseCopy(slug, locale);
+  const demo = getProjectDemo(slug, locale);
+  const story = (preview || demo) && getProjectCaseCopy(slug, locale);
   const storefront = slug === "aleatur" ? dict.work.preview.storefront : undefined;
   const site = url ?? preview?.desktop.url;
   const alternate =
@@ -195,6 +197,7 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
               client={client}
               locale={locale}
               preview={preview}
+              demo={demo}
               storefront={storefront}
               story={story}
               stack={stack}

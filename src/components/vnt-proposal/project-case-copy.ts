@@ -105,6 +105,42 @@ const stories: Record<string, Record<Locale, CaseText>> = {
         "Staff edit the same layout the customer will receive. They can leave a price pending, reopen the quote from the shared board and record a deposit. When they export the image, they choose whether to include payments and the outstanding balance.",
     },
   },
+  "luquisound-ot": {
+    es: {
+      brief:
+        "Cuando un auto vuelve al taller, el presupuesto cuenta qué se ofreció. El equipo también necesita saber qué aceptó el cliente, qué materiales se usaron y qué quedó instalado en esa visita.",
+      solution:
+        "Vinculamos cada orden con la versión del presupuesto que aprobó el cliente. El taller conserva ese acuerdo y registra el trabajo realizado en la misma ficha. Así puede abrir el historial del vehículo y reconstruir una visita, incluso si después cambian los precios.",
+      solutionDetail:
+        "En la orden de ejemplo se presupuestan seis placas y la mano de obra para insonorizar las puertas delanteras. Al retirar el auto, la ficha deja asentado que se colocaron las placas y se volvieron a armar ambos paneles.",
+    },
+    en: {
+      brief:
+        "When a car returns to the workshop, the quote shows what was offered. Staff also need to know what the customer approved, which materials they used and what they actually installed on that visit.",
+      solution:
+        "We linked each work order to the version of the quote the customer approved. The workshop keeps that agreement and records the completed work on the same order. Staff can open the vehicle’s history and see exactly what happened on a visit, even after prices change.",
+      solutionDetail:
+        "The sample order quotes six soundproofing sheets and the labor to fit them in the front doors. At pickup, the vehicle record shows that the sheets were fitted and both door panels reassembled.",
+    },
+  },
+  "luquisound-laboratorio": {
+    es: {
+      brief:
+        "El titular quiere responder cada consulta con el criterio de Luquisound. Para usar un borrador de la IA, necesita poder abrir la ficha del taller que respalda lo que dice.",
+      solution:
+        "El titular le hace una pregunta al asistente en sus propias palabras. La IA redacta una respuesta con las fichas revisadas del taller y cita sus fuentes. Desde una cita se abre la revisión exacta que usó. Si algo necesita un ajuste, el titular puede proponer una corrección desde el mensaje.",
+      solutionDetail:
+        "En el ejemplo, alguien quiere mejorar el audio de su auto. El borrador pide marca y modelo, año y qué le gustaría mejorar. La cita S1 abre la revisión 2 de la ficha que explica por qué el taller pide esos datos.",
+    },
+    en: {
+      brief:
+        "When answering a customer, Luquisound’s owner needs a draft that reflects the workshop’s experience and a reference they can open to check what it says.",
+      solution:
+        "The owner asks the assistant a question in their own words. The AI drafts a reply from the workshop’s reviewed reference cards and cites its sources. Opening a citation shows the exact revision it used. If something needs adjusting, the owner can propose a correction from that message.",
+      solutionDetail:
+        "In the example, a customer wants to upgrade their car audio. The draft asks for the car’s make, model and year, and what they want to improve. Citation S1 opens revision 2 of the reference card explaining why the workshop asks for those details.",
+    },
+  },
   "rodrigo-stampone": {
     es: {
       brief:

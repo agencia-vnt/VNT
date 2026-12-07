@@ -44,7 +44,7 @@ colaboración directa. La gestión estudiada no llegó a implementarse.
 
 ## Evidencia visual
 
-Las capturas se prepararon el 17 de octubre de 2026. ARGEN PEL, MAT, Aleatur y
+Las primeras capturas se prepararon el 17 de octubre de 2026. ARGEN PEL, MAT, Aleatur y
 Rodrigo usan sus sitios públicos comprobados; Luquisound usa la implementación
 local del sitio y el cotizador. Una captura local demuestra la interfaz, no
 que exista un despliegue público.
@@ -58,8 +58,10 @@ Los originales documentales permanecen fuera del repositorio. En `public`
 entran solamente derivados de las capturas seleccionadas para el portfolio.
 
 La presentación de Luquisound incorpora fotografías públicas del Ford Mustang
-y la captura de su ficha de insonorización. Órdenes de trabajo y Laboratorio
-usan ejemplos editoriales identificados como ficticios o ilustrativos.
+y la captura de su ficha de insonorización. Las capturas de Órdenes de trabajo
+muestran un presupuesto y el trabajo realizado en la misma visita. Las del
+Asistente de IA muestran una consulta y la revisión de la ficha citada. Ambas
+interfaces se capturaron en local con datos ficticios.
 
 ## Sitios en vivo
 
@@ -71,7 +73,8 @@ El enlace `url` del MDX y la portada se conservan como datos editoriales.
 En el dominio de producción, el visor carga el sitio al acercarse a la vista
 de escritorio. En celular empieza con la captura y ofrece abrir la vista
 interactiva. Localhost y los despliegues de preview muestran capturas.
-El caso del cotizador interno usa su demostración estática.
+Las tres herramientas internas usan las capturas locales de
+`src/components/vnt-proposal/project-case-demos.ts` en ambos idiomas.
 
 ### VNT dentro de VALMA
 

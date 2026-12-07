@@ -12,6 +12,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getProjectViewport, type ProjectPreview } from "@/lib/project-previews";
 import type { CaseText } from "./project-case-copy";
+import type { DemoScreen } from "./project-case-demos";
 import { usePreviewGutter } from "./use-preview-gutter";
 
 const liveOrigin = "https://vntagencia.com";
@@ -36,8 +37,6 @@ const copy = {
     menu: "Menú digital",
     desktop: "Escritorio",
     mobile: "Celular",
-    editor: "Editor",
-    output: "Propuesta",
     live: "Sitio en vivo",
     private: "Uso interno · Datos de ejemplo",
     open: "Abrir sitio real",
@@ -52,8 +51,6 @@ const copy = {
     menu: "Digital menu",
     desktop: "Desktop",
     mobile: "Mobile",
-    editor: "Editor",
-    output: "Quote",
     live: "Live site",
     private: "Internal tool · Sample data",
     open: "Open live site",
@@ -63,12 +60,7 @@ const copy = {
   },
 } as const;
 
-function getFallbackScreen(
-  slug: string,
-  selected: 0 | 1,
-  internal: boolean,
-  compact: boolean,
-) {
+function getFallbackScreen(slug: string, selected: 0 | 1, compact: boolean) {
   if (slug === "aleatur") {
     const page = selected === 0 ? "home" : "catalog";
     const device = compact ? "mobile" : "desktop";
@@ -76,11 +68,6 @@ function getFallbackScreen(
       src: `/vista-vnt/casos/aleatur-${page}-${device}.webp`,
       ...getProjectViewport(slug, compact),
     };
-  }
-  if (internal) {
-    return selected === 0
-      ? { src: "/projects/luquisound-cotizador/mobile.webp", width: 390, height: 844 }
-      : { src: "/projects/luquisound-cotizador/output.webp", width: 1080, height: 1401 };
   }
   if (slug === "el-faraon-catering" && selected === 0) {
     return { src: "/vista-vnt/casos/faraon-tour-inicio.webp", width: 1920, height: 1080 };
@@ -97,6 +84,7 @@ export function ProjectWebsiteCase({
   client,
   locale,
   preview,
+  demo,
   storefront,
   story,
   stack,
@@ -106,6 +94,7 @@ export function ProjectWebsiteCase({
   client: string;
   locale: Locale;
   preview?: ProjectPreview;
+  demo?: DemoScreen[];
   storefront?: Dictionary["work"]["preview"]["storefront"];
   story: CaseText;
   stack: string[];
@@ -113,7 +102,6 @@ export function ProjectWebsiteCase({
 }) {
   const labels = copy[locale];
   const faraon = slug === "el-faraon-catering";
-  const internal = !preview;
   const argen = slug === "argenpel";
   const [selection, setSelection] = useState<0 | 1 | null>(null);
   const [displayWidth, setDisplayWidth] = useState(0);
@@ -139,11 +127,12 @@ export function ProjectWebsiteCase({
     () => window.matchMedia(mobileQuery).matches,
     () => false,
   );
-  const selected = selection ?? (mobile && !internal && !faraon && !storefront ? 1 : 0);
+  const selected = selection ?? (mobile && !demo && !faraon && !storefront ? 1 : 0);
+  const demoScreen = demo?.[selected];
   const screenLabels = storefront
     ? [storefront.home, storefront.catalog]
-    : internal
-      ? [labels.editor, labels.output]
+    : demo
+      ? demo.map((screen) => screen.label)
       : faraon
         ? [labels.landing, labels.menu]
         : [labels.desktop, labels.mobile];
@@ -151,7 +140,7 @@ export function ProjectWebsiteCase({
   const url = localArgen ? argenLocalFrame : live ? external : null;
   const gutter = usePreviewGutter(localArgen ? null : url);
   const compact = storefront ? mobile : selected === 1 || (faraon && mobile);
-  const screen = getFallbackScreen(slug, selected, internal, compact);
+  const screen = demoScreen ?? getFallbackScreen(slug, selected, compact);
   const size = getProjectViewport(slug, compact);
   const aspect = url ? size.width / size.height : screen.width / screen.height;
   const viewLabel = screenLabels[selected];
@@ -168,9 +157,7 @@ export function ProjectWebsiteCase({
   return (
     <section className="vp-project-website" aria-labelledby="vp-project-website-title">
       <div className="vp-case-grid vp-project-website-head">
-        <h2 id="vp-project-website-title">
-          {internal ? labels.product : labels.heading}
-        </h2>
+        <h2 id="vp-project-website-title">{demo ? labels.product : labels.heading}</h2>
         <div className="vp-project-website-controls">
           <fieldset className="vp-project-website-tabs">
             <legend className="sr-only">
@@ -220,13 +207,13 @@ export function ProjectWebsiteCase({
               href={external ?? screen.src}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={external ? labels.open : viewLabel}
+              aria-label={external ? labels.open : undefined}
             >
               <Image
                 src={screen.src}
                 width={screen.width}
                 height={screen.height}
-                alt={`${client} · ${viewLabel}`}
+                alt={demoScreen?.alt ?? `${client} · ${viewLabel}`}
                 unoptimized
               />
             </a>
@@ -234,8 +221,8 @@ export function ProjectWebsiteCase({
         </div>
       </div>
       <div className="vp-case-grid vp-project-website-links">
-        {internal || url ? (
-          <p>{internal ? labels.private : localArgen ? null : labels.live}</p>
+        {demo || url ? (
+          <p>{demo ? labels.private : localArgen ? null : labels.live}</p>
         ) : null}
         {external ? (
           <a href={external} target="_blank" rel="noopener noreferrer">

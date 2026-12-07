@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import matter from "gray-matter";
+import { getProjectCaseCopy } from "../src/components/vnt-proposal/project-case-copy.ts";
+import { getProjectDemo } from "../src/components/vnt-proposal/project-case-demos.ts";
+import { getProjectToolNotes } from "../src/components/vnt-proposal/project-case-tools.ts";
 import { getProjectPreview, getProjectViewport } from "../src/lib/project-previews.ts";
 
 const cases = [
@@ -49,6 +52,31 @@ test("private, draft and unknown project slugs cannot obtain a live preview", ()
     "__proto__",
   ]) {
     assert.equal(getProjectPreview(slug), undefined);
+  }
+});
+
+test("each workshop tool has two distinct local demo views, a story and technology notes", async () => {
+  for (const slug of [
+    "luquisound-cotizador",
+    "luquisound-ot",
+    "luquisound-laboratorio",
+  ]) {
+    for (const locale of ["es", "en"]) {
+      const views = getProjectDemo(slug, locale);
+      assert.equal(views?.length, 2, slug);
+      assert.notEqual(views[0].src, views[1].src);
+      assert.notEqual(views[0].label, views[1].label);
+      for (const view of views) {
+        assert.ok(view.src.startsWith(`/projects/${slug}/`), view.src);
+        assert.ok(view.label && view.alt);
+        await access(path.join(process.cwd(), "public", view.src));
+      }
+      assert.ok(getProjectCaseCopy(slug, locale)?.solution);
+      assert.ok(getProjectToolNotes(slug, locale).length);
+    }
+  }
+  for (const slug of ["luquisound", "ejemplo", "constructor", "__proto__"]) {
+    assert.equal(getProjectDemo(slug, "es"), undefined);
   }
 });
 

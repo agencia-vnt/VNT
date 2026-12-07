@@ -58,6 +58,40 @@ const notes: Record<string, ToolNote[]> = {
       en: "Draws the line items and totals as a PNG ready to send. Staff choose whether the image also shows deposits and the remaining balance.",
     },
   ],
+  "luquisound-ot": [
+    {
+      name: "JavaScript + Cloudflare Workers",
+      es: "Sirven la aplicación privada que el equipo usa para abrir una orden, consultar el historial del vehículo y vincular el presupuesto aprobado.",
+      en: "Power the private app staff use to open a work order, look up a vehicle’s history and link the approved quote.",
+    },
+    {
+      name: "Supabase",
+      es: "Guarda los conceptos y totales que se acordaron en cada orden. Esa copia sigue disponible cuando el taller vuelve a editar el presupuesto en el cotizador.",
+      en: "Stores the agreed line items and totals on each work order. That copy remains available when the workshop edits the original quote.",
+    },
+    {
+      name: "Google Sheets + Apps Script",
+      es: "El alta de una orden se registra en la planilla del taller. Apps Script comprueba que la fila quedó guardada antes de devolver el número de orden.",
+      en: "New work orders are recorded in the workshop’s spreadsheet. Apps Script checks that the row was saved before returning the order number.",
+    },
+  ],
+  "luquisound-laboratorio": [
+    {
+      name: "OpenAI",
+      es: "Redacta el borrador a partir de las fichas que el asistente le entrega para esa consulta. Las citas permiten revisar el texto antes de usarlo.",
+      en: "Drafts a reply from the reference cards supplied for that question. Citations let the owner check the wording before using it.",
+    },
+    {
+      name: "Next.js + TypeScript",
+      es: "Conectan el chat con las fichas y sus revisiones. Desde una respuesta, el titular puede abrir la fuente citada o registrar una corrección vinculada al mensaje.",
+      en: "Connect the chat to the reference cards and their revisions. From a reply, the owner can open the cited source or record a correction tied to that message.",
+    },
+    {
+      name: "Supabase",
+      es: "Gestiona el acceso privado y conserva las conversaciones junto con las revisiones consultadas. Al recuperar un borrador, el titular también recupera sus fuentes.",
+      en: "Manages private access and keeps conversations with the revisions they used. When the owner returns to a draft, its sources are still there.",
+    },
+  ],
   luquisound: [
     {
       name: "JavaScript",
