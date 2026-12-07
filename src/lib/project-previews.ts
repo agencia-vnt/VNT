@@ -38,10 +38,10 @@ const previews: Record<string, ProjectPreview> = {
   },
   aleatur: {
     desktop: {
-      url: "https://aleatur.vercel.app/catalogo",
+      url: "https://www.aleaturperfumes.com.ar/",
     },
     mobile: {
-      url: "https://aleatur.vercel.app/catalogo",
+      url: "https://www.aleaturperfumes.com.ar/catalogo",
     },
   },
   luquisound: {

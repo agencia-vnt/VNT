@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
 
-type CaseText = { brief: string; solution: string };
+export type CaseText = { brief: string; solution: string; solutionDetail?: string };
 
 const stories: Record<string, Record<Locale, CaseText>> = {
   "el-faraon-catering": {
@@ -62,15 +62,19 @@ const stories: Record<string, Record<Locale, CaseText>> = {
   aleatur: {
     es: {
       brief:
-        "Aleatur necesitaba ordenar su oferta de perfumes y cuidado personal para que la gente pudiera encontrar productos y preparar una consulta. Los precios y la disponibilidad se seguirían confirmando por WhatsApp.",
+        "Aleatur necesitaba que una persona pudiera encontrar un perfume, compartir su ficha o consultar por varias fragancias en un solo mensaje. A la vez, el equipo necesitaba decidir qué productos mostrar, actualizar sus fotos y elegir los destacados de portada.",
       solution:
-        "Armamos una landing, un catálogo con búsqueda y filtros, y fichas que se pueden compartir. Quien visita la web puede guardar varios productos en «Mi selección» y llevar esa lista a WhatsApp en un solo mensaje.",
+        "En la tienda, cada perfume tiene una ficha propia. Se puede buscar por nombre, marca o código y guardar varios productos en «Mi selección». Al abrir WhatsApp, la consulta ya incluye las fragancias elegidas para que Aleatur pueda confirmar precio y disponibilidad.",
+      solutionDetail:
+        "Diseñamos el panel con un enfoque agent-first. Por ejemplo, quien administra puede pedirle a su agente «Mostrame qué cambió en las notas de estos dos perfumes». El agente compara las fichas publicadas con la planilla del catálogo y muestra las diferencias. Con esa información, la persona puede indicarle «Publicá solo la primera». El agente actualiza esa ficha y verifica que el cambio haya llegado a la tienda.",
     },
     en: {
       brief:
-        "Aleatur needed to organize its fragrance and personal care range so people could find products and prepare an inquiry. Prices and availability would still be confirmed over WhatsApp.",
+        "Aleatur needed a way for customers to find a fragrance, share its product page or ask about several fragrances in one message. The team also needed to choose which products to show, update their photos and select the home page highlights.",
       solution:
-        "We built a landing page, a searchable catalog with filters, and shareable product pages. Visitors can save several products to a selection and take the entire list into a single WhatsApp message.",
+        "Each fragrance has its own page in the store. Customers can search by name, brand or code and save several products to “Mi selección” (My selection). Opening WhatsApp prepares an enquiry containing the chosen fragrances, so Aleatur can confirm prices and availability.",
+      solutionDetail:
+        "We designed the admin panel with an agent-first approach. For example, the person managing the catalog can ask their agent to “Show me what changed in the notes for these two fragrances.” The agent compares the published product pages with the catalog spreadsheet and shows the differences. The person can then ask it to “Publish only the first one.” The agent updates that product page and checks that the change has reached the store.",
     },
   },
   luquisound: {

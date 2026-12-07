@@ -8,24 +8,27 @@ import { getProjectPreview, getProjectViewport } from "../src/lib/project-previe
 const cases = [
   ["mat-pilates", "https://matpilatescn.com/"],
   ["argenpel", "https://argen-pel.com.ar/"],
-  ["el-faraon-catering", "https://elfaraoncatering.com.ar/"],
+  [
+    "el-faraon-catering",
+    "https://elfaraoncatering.com.ar/",
+    "https://elfaraoncatering.com.ar/menu/corpo/",
+  ],
   ["akdemia-autoescuela", "https://akdemiaautoescuela.vercel.app/"],
-  ["aleatur", "https://aleatur.vercel.app/catalogo"],
+  [
+    "aleatur",
+    "https://www.aleaturperfumes.com.ar/",
+    "https://www.aleaturperfumes.com.ar/catalogo",
+  ],
   ["luquisound", "https://luquisound.com/"],
   ["rodrigo-stampone", "https://rodristampone.events/"],
 ];
 
 test("public previews use the authorized live documents in both locales", async () => {
-  for (const [slug, desktopUrl] of cases) {
+  for (const [slug, desktopUrl, mobileUrl = desktopUrl] of cases) {
     const preview = getProjectPreview(slug);
     assert.ok(preview, slug);
     assert.equal(preview.desktop.url, desktopUrl);
-    assert.equal(
-      preview.mobile.url,
-      slug === "el-faraon-catering"
-        ? "https://elfaraoncatering.com.ar/menu/corpo/"
-        : desktopUrl,
-    );
+    assert.equal(preview.mobile.url, mobileUrl);
     for (const locale of ["es", "en"]) {
       const file = path.join(process.cwd(), "content", "projects", slug, `${locale}.mdx`);
       const { data } = matter(await readFile(file, "utf8"));

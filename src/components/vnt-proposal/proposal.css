@@ -1934,6 +1934,9 @@ body:has(.vnt-proposal) {
 .vp-project-website-story-row > p {
   grid-column: 7 / -1;
 }
+.vp-project-website-story-row > p + p {
+  margin-top: 0.75em;
+}
 .vp-project-website-story-row p {
   color: var(--vp-muted);
   max-width: 55ch;

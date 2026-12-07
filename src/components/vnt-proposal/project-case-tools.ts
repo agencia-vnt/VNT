@@ -29,9 +29,9 @@ const notes: Record<string, ToolNote[]> = {
   ],
   aleatur: [
     {
-      name: "Hoja maestra del catálogo",
-      es: "Sirve como fuente para actualizar productos y fichas sin editar el sitio uno por uno.",
-      en: "Acts as the source for updating products and listings without editing each page individually.",
+      name: "Google Sheets",
+      es: "Es la fuente maestra del catálogo. El panel permite comparar los datos de la planilla con las fichas publicadas y elegir cuáles actualizar.",
+      en: "Provides the master catalog data. The panel compares the spreadsheet with the published product pages so the team can choose which ones to update.",
     },
     {
       name: "WhatsApp",

@@ -1,8 +1,8 @@
 ---
-title: Catálogo web con consultas por WhatsApp
+title: Tienda de perfumes y panel de gestión agent-first
 client: Aleatur
 year: 2026
-summary: Landing, catálogo y fichas de producto para descubrir perfumes y cuidado personal, guardar una selección y consultar por WhatsApp. Web en uso y en evolución.
+summary: Diseñamos y desarrollamos la tienda de Aleatur y el panel que la mantiene al día. Los clientes pueden descubrir fragancias y armar una consulta por WhatsApp. El equipo puede gestionar el catálogo desde cualquier dispositivo o pedirle a un agente de IA que prepare, revise y publique los cambios que elija.
 roles:
   - Diseño web
   - Desarrollo
@@ -11,13 +11,13 @@ stack:
   - Vite
   - Vercel
 status: live
-kind: catalog
+kind: mixed
 scope:
-  - Landing
-  - Catálogo
+  - Tienda y catálogo
   - Fichas de producto
-  - Selección y consulta por WhatsApp
-url: https://aleatur.vercel.app
+  - Selección para WhatsApp
+  - Panel de administración
+url: https://www.aleaturperfumes.com.ar
 cover: /projects/aleatur/portada-studio-v6.webp
 coverAlt: Vista del proyecto en un monitor y un celular
 featured: false
@@ -25,68 +25,26 @@ order: 7
 draft: false
 ---
 
-## Una base para descubrir productos
+## El pedido
 
-Aleatur reúne perfumes y productos de cuidado personal. El proyecto organiza
-esa oferta en un sitio donde una persona puede explorar, identificar lo que
-le interesa y preparar una consulta. La conversación comercial continúa por
-WhatsApp, donde se confirman precios y disponibilidad.
+Aleatur necesitaba que una persona pudiera encontrar un perfume, compartir su
+ficha o consultar por varias fragancias en un solo mensaje. A la vez, el equipo
+necesitaba decidir qué productos mostrar, actualizar sus fotos y elegir los
+destacados de portada.
 
-VNT diseñó y desarrolló la experiencia web: una landing de presentación,
-un catálogo independiente, fichas compartibles y una selección personal.
-La estructura permite recorrer la propuesta general o ir directamente
-a buscar un producto concreto.
+## Cómo lo resolvimos
 
-## Del catálogo a la ficha
+En la tienda, cada perfume tiene una ficha propia. Se puede buscar por nombre,
+marca o código y guardar varios productos en «Mi selección». Al abrir WhatsApp,
+la consulta ya incluye las fragancias elegidas para que Aleatur pueda confirmar
+precio y disponibilidad.
 
-La portada presenta categorías y una selección de destacados. El catálogo
-concentra la exploración: búsqueda por producto, marca o código, filtros por
-categoría y marca, opciones de orden y navegación por páginas.
+## Un panel agent-first
 
-Los filtros se reflejan en la dirección de la página. Al abrir una ficha y
-regresar, el recorrido conserva el contexto de consulta, para que comparar
-alternativas no obligue a empezar de nuevo.
-
-<Figure
-  src="/projects/aleatur/desktop.webp"
-  width={1440}
-  height={1000}
-  alt="Catálogo de Aleatur en escritorio, con buscador, filtros y grilla de productos"
-  caption="El catálogo reúne las herramientas para encontrar y comparar productos."
-/>
-
-Cada ficha tiene una dirección propia, una imagen ampliable y acciones para
-compartir, guardar o consultar. Los datos descriptivos aparecen cuando están
-disponibles en la fuente del catálogo; la estructura admite completar esa
-información progresivamente.
-
-## Elegir antes de conversar
-
-Una persona puede guardar varios productos y reunirlos en «Mi selección».
-La lista permanece en el navegador y permite quitar artículos o volver a
-explorar antes de consultar. El acceso a WhatsApp prepara un mensaje con
-los productos elegidos, que la persona revisa y envía desde ese canal.
-
-<Figure
-  src="/projects/aleatur/mobile.webp"
-  width={390}
-  height={844}
-  narrow
-  alt="Catálogo de Aleatur en celular, con búsqueda y tarjetas de productos"
-  caption="La exploración también tiene una presentación adaptada al celular."
-/>
-
-## Una web en uso y en evolución
-
-La presentación usa superficies oscuras, tipografía sans serif y fotografías
-con un tratamiento consistente. Las imágenes disponen de variantes para
-distintos tamaños de pantalla y las fichas permiten ampliar el detalle
-disponible de cada fuente.
-
-El catálogo parte de una hoja maestra y se incorpora mediante una
-actualización revisada. Esa separación permite trabajar los datos y las
-fotografías sin que cada edición cambie inmediatamente el sitio.
-
-La web ya está en uso y sigue evolucionando. Su estructura permite incorporar
-nuevas referencias y revisar las fichas a medida que se actualizan los datos
-y las fotografías del catálogo.
+El equipo puede gestionar el catálogo desde cualquier dispositivo o delegar
+tareas en un agente de IA. Por ejemplo, quien administra puede pedirle a su
+agente «Mostrame qué cambió en las notas de estos dos perfumes». El agente
+compara las fichas publicadas con la planilla del catálogo y muestra las
+diferencias. Con esa información, la persona puede indicarle «Publicá solo la
+primera». El agente actualiza esa ficha y verifica que el cambio haya llegado
+a la tienda.

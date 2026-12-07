@@ -99,6 +99,12 @@
     },
     "preview": {
       "title": "Sitio web",
+      "storefront": {
+        "home": "Portada",
+        "catalog": "Catálogo",
+        "visitStore": "Visitar la tienda",
+        "viewCatalog": "Ver catálogo"
+      },
       "device": "Dispositivo",
       "desktop": "Escritorio",
       "mobile": "Móvil",

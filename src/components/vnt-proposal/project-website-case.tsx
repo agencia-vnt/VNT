@@ -9,7 +9,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { getProjectViewport, type ProjectPreview } from "@/lib/project-previews";
+import type { CaseText } from "./project-case-copy";
 import { usePreviewGutter } from "./use-preview-gutter";
 
 const liveOrigin = "https://vntagencia.com";
@@ -61,11 +63,41 @@ const copy = {
   },
 } as const;
 
+function getFallbackScreen(
+  slug: string,
+  selected: 0 | 1,
+  internal: boolean,
+  compact: boolean,
+) {
+  if (slug === "aleatur") {
+    const page = selected === 0 ? "home" : "catalog";
+    const device = compact ? "mobile" : "desktop";
+    return {
+      src: `/vista-vnt/casos/aleatur-${page}-${device}.webp`,
+      ...getProjectViewport(slug, compact),
+    };
+  }
+  if (internal) {
+    return selected === 0
+      ? { src: "/projects/luquisound-cotizador/mobile.webp", width: 390, height: 844 }
+      : { src: "/projects/luquisound-cotizador/output.webp", width: 1080, height: 1401 };
+  }
+  if (slug === "el-faraon-catering" && selected === 0) {
+    return { src: "/vista-vnt/casos/faraon-tour-inicio.webp", width: 1920, height: 1080 };
+  }
+  return {
+    src: `/vista-vnt/casos/${slug}-${selected ? "mobile" : "desktop"}.webp`,
+    width: selected ? 780 : 1600,
+    height: selected ? 1520 : 1000,
+  };
+}
+
 export function ProjectWebsiteCase({
   slug,
   client,
   locale,
   preview,
+  storefront,
   story,
   stack,
   tools,
@@ -74,7 +106,8 @@ export function ProjectWebsiteCase({
   client: string;
   locale: Locale;
   preview?: ProjectPreview;
-  story: { brief: string; solution: string };
+  storefront?: Dictionary["work"]["preview"]["storefront"];
+  story: CaseText;
   stack: string[];
   tools: Array<{ name: string; description: string }>;
 }) {
@@ -106,27 +139,19 @@ export function ProjectWebsiteCase({
     () => window.matchMedia(mobileQuery).matches,
     () => false,
   );
-  const selected = selection ?? (mobile && !internal && !faraon ? 1 : 0);
-  const screenLabels = internal
-    ? [labels.editor, labels.output]
-    : faraon
-      ? [labels.landing, labels.menu]
-      : [labels.desktop, labels.mobile];
+  const selected = selection ?? (mobile && !internal && !faraon && !storefront ? 1 : 0);
+  const screenLabels = storefront
+    ? [storefront.home, storefront.catalog]
+    : internal
+      ? [labels.editor, labels.output]
+      : faraon
+        ? [labels.landing, labels.menu]
+        : [labels.desktop, labels.mobile];
   const external = selected === 0 ? preview?.desktop.url : preview?.mobile.url;
   const url = localArgen ? argenLocalFrame : live ? external : null;
   const gutter = usePreviewGutter(localArgen ? null : url);
-  const screen = internal
-    ? selected === 0
-      ? { src: "/projects/luquisound-cotizador/mobile.webp", width: 390, height: 844 }
-      : { src: "/projects/luquisound-cotizador/output.webp", width: 1080, height: 1401 }
-    : faraon && selected === 0
-      ? { src: "/vista-vnt/casos/faraon-tour-inicio.webp", width: 1920, height: 1080 }
-      : {
-          src: `/vista-vnt/casos/${slug}-${selected ? "mobile" : "desktop"}.webp`,
-          width: selected ? 780 : 1600,
-          height: selected ? 1520 : 1000,
-        };
-  const compact = selected === 1 || (faraon && mobile);
+  const compact = storefront ? mobile : selected === 1 || (faraon && mobile);
+  const screen = getFallbackScreen(slug, selected, internal, compact);
   const size = getProjectViewport(slug, compact);
   const aspect = url ? size.width / size.height : screen.width / screen.height;
   const viewLabel = screenLabels[selected];
@@ -221,11 +246,12 @@ export function ProjectWebsiteCase({
       <div className="vp-project-website-story">
         {[
           [labels.brief, story.brief],
-          [labels.solution, story.solution],
-        ].map(([heading, text]) => (
+          [labels.solution, story.solution, story.solutionDetail],
+        ].map(([heading, text, detail]) => (
           <div className="vp-case-grid vp-project-website-story-row" key={heading}>
             <h3>{heading}</h3>
             <p>{text}</p>
+            {detail && <p>{detail}</p>}
           </div>
         ))}
         {stack.length || tools.length ? (

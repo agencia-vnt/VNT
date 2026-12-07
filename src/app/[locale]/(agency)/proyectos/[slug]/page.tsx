@@ -104,6 +104,7 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
   const copy = slug === "el-faraon-catering" ? faraonCopy[locale] : undefined;
   const preview = getProjectPreview(slug);
   const story = getProjectCaseCopy(slug, locale);
+  const storefront = slug === "aleatur" ? dict.work.preview.storefront : undefined;
   const site = url ?? preview?.desktop.url;
   const alternate =
     preview?.mobile.url !== preview?.desktop.url ? preview?.mobile.url : undefined;
@@ -157,7 +158,8 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {dict.work.visitSite} <span aria-hidden="true">↗</span>
+                    {storefront?.visitStore ?? dict.work.visitSite}{" "}
+                    <span aria-hidden="true">↗</span>
                   </a>
                   {alternate ? (
                     <a
@@ -170,7 +172,7 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
                         ? es
                           ? "Ver menú digital"
                           : "Open digital menu"
-                        : dict.work.preview.mobile}
+                        : (storefront?.viewCatalog ?? dict.work.preview.mobile)}
                       <span aria-hidden="true">↗</span>
                     </a>
                   ) : null}
@@ -185,6 +187,7 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
               client={client}
               locale={locale}
               preview={preview}
+              storefront={storefront}
               story={story}
               stack={stack}
               tools={getProjectToolNotes(slug, locale)}

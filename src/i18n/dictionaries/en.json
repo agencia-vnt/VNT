@@ -99,6 +99,12 @@
     },
     "preview": {
       "title": "Website",
+      "storefront": {
+        "home": "Homepage",
+        "catalog": "Catalog",
+        "visitStore": "Visit the store",
+        "viewCatalog": "View catalog"
+      },
       "device": "Device",
       "desktop": "Desktop",
       "mobile": "Mobile",
