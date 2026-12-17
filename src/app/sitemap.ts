@@ -9,6 +9,9 @@ const staticPaths = [
   "",
   "/proyectos",
   "/empresa",
+  "/audiovisual",
+  "/audiovisual/automotriz",
+  "/audiovisual/producto",
   "/contacto",
   "/proyectos/luquisound-herramientas",
 ];

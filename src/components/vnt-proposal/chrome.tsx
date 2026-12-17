@@ -7,12 +7,13 @@ import {
 } from "@/components/vnt-proposal/projects-link";
 import type { Locale } from "@/i18n/config";
 
-type Area = "inicio" | "proyectos" | "empresa" | "contacto";
+type Area = "inicio" | "proyectos" | "empresa" | "contacto" | "audiovisual";
 export function ProposalHeader({ locale, active }: { locale: Locale; active: Area }) {
   const home = active === "inicio";
   const root = `/${locale}`;
   const items = [
     ["proyectos", locale === "es" ? "Proyectos" : "Projects"],
+    ["audiovisual", locale === "es" ? "Audiovisual" : "Film"],
     ["empresa", locale === "es" ? "Agencia" : "Agency"],
     ["contacto", locale === "es" ? "Contacto" : "Contact"],
   ] as const;
@@ -29,7 +30,7 @@ export function ProposalHeader({ locale, active }: { locale: Locale; active: Are
       )}
       <nav
         aria-label={locale === "es" ? "Navegación principal" : "Main navigation"}
-        className="vp-nav"
+        className="vp-nav vp-nav-audiovisual"
       >
         {items.map(([key, label]) => {
           const NavLink = home

@@ -2411,3 +2411,14 @@ html[data-vnt-framed="true"] {
 html[data-vnt-framed="true"]::-webkit-scrollbar {
   display: none;
 }
+
+@media (max-width: 800px) {
+  .vp-nav-audiovisual {
+    gap: 5px;
+  }
+  .vp-nav-audiovisual > a {
+    min-width: 0;
+    padding-inline: 3px;
+    font-size: clamp(10px, 3.1vw, 13px);
+  }
+}
