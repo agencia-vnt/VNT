@@ -152,12 +152,29 @@ const approvedClips = {
   ],
 };
 
+// Horizontal framing within the small amount cropped from a 9:16 source.
+const focalPoints: Record<string, string> = {
+  "mustang-02": "20%",
+  "audi-tt-01": "40%",
+  "viking-02": "65%",
+  "porsche-wheel": "70%",
+  "jeep-parrilla": "30%",
+  "midnight-01": "75%",
+  "midnight-02": "100%",
+};
+
+function framing(file: string) {
+  return { "--av-focus": focalPoints[file] } as CSSProperties;
+}
+
 export function CategoryVideo({
   category,
   title,
+  onPlaybackChange,
 }: {
   category: "automotriz" | "producto";
   title: string;
+  onPlaybackChange: (playing: boolean) => void;
 }) {
   const reduceMotion = useMediaQuery(reducedMotionQuery);
   const files = approvedClips[category];
@@ -184,6 +201,7 @@ export function CategoryVideo({
       title={title}
       storageKey={storageKey}
       poster={files[0]}
+      onPlaybackChange={onPlaybackChange}
     />
   );
 }
@@ -204,9 +222,10 @@ function CategoryPoster({
         alt={title}
         className="av-original-clip"
         data-visible="true"
+        style={framing(file)}
         fill
         unoptimized
-        loading="eager"
+        loading={pending ? "lazy" : "eager"}
       />
     </div>
   );
@@ -217,18 +236,21 @@ function RotatingVideos({
   title,
   storageKey,
   poster,
+  onPlaybackChange,
 }: {
   files: string[];
   title: string;
   storageKey: string;
   poster: string;
+  onPlaybackChange: (playing: boolean) => void;
 }) {
   const videos = useRef<HTMLVideoElement[]>([]);
   const [active, setActive] = useState<number | null>(0);
   useEffect(() => {
     let first = true;
-    return startClipSequence(videos.current, (index) => {
+    const stop = startClipSequence(videos.current, (index) => {
       setActive(index);
+      onPlaybackChange(index !== null);
       if (index === null || !first) return;
       first = false;
       try {
@@ -237,7 +259,11 @@ function RotatingVideos({
         // Playback does not depend on tab storage.
       }
     });
-  }, [files, storageKey]);
+    return () => {
+      stop();
+      onPlaybackChange(false);
+    };
+  }, [files, storageKey, onPlaybackChange]);
 
   if (active === null) return <CategoryPoster file={poster} title={title} />;
   return (
@@ -256,9 +282,10 @@ function RotatingVideos({
             }
           }}
           className="av-original-clip"
+          style={framing(file)}
           data-visible={index === active}
           src={`/audiovisual-media/${file}.mp4`}
-          poster={`/audiovisual-media/${file}.jpg`}
+          poster={index === 0 ? `/audiovisual-media/${file}.jpg` : undefined}
           muted
           playsInline
           disablePictureInPicture

@@ -184,7 +184,7 @@
 /* Avoid flashing the default still before the shuffled opening clip is ready. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .av-category-video[data-pending="true"] img {
-    visibility: hidden;
+    display: none;
   }
 }
 .av-intro-copy p span,
@@ -315,5 +315,175 @@
 @media (max-width: 800px) and (orientation: portrait) {
   .av-film {
     background-image: url("/audiovisual-media/porsche-caliper-mobile.jpg");
+  }
+}
+
+.av-stage-ui {
+  display: contents;
+}
+.av-reveal {
+  display: none;
+}
+
+/* Match phoneQuery in audiovisual-stage.tsx. Keep the player anchored to the
+   stage even when the text needs to scroll on a short screen. */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 600px),
+  (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (
+    max-width: 960px
+  ) {
+  .av-stage {
+    --av-ease: cubic-bezier(0.25, 0.7, 0.3, 1);
+    --vp-muted: #e2ddea;
+    --vp-line: #ada6b9;
+    background: #0f0b16;
+  }
+  .av-stage .av-category-player[data-vp-page-piece] {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    display: block;
+    container-type: normal;
+    animation: none;
+    pointer-events: none;
+  }
+  .av-stage .av-category-player .av-category-video {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .av-stage-ui {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: 100%;
+    grid-template-rows: max-content max-content minmax(0, 1fr);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .av-stage .vp-bound {
+    padding-left: max(var(--vp-side), env(safe-area-inset-left));
+    padding-right: max(var(--vp-side), env(safe-area-inset-right));
+  }
+  .av-stage .vp-header {
+    grid-area: 1 / 1;
+    height: auto;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  .av-stage .av-category-grid {
+    display: block;
+    grid-area: 2 / 1;
+    min-height: 0;
+    padding-block: 12px max(16px, env(safe-area-inset-bottom));
+  }
+  .av-stage .vp-case-back {
+    min-height: 36px;
+    margin-block: -9px;
+  }
+
+  /* The gradient follows the actual height of the localized copy. */
+  .av-stage-ui::before,
+  .av-stage-ui::after {
+    content: "";
+    z-index: -1;
+    pointer-events: none;
+  }
+  .av-stage-ui::before {
+    grid-area: 1 / 1 / 3;
+    background: linear-gradient(180deg, #0f0b16e0, #0f0b16bc 100%);
+  }
+  .av-stage-ui::after {
+    grid-area: 3 / 1;
+    max-height: 160px;
+    background: linear-gradient(180deg, #0f0b16bc, #0f0b1600);
+  }
+  .av-stage-ui[inert] .vp-header,
+  .av-stage-ui[inert] .av-category-copy {
+    translate: 0 -12px;
+    opacity: 0;
+  }
+  .av-stage-ui[inert]::before,
+  .av-stage-ui[inert]::after {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .av-stage-ui .vp-header,
+    .av-stage-ui .av-category-copy {
+      transition:
+        opacity 350ms var(--av-ease),
+        translate 350ms var(--av-ease);
+    }
+    .av-stage-ui::before,
+    .av-stage-ui::after {
+      transition: opacity 350ms var(--av-ease);
+    }
+    .av-stage-ui[inert] .vp-header,
+    .av-stage-ui[inert] .av-category-copy {
+      transition-duration: 480ms;
+    }
+    .av-stage-ui[inert]::before,
+    .av-stage-ui[inert]::after {
+      transition-duration: 600ms;
+    }
+  }
+  .av-reveal {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .av-reveal[data-cover="false"]:not(:focus-visible) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  .av-reveal:focus-visible {
+    inset: auto var(--vp-side) max(12px, env(safe-area-inset-bottom));
+    padding: 12px;
+    background: #0f0b16;
+    color: var(--color-blanco);
+    outline: 2px solid var(--color-lima);
+  }
+  @media (orientation: portrait) {
+    .av-stage .av-original-clip {
+      object-fit: cover;
+      object-position: var(--av-focus, 50%) 50%;
+    }
+  }
+  @media (orientation: landscape) {
+    .av-stage .vp-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 58px;
+      padding-block: max(7px, env(safe-area-inset-top)) 7px;
+    }
+    .av-stage .vp-nav {
+      width: min(100%, 440px);
+      flex: 1 1 320px;
+    }
+    .av-stage .vp-nav a:not(.vp-nav-language) {
+      font-size: clamp(11px, 2vw, 13px);
+      padding-inline: 3px;
+      justify-content: center;
+    }
+    .av-stage .vp-nav a span {
+      display: none;
+    }
+    .av-stage .av-category-grid {
+      padding-top: 6px;
+    }
+    .av-stage .av-category-copy h1 {
+      font-size: 40px;
+      margin-block: 8px 14px;
+    }
+    .av-stage .av-category-copy p {
+      font-size: 15px;
+      margin-top: 12px;
+    }
   }
 }
