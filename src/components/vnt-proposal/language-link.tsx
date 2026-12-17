@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ProposalScreenLink } from "@/components/vnt-proposal/screen-transition";
 import { type Locale, switchLocalePath } from "@/i18n/config";
 
 export function ProposalLanguageLink({ current }: { current: Locale }) {
@@ -9,7 +9,7 @@ export function ProposalLanguageLink({ current }: { current: Locale }) {
   const next = current === "es" ? "en" : "es";
 
   return (
-    <Link
+    <ProposalScreenLink
       href={switchLocalePath(path, next)}
       hrefLang={next}
       className="vp-nav-language"
@@ -18,6 +18,6 @@ export function ProposalLanguageLink({ current }: { current: Locale }) {
       <b data-current={current === "es"}>ES</b>
       <i aria-hidden="true">/</i>
       <b data-current={current === "en"}>EN</b>
-    </Link>
+    </ProposalScreenLink>
   );
 }

@@ -166,7 +166,6 @@
   width: min(100%, 405px, calc(max(460px, 100svh - 180px) * 9 / 16));
   height: auto;
   background: #0f0b16;
-  animation: av-in 0.32s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 .av-original-clip {
   display: block;
@@ -185,16 +184,6 @@
 .av-intro-copy p span,
 .av-category-copy p span {
   display: block;
-}
-@keyframes av-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 @media (max-width: 800px) {
   .av-intro-grid {
@@ -297,5 +286,28 @@
   }
   .av-category-player .av-category-video {
     width: min(100%, 318px, calc(100cqh * 9 / 16));
+  }
+}
+
+.av-category-copy h1 {
+  --vp-piece-delay: 50ms;
+}
+.av-tabs[data-vp-page-piece] {
+  --vp-piece-delay: 95ms;
+}
+.av-category-copy p {
+  --vp-piece-delay: 135ms;
+}
+.av-category-player[data-vp-page-piece] {
+  --vp-piece-delay: 120ms;
+}
+
+.av-film {
+  background:
+    #0f0b16 url("/audiovisual-media/audi-loop-original-1080.jpg") center / cover no-repeat;
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  .av-film {
+    background-image: url("/audiovisual-media/porsche-caliper-mobile.jpg");
   }
 }

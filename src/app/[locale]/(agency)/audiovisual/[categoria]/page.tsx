@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CategoryVideo } from "@/components/vnt-proposal/audiovisual-client";
 import { ProposalHeader } from "@/components/vnt-proposal/chrome";
+import { ProposalScreenLink } from "@/components/vnt-proposal/screen-transition";
 import { isLocale } from "@/i18n/config";
 import { pageMetadata } from "@/lib/metadata";
 import "../audiovisual.css";
@@ -67,17 +67,18 @@ export default async function Category({
       <section className="av-category-grid vp-bound">
         <div className="av-category-copy">
           <div className="vp-case-top av-back">
-            <Link className="vp-case-back" href={`/${locale}/audiovisual`}>
+            <ProposalScreenLink className="vp-case-back" href={`/${locale}/audiovisual`}>
               <span aria-hidden="true">←</span> {es ? "Volver" : "Back"}
-            </Link>
+            </ProposalScreenLink>
           </div>
-          <h1>{copy[locale][categoria][0]}</h1>
+          <h1 data-vp-page-piece="arrived">{copy[locale][categoria][0]}</h1>
           <nav
             className="av-tabs"
+            data-vp-page-piece="arrived"
             aria-label={es ? "Categorías de video" : "Video categories"}
           >
             {keys.map((key) => (
-              <Link
+              <ProposalScreenLink
                 key={key}
                 href={`/${locale}/audiovisual/${key}`}
                 className="vp-compact av-button"
@@ -85,15 +86,15 @@ export default async function Category({
               >
                 {copy[locale][key][0]}
                 <span aria-hidden="true">↗</span>
-              </Link>
+              </ProposalScreenLink>
             ))}
           </nav>
-          <p>
+          <p data-vp-page-piece="arrived">
             <span>{copy[locale][categoria][1]}</span>{" "}
             <span>{copy[locale][categoria][2]}</span>
           </p>
         </div>
-        <div className="av-category-player">
+        <div className="av-category-player" data-vp-page-piece="arrived">
           <CategoryVideo
             key={categoria}
             category={categoria}

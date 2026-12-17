@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
+import { ProposalScreenLink } from "@/components/vnt-proposal/screen-transition";
 import type { Locale } from "@/i18n/config";
 
 export function AudiovisualIntro({ locale }: { locale: Locale }) {
@@ -10,10 +10,16 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
   const video = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [mobile, setMobile] = useState<boolean | null>(null);
+  const hero = mobile ? "porsche-caliper-mobile" : "audi-loop-original-1080";
   const began = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     const p = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const portrait = window.matchMedia("(max-width: 800px) and (orientation: portrait)");
+    const updateFormat = () => setMobile(portrait.matches);
+    updateFormat();
+    portrait.addEventListener("change", updateFormat);
     const update = () => {
       setReduceMotion(p.matches);
       if (p.matches) {
@@ -28,6 +34,7 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
       clearTimeout(fallback);
       if (timer.current) clearTimeout(timer.current);
       p.removeEventListener("change", update);
+      portrait.removeEventListener("change", updateFormat);
     };
   }, []);
   return (
@@ -41,7 +48,7 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
           autoPlay={!reduceMotion}
           disablePictureInPicture
           preload="auto"
-          poster="/audiovisual-media/audi-loop-original-1080.jpg"
+          poster={mobile === null ? undefined : `/audiovisual-media/${hero}.jpg`}
           onPlaying={() => {
             if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
               video.current?.pause();
@@ -52,7 +59,9 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
               timer.current = setTimeout(() => setReady(true), 960);
             }
           }}
-          src="/audiovisual-media/audi-loop-original-1080.mp4"
+          src={
+            mobile === null || reduceMotion ? undefined : `/audiovisual-media/${hero}.mp4`
+          }
         />
       </div>
       <div className="av-scrim" aria-hidden="true" />
@@ -85,7 +94,7 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
               </>
             )}
           </p>
-          <Link
+          <ProposalScreenLink
             data-vp-page-piece={ready ? "arrived" : "waiting"}
             style={{ "--vp-piece-delay": "96ms" } as CSSProperties}
             className="vp-compact av-button"
@@ -93,7 +102,7 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
           >
             {es ? "Ver piezas" : "View work"}
             <span aria-hidden="true">↗</span>
-          </Link>
+          </ProposalScreenLink>
         </div>
       </div>
     </section>

@@ -8,6 +8,7 @@ import { EmbeddedNavigation } from "@/components/embedded-navigation";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SignatureArrival } from "@/components/signature-arrival";
+import { ProposalScreenTransition } from "@/components/vnt-proposal/screen-transition";
 import { isLocale, localeMap, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
@@ -82,6 +83,7 @@ export default async function LocaleLayout({
         </main>
         <Footer dict={dict} />
 
+        <ProposalScreenTransition />
         <SignatureArrival />
         <Analytics />
         <ContactAnalytics locale={locale} />
