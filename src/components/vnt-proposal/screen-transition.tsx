@@ -5,27 +5,22 @@ import { usePathname, useRouter } from "next/navigation";
 import { type ComponentProps, useLayoutEffect } from "react";
 
 const isAudiovisual = (path: string) => /^\/(es|en)\/audiovisual(?:\/|$)/.test(path);
-const phase = "data-vnt-screen-transition";
-const durationOut = 190;
+const navigationDelay = 190;
 let outgoingPath: string | undefined;
+let navigation: ReturnType<typeof setTimeout> | undefined;
 let cleanup: ReturnType<typeof setTimeout> | undefined;
 
-function reset(root: HTMLElement) {
-  if (cleanup) clearTimeout(cleanup);
-  cleanup = undefined;
+function reset() {
+  clearTimeout(navigation);
+  clearTimeout(cleanup);
   outgoingPath = undefined;
-  root.removeAttribute(phase);
 }
 
-/** Lives above the individual pages so the veil survives a route change. */
+/** Release the shared click guard as soon as the route changes. */
 export function ProposalScreenTransition() {
   const path = usePathname();
   useLayoutEffect(() => {
-    const root = document.documentElement;
-    if (path === outgoingPath || root.getAttribute(phase) !== "leaving") return;
-    if (cleanup) clearTimeout(cleanup);
-    root.setAttribute(phase, "entering");
-    cleanup = setTimeout(() => reset(root), 380);
+    if (path !== outgoingPath) reset();
   }, [path]);
   return null;
 }
@@ -48,15 +43,12 @@ export function ProposalScreenLink({
         )
           return;
         event.preventDefault();
-        const root = document.documentElement;
-        if (root.getAttribute(phase) === "leaving") return;
-        if (cleanup) clearTimeout(cleanup);
+        if (outgoingPath) return;
         outgoingPath = pathname;
-        root.setAttribute(phase, "leaving");
-        cleanup = setTimeout(() => reset(root), 1800);
-        setTimeout(() => {
+        cleanup = setTimeout(reset, 1800);
+        navigation = setTimeout(() => {
           router.push(href, { scroll: props.scroll });
-        }, durationOut);
+        }, navigationDelay);
       }}
     />
   );

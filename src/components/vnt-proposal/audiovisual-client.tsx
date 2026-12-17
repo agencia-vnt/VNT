@@ -1,68 +1,84 @@
 "use client";
 
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { ProposalScreenLink } from "@/components/vnt-proposal/screen-transition";
 import type { Locale } from "@/i18n/config";
+import { shuffleClips, startClipSequence } from "./audiovisual-playback";
+
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+// Keep MP4 sources out of the initial HTML until the preference is known.
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState<boolean | null>(null);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+  return matches;
+}
+
+function CoverVideo({ file, onPlaying }: { file: string; onPlaying: () => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!video.current) return;
+    return startClipSequence([video.current], (index) => {
+      if (index === null) setFailed(true);
+    });
+  }, []);
+
+  if (failed) return null;
+  return (
+    <video
+      ref={video}
+      muted
+      loop
+      playsInline
+      disablePictureInPicture
+      preload="auto"
+      poster={`/audiovisual-media/${file}.jpg`}
+      onPlaying={onPlaying}
+      src={`/audiovisual-media/${file}.mp4`}
+    />
+  );
+}
 
 export function AudiovisualIntro({ locale }: { locale: Locale }) {
   const es = locale === "es";
-  const video = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
-  const [mobile, setMobile] = useState<boolean | null>(null);
+  const reduceMotion = useMediaQuery(reducedMotionQuery);
+  const mobile = useMediaQuery("(max-width: 800px) and (orientation: portrait)");
   const hero = mobile ? "porsche-caliper-mobile" : "audi-loop-original-1080";
-  const began = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    const p = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const portrait = window.matchMedia("(max-width: 800px) and (orientation: portrait)");
-    const updateFormat = () => setMobile(portrait.matches);
-    updateFormat();
-    portrait.addEventListener("change", updateFormat);
-    const update = () => {
-      setReduceMotion(p.matches);
-      if (p.matches) {
-        video.current?.pause();
-        setReady(true);
-      }
-    };
-    update();
-    p.addEventListener("change", update);
+    if (reduceMotion) setReady(true);
+  }, [reduceMotion]);
+  useEffect(() => {
     const fallback = setTimeout(() => setReady(true), 1800);
     return () => {
       clearTimeout(fallback);
       if (timer.current) clearTimeout(timer.current);
-      p.removeEventListener("change", update);
-      portrait.removeEventListener("change", updateFormat);
     };
   }, []);
   return (
     <section className="av-intro" data-av-ready={ready}>
       <div className="av-film" aria-hidden="true">
-        <video
-          ref={video}
-          muted
-          loop
-          playsInline
-          autoPlay={!reduceMotion}
-          disablePictureInPicture
-          preload="auto"
-          poster={mobile === null ? undefined : `/audiovisual-media/${hero}.jpg`}
-          onPlaying={() => {
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-              video.current?.pause();
-              return;
-            }
-            if (!began.current) {
-              began.current = true;
-              timer.current = setTimeout(() => setReady(true), 960);
-            }
-          }}
-          src={
-            mobile === null || reduceMotion ? undefined : `/audiovisual-media/${hero}.mp4`
-          }
-        />
+        {reduceMotion === false && mobile !== null && (
+          <CoverVideo
+            key={hero}
+            file={hero}
+            onPlaying={() => {
+              if (!ready && !timer.current) {
+                timer.current = setTimeout(() => setReady(true), 960);
+              }
+            }}
+          />
+        )}
       </div>
       <div className="av-scrim" aria-hidden="true" />
       <div className="av-intro-grid vp-bound">
@@ -143,56 +159,87 @@ export function CategoryVideo({
   category: "automotriz" | "producto";
   title: string;
 }) {
-  return <RotatingVideos key={category} files={approvedClips[category]} title={title} />;
+  const reduceMotion = useMediaQuery(reducedMotionQuery);
+  const files = approvedClips[category];
+  const storageKey = `vnt:audiovisual:${category}:first`;
+  const [order, setOrder] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    if (reduceMotion !== false || order) return;
+    let previousFirst = null;
+    try {
+      previousFirst = sessionStorage.getItem(storageKey);
+    } catch {
+      // Shuffling still works when the browser blocks storage.
+    }
+    setOrder(shuffleClips(files, previousFirst));
+  }, [files, order, reduceMotion, storageKey]);
+
+  if (reduceMotion !== false || !order) {
+    return <CategoryPoster file={files[0]} title={title} pending={!reduceMotion} />;
+  }
+  return (
+    <RotatingVideos
+      files={order}
+      title={title}
+      storageKey={storageKey}
+      poster={files[0]}
+    />
+  );
 }
 
-function RotatingVideos({ files, title }: { files: string[]; title: string }) {
-  const videos = useRef<(HTMLVideoElement | null)[]>([]);
-  const [active, setActive] = useState(0);
-  const current = useRef(0);
-  const reduced = useRef(false);
-  const mounted = useRef(true);
+function CategoryPoster({
+  file,
+  title,
+  pending = false,
+}: {
+  file: string;
+  title: string;
+  pending?: boolean;
+}) {
+  return (
+    <div className="av-category-video" data-pending={pending}>
+      <Image
+        src={`/audiovisual-media/${file}.jpg`}
+        alt={title}
+        className="av-original-clip"
+        data-visible="true"
+        fill
+        unoptimized
+        loading="eager"
+      />
+    </div>
+  );
+}
+
+function RotatingVideos({
+  files,
+  title,
+  storageKey,
+  poster,
+}: {
+  files: string[];
+  title: string;
+  storageKey: string;
+  poster: string;
+}) {
+  const videos = useRef<HTMLVideoElement[]>([]);
+  const [active, setActive] = useState<number | null>(0);
   useEffect(() => {
-    mounted.current = true;
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => {
-      reduced.current = media.matches;
-      if (reduced.current)
-        videos.current.forEach((video) => {
-          video?.pause();
-        });
-      else void videos.current[current.current]?.play().catch(() => {});
-    };
-    media.addEventListener("change", update);
-    update();
-    return () => {
-      mounted.current = false;
-      media.removeEventListener("change", update);
-    };
-  }, []);
-  const advance = async (index: number) => {
-    if (reduced.current || current.current !== index) return;
-    const target = (index + 1) % files.length;
-    const next = videos.current[target];
-    if (!next) return;
-    next.currentTime = 0;
-    try {
-      await next.play();
-      if (!mounted.current || reduced.current) {
-        next.pause();
-        return;
+    let first = true;
+    return startClipSequence(videos.current, (index) => {
+      setActive(index);
+      if (index === null || !first) return;
+      first = false;
+      try {
+        sessionStorage.setItem(storageKey, files[index]);
+      } catch {
+        // Playback does not depend on tab storage.
       }
-      current.current = target;
-      setActive(target);
-    } catch {
-      if (reduced.current || !mounted.current) return;
-      const fallback = videos.current[index];
-      if (fallback) {
-        fallback.currentTime = 0;
-        void fallback.play().catch(() => {});
-      }
-    }
-  };
+    });
+  }, [files, storageKey]);
+
+  if (active === null) return <CategoryPoster file={poster} title={title} />;
   return (
     <div className="av-category-video" role="img" aria-label={title} data-active={active}>
       {files.map((file, index) => (
@@ -201,8 +248,8 @@ function RotatingVideos({ files, title }: { files: string[]; title: string }) {
           aria-hidden="true"
           tabIndex={-1}
           ref={(node) => {
-            videos.current[index] = node;
             if (node) {
+              videos.current[index] = node;
               const rate = file === "audi-tt-01" ? 0.78 : 1;
               if (node.defaultPlaybackRate !== rate) node.defaultPlaybackRate = rate;
               if (node.playbackRate !== rate) node.playbackRate = rate;
@@ -219,7 +266,6 @@ function RotatingVideos({ files, title }: { files: string[]; title: string }) {
           preload={
             index === active || index === (active + 1) % files.length ? "auto" : "none"
           }
-          onEnded={() => void advance(index)}
         />
       ))}
     </div>

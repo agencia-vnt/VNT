@@ -181,6 +181,12 @@
 .av-original-clip[data-visible="true"] {
   opacity: 1;
 }
+/* Avoid flashing the default still before the shuffled opening clip is ready. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .av-category-video[data-pending="true"] img {
+    visibility: hidden;
+  }
+}
 .av-intro-copy p span,
 .av-category-copy p span {
   display: block;
