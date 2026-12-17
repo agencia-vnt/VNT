@@ -3,6 +3,7 @@
 import Image from "next/image";
 import {
   type CSSProperties,
+  type MouseEvent,
   useEffect,
   useRef,
   useState,
@@ -11,6 +12,7 @@ import {
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getProjectViewport, type ProjectPreview } from "@/lib/project-previews";
+import { ProjectCaptureViewer } from "./project-capture-viewer";
 import type { CaseText } from "./project-case-copy";
 import type { DemoScreen } from "./project-case-demos";
 import { usePreviewGutter } from "./use-preview-gutter";
@@ -106,6 +108,7 @@ export function ProjectWebsiteCase({
   const faraon = slug === "el-faraon-catering";
   const argen = slug === "argenpel";
   const [selection, setSelection] = useState<0 | 1 | null>(null);
+  const [viewerStart, setViewerStart] = useState<0 | 1 | null>(null);
   const [displayWidth, setDisplayWidth] = useState(0);
   const frame = useRef<HTMLDivElement>(null);
   const live = useSyncExternalStore(
@@ -146,7 +149,21 @@ export function ProjectWebsiteCase({
   const size = getProjectViewport(slug, compact);
   const aspect = url ? size.width / size.height : screen.width / screen.height;
   const viewLabel = screenLabels[selected];
-  const fullView = external ?? (demoScreen?.captureWidth ? screen.src : undefined);
+  const viewerScreens = demoScreen?.captureWidth ? demo : undefined;
+  const screenshot = (
+    <Image
+      src={screen.src}
+      width={screen.width}
+      height={screen.height}
+      alt={demoScreen?.alt ?? `${client} · ${viewLabel}`}
+      unoptimized
+    />
+  );
+
+  function openViewer(event: MouseEvent<HTMLButtonElement>) {
+    event.currentTarget.focus({ preventScroll: true });
+    setViewerStart(selected);
+  }
 
   useEffect(() => {
     if (!frame.current) return;
@@ -211,6 +228,15 @@ export function ProjectWebsiteCase({
                 transform: `scale(${displayWidth / size.width})`,
               }}
             />
+          ) : viewerScreens ? (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={`${labels.enlarge} · ${viewLabel}`}
+              onClick={openViewer}
+            >
+              {screenshot}
+            </button>
           ) : (
             <a
               href={external ?? screen.src}
@@ -218,13 +244,7 @@ export function ProjectWebsiteCase({
               rel="noopener noreferrer"
               aria-label={external ? labels.open : undefined}
             >
-              <Image
-                src={screen.src}
-                width={screen.width}
-                height={screen.height}
-                alt={demoScreen?.alt ?? `${client} · ${viewLabel}`}
-                unoptimized
-              />
+              {screenshot}
             </a>
           )}
         </div>
@@ -233,12 +253,24 @@ export function ProjectWebsiteCase({
         {demo || url ? (
           <p>{demo ? labels.private : localArgen ? null : labels.live}</p>
         ) : null}
-        {fullView ? (
-          <a href={fullView} target="_blank" rel="noopener noreferrer">
-            {external ? labels.open : labels.enlarge} <span aria-hidden="true">↗</span>
+        {viewerScreens ? (
+          <button type="button" aria-haspopup="dialog" onClick={openViewer}>
+            {labels.enlarge}
+          </button>
+        ) : external ? (
+          <a href={external} target="_blank" rel="noopener noreferrer">
+            {labels.open} <span aria-hidden="true">↗</span>
           </a>
         ) : null}
       </div>
+      {viewerStart !== null && viewerScreens && (
+        <ProjectCaptureViewer
+          screens={viewerScreens}
+          initialIndex={viewerStart}
+          locale={locale}
+          onClose={() => setViewerStart(null)}
+        />
+      )}
       <div className="vp-project-website-story">
         {[
           [labels.brief, story.brief],
