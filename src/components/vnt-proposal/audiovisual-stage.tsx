@@ -1,8 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import {
+  type ReactNode,
+  startTransition,
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+} from "react";
 import type { Locale } from "@/i18n/config";
 import { CategoryVideo } from "./audiovisual-client";
 import { type Category, categories } from "./audiovisual-transition";
@@ -25,7 +32,9 @@ export function AudiovisualStage({
   locale: Locale;
   children: ReactNode;
 }) {
-  const { categoria: category } = useParams<{ categoria: Category }>();
+  const router = useRouter();
+  const { categoria: route } = useParams<{ categoria: Category }>();
+  const [category, select] = useOptimistic(route);
   // Keep copy and media together, even if the requested category is still loading.
   const [displayed, setDisplayed] = useState(category);
   const [title, description, end] = copy[displayed];
@@ -107,7 +116,15 @@ export function AudiovisualStage({
                 <Link
                   key={key}
                   href={`/${locale}/audiovisual/${key}`}
-                  scroll={false}
+                  onNavigate={(event) => {
+                    event.preventDefault();
+                    if (key === category) return;
+                    // Start with the prepared frame even if the route prefetch is late.
+                    startTransition(() => {
+                      select(key);
+                      router.push(`/${locale}/audiovisual/${key}`, { scroll: false });
+                    });
+                  }}
                   className="vp-compact av-button"
                   aria-current={key === category ? "page" : undefined}
                   onClick={(event) => {
