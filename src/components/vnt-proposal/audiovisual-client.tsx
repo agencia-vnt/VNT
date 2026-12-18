@@ -6,6 +6,12 @@ import { useEffect, useRef, useState } from "react";
 import { ProposalScreenLink } from "@/components/vnt-proposal/screen-transition";
 import type { Locale } from "@/i18n/config";
 import { shuffleClips, startClipSequence } from "./audiovisual-playback";
+import {
+  afterLayerPaint,
+  allowPosterPreview,
+  type Category,
+  categories,
+} from "./audiovisual-transition";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
@@ -125,7 +131,7 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
   );
 }
 
-const approvedClips = {
+const approvedClips: Record<Category, string[]> = {
   automotriz: [
     "mustang-01",
     "mustang-02",
@@ -167,107 +173,183 @@ function framing(file: string) {
   return { "--av-focus": focalPoints[file] } as CSSProperties;
 }
 
+function orderFor(category: Category) {
+  let previousFirst = null;
+  try {
+    previousFirst = sessionStorage.getItem(`vnt:audiovisual:${category}:first`);
+  } catch {
+    // Playback still works when the browser blocks storage.
+  }
+  return shuffleClips(approvedClips[category], previousFirst);
+}
+
 export function CategoryVideo({
   category,
   title,
+  base,
+  onCommit,
   onPlaybackChange,
 }: {
-  category: "automotriz" | "producto";
+  category: Category;
   title: string;
-  onPlaybackChange: (playing: boolean) => void;
+  base: Category;
+  onCommit: (category: Category) => void;
+  onPlaybackChange: (playing: Category | null) => void;
 }) {
-  const reduceMotion = useMediaQuery(reducedMotionQuery);
-  const files = approvedClips[category];
-  const storageKey = `vnt:audiovisual:${category}:first`;
-  const [order, setOrder] = useState<string[] | null>(null);
+  const reduced = useMediaQuery(reducedMotionQuery);
+  const [preview, setPreview] = useState<Category | null>(null);
 
   useEffect(() => {
-    if (reduceMotion !== false || order) return;
-    let previousFirst = null;
-    try {
-      previousFirst = sessionStorage.getItem(storageKey);
-    } catch {
-      // Shuffling still works when the browser blocks storage.
-    }
-    setOrder(shuffleClips(files, previousFirst));
-  }, [files, order, reduceMotion, storageKey]);
+    if (category === preview) setPreview(null);
+  }, [category, preview]);
 
-  if (reduceMotion !== false || !order) {
-    return <CategoryPoster file={files[0]} title={title} pending={!reduceMotion} />;
-  }
+  // Keep the base mounted and opaque until the destination covers it.
   return (
-    <RotatingVideos
-      files={order}
-      title={title}
-      storageKey={storageKey}
-      poster={files[0]}
-      onPlaybackChange={onPlaybackChange}
-    />
+    <div
+      className="av-category-video"
+      role="img"
+      aria-label={title}
+      data-pending={reduced === null}
+    >
+      {categories.map((key) =>
+        key === base || key === category || key === preview ? (
+          <CategoryLayer
+            key={key}
+            category={key}
+            base={key === base}
+            selected={key === category}
+            reduced={reduced}
+            onPlaybackChange={onPlaybackChange}
+            onPreview={setPreview}
+            onCommit={onCommit}
+          />
+        ) : null,
+      )}
+    </div>
   );
 }
 
-function CategoryPoster({
-  file,
-  title,
-  pending = false,
+function CategoryLayer({
+  category,
+  base,
+  selected,
+  reduced,
+  onPlaybackChange,
+  onPreview,
+  onCommit,
 }: {
-  file: string;
-  title: string;
-  pending?: boolean;
+  category: Category;
+  base: boolean;
+  selected: boolean;
+  reduced: boolean | null;
+  onPlaybackChange: (playing: Category | null) => void;
+  onPreview: (category: Category | null) => void;
+  onCommit: (category: Category) => void;
 }) {
+  const [order, setOrder] = useState<string[] | null>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const [posterReady, setPosterReady] = useState<string | null>(null);
+  const [posterFailed, setPosterFailed] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const live = base || selected;
+  const playlist = reduced === false ? order : null;
+  const [first, second] = approvedClips[category];
+  const opener = playlist?.[0] ?? first;
+  const backup = opener === first ? second : first;
+  const poster = posterFailed && live ? backup : opener;
+  const ready = posterReady === poster || (!!playlist && playing);
+
+  useEffect(() => {
+    if (reduced === false && !order) setOrder(orderFor(category));
+  }, [category, order, reduced]);
+
+  useEffect(() => {
+    if (selected) onPlaybackChange(playlist && playing ? category : null);
+  }, [category, onPlaybackChange, selected, playlist, playing]);
+
+  useEffect(() => {
+    if (!base || !selected || !(reduced ? ready : playing)) return;
+    const network = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    if (!allowPosterPreview(network)) return;
+    // Only prepare a single low-priority still once the visible clip is running.
+    const timer = setTimeout(() => {
+      onPreview(category === "automotriz" ? "producto" : "automotriz");
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [base, category, onPreview, playing, ready, reduced, selected]);
+
+  useEffect(() => {
+    if (base || !selected || !ready || !layer.current) return;
+    return afterLayerPaint(layer.current, () => onCommit(category));
+  }, [base, category, onCommit, ready, selected]);
+
   return (
-    <div className="av-category-video" data-pending={pending}>
-      <Image
-        src={`/audiovisual-media/${file}.jpg`}
-        alt={title}
-        className="av-original-clip"
-        data-visible="true"
-        style={framing(file)}
-        fill
-        unoptimized
-        loading={pending ? "lazy" : "eager"}
-      />
+    <div
+      className="av-layer"
+      ref={layer}
+      data-base={base}
+      data-show={selected && ready}
+      data-poster-ready={posterReady === poster}
+    >
+      {(reduced !== false || order) && (
+        <Image
+          key={poster}
+          src={`/audiovisual-media/${poster}.jpg`}
+          alt=""
+          className="av-original-clip"
+          style={framing(poster)}
+          fill
+          unoptimized
+          decoding="sync"
+          loading={reduced === null ? "lazy" : "eager"}
+          fetchPriority={live ? "auto" : "low"}
+          onLoad={() => setPosterReady(poster)}
+          onError={() => setPosterFailed(true)}
+        />
+      )}
+      {playlist && live && (
+        <RotatingVideos category={category} files={playlist} onPlaying={setPlaying} />
+      )}
     </div>
   );
 }
 
 function RotatingVideos({
   files,
-  title,
-  storageKey,
-  poster,
-  onPlaybackChange,
+  category,
+  onPlaying,
 }: {
   files: string[];
-  title: string;
-  storageKey: string;
-  poster: string;
-  onPlaybackChange: (playing: boolean) => void;
+  category: Category;
+  onPlaying: (playing: boolean) => void;
 }) {
   const videos = useRef<HTMLVideoElement[]>([]);
-  const [active, setActive] = useState<number | null>(0);
+  const [active, setActive] = useState<number | null>(null);
   useEffect(() => {
     let first = true;
     const stop = startClipSequence(videos.current, (index) => {
       setActive(index);
-      onPlaybackChange(index !== null);
+      onPlaying(index !== null);
       if (index === null || !first) return;
       first = false;
       try {
-        sessionStorage.setItem(storageKey, files[index]);
+        sessionStorage.setItem(`vnt:audiovisual:${category}:first`, files[index]);
       } catch {
         // Playback does not depend on tab storage.
       }
     });
     return () => {
       stop();
-      onPlaybackChange(false);
+      onPlaying(false);
     };
-  }, [files, storageKey, onPlaybackChange]);
+  }, [files, category, onPlaying]);
 
-  if (active === null) return <CategoryPoster file={poster} title={title} />;
   return (
-    <div className="av-category-video" role="img" aria-label={title} data-active={active}>
+    <>
       {files.map((file, index) => (
         <video
           key={file}
@@ -285,16 +367,17 @@ function RotatingVideos({
           style={framing(file)}
           data-visible={index === active}
           src={`/audiovisual-media/${file}.mp4`}
-          poster={index === 0 ? `/audiovisual-media/${file}.jpg` : undefined}
           muted
           playsInline
           disablePictureInPicture
           disableRemotePlayback
           preload={
-            index === active || index === (active + 1) % files.length ? "auto" : "none"
+            index === (active ?? 0) || index === ((active ?? 0) + 1) % files.length
+              ? "auto"
+              : "none"
           }
         />
       ))}
-    </div>
+    </>
   );
 }

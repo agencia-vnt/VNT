@@ -110,12 +110,35 @@
   outline: 2px solid var(--color-lima);
   outline-offset: 4px;
 }
-.av-button[aria-current="page"]::after {
+.av-tabs .av-button:first-child::after {
   content: "";
   position: absolute;
   inset: auto 0 -2px;
   height: 2px;
   background: var(--color-lima);
+}
+.av-tabs[data-category="producto"] .av-button:first-child::after {
+  translate: calc(100% + 7px + 2px) 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The shared :not(:focus-within) entrance would replay on every tab click. */
+  .av-tabs {
+    animation: vp-page-piece-in 630ms cubic-bezier(0.25, 0.7, 0.3, 1) 95ms backwards;
+  }
+  .av-tabs .av-button:first-child::after {
+    transition: translate 200ms cubic-bezier(0.25, 0.7, 0.3, 1);
+  }
+  .av-category-grid:has(.av-layer[data-base="false"][data-show="true"])
+    .av-category-copy
+    :is(h1, p)[data-vp-page-piece] {
+    animation: av-copy-out 160ms ease-in forwards;
+  }
+}
+@keyframes av-copy-out {
+  to {
+    opacity: 0;
+    translate: 0 -8px;
+  }
 }
 .av-button:active {
   transform: scale(0.985);
@@ -167,6 +190,25 @@
   height: auto;
   background: #0f0b16;
 }
+.av-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+.av-layer[data-base="true"] {
+  z-index: 0;
+  opacity: 1;
+}
+.av-layer[data-base="false"][data-show="true"] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .av-layer[data-base="false"][data-show="true"] {
+    transition: opacity 160ms ease;
+  }
+}
 .av-original-clip {
   display: block;
   position: absolute;
@@ -175,11 +217,17 @@
   height: 100%;
   object-fit: contain;
   pointer-events: none;
+}
+/* Leave the last frame opaque underneath the incoming clip. */
+.av-original-clip[data-visible="false"] {
   opacity: 0;
-  transition: opacity 0.16s ease;
+  transition: opacity 0s 160ms;
 }
 .av-original-clip[data-visible="true"] {
-  opacity: 1;
+  z-index: 1;
+}
+.av-layer[data-poster-ready="true"] .av-original-clip[data-visible="true"] {
+  transition: opacity 160ms ease;
 }
 /* Avoid flashing the default still before the shuffled opening clip is ready. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -297,9 +345,6 @@
 
 .av-category-copy h1 {
   --vp-piece-delay: 50ms;
-}
-.av-tabs[data-vp-page-piece] {
-  --vp-piece-delay: 95ms;
 }
 .av-category-copy p {
   --vp-piece-delay: 135ms;

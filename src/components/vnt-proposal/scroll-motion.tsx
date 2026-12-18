@@ -44,8 +44,12 @@ const maxDelay = 200;
 
 export function ProposalMotion({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const pageKey = path.replace(
+    /^(\/(?:es|en)\/audiovisual)\/(?:automotriz|producto)\/?$/,
+    "$1/[categoria]",
+  );
   return (
-    <MotionPage key={path} ambient={!/^\/(es|en)\/?$/.test(path)}>
+    <MotionPage key={pageKey} ambient={!/^\/(es|en)\/?$/.test(path)}>
       {children}
     </MotionPage>
   );
