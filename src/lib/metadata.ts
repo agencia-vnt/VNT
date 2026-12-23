@@ -42,7 +42,7 @@ export function pageMetadata({
   const socialTitle = path ? `${title} — ${siteConfig.name}` : title;
   const images = [
     image ?? {
-      url: `/${locale}/social-image`,
+      url: "/brand/social-vnt.png",
       alt: imageAlt,
       ...socialImageSize,
       type: "image/png",
