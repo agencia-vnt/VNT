@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { buttonStyles } from "@/components/ui/button";
@@ -87,23 +87,34 @@ function NotFoundContent({ locale }: { locale: Locale }) {
   );
 }
 
+export function NotFoundDocument({
+  fontClassName,
+  children,
+}: {
+  fontClassName: string;
+  children: ReactNode;
+}) {
+  const locale = getPathLocale(usePathname());
+
+  return (
+    <html lang={localeMap[locale]} className={fontClassName}>
+      <body className="flex min-h-dvh flex-col">
+        <NotFoundScreen withChrome />
+        {children}
+      </body>
+    </html>
+  );
+}
+
 export function NotFoundScreen({ withChrome = false }: { withChrome?: boolean }) {
   const pathname = usePathname();
-  // La 404 global se genera una sola vez. La URL real se conoce al hidratar.
-  const [requestedPath, setRequestedPath] = useState("");
-  useEffect(() => {
-    setRequestedPath(pathname);
-  }, [pathname]);
-  const locale = getPathLocale(withChrome ? requestedPath : pathname);
+  const locale = getPathLocale(pathname);
   const dict = dictionaries[locale];
   const title = `${dict.notFound.title} — ${siteConfig.name}`;
 
-  // La 404 global no pasa por el layout localizado; sincronizamos el idioma
-  // del documento una vez que conocemos el prefijo real de la URL.
   useEffect(() => {
-    if (withChrome) document.documentElement.lang = localeMap[locale];
-    else document.title = title;
-  }, [title, locale, withChrome]);
+    if (!withChrome) document.title = title;
+  }, [title, withChrome]);
 
   return (
     <>
@@ -119,11 +130,7 @@ export function NotFoundScreen({ withChrome = false }: { withChrome?: boolean })
           </a>
         </>
       )}
-      <Header
-        locale={locale}
-        dict={dict}
-        localePath={withChrome ? requestedPath : pathname}
-      />
+      <Header locale={locale} dict={dict} localePath={pathname} />
       <main id="contenido" tabIndex={-1} className="flex-1">
         <NotFoundContent locale={locale} />
       </main>

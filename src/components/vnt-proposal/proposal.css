@@ -2200,10 +2200,10 @@ body:has(.vnt-proposal) {
   .vp-contact[data-open="false"] {
     touch-action: auto;
   }
-  .vp-contact-kicker .vp-contact-interactive {
+  .vp-contact-start .vp-contact-stage-arrow {
     display: none;
   }
-  .vp-contact-fallback .vp-alternative {
+  .vp-contact-fallback {
     font-size: var(--text-body-s);
     overflow-wrap: anywhere;
   }
@@ -2270,9 +2270,6 @@ body:has(.vnt-proposal) {
   }
   .vp-contact .vp-detail-fields :is(input, textarea) {
     font-size: 16px;
-  }
-  .vp-contact-kicker button.vp-compact::before {
-    inset-block: -10px;
   }
 }
 

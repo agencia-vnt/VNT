@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   // No anunciar la tecnología en los headers de respuesta.
   poweredByHeader: false,
 
+  // Conservar la calidad del fotograma antes de que comience el video.
+  images: { qualities: [75, 90] },
+
   // El layout raíz vive bajo [locale]. Esta convención permite que las URLs
   // que no coinciden con ninguna ruta usen nuestra 404 en vez de la genérica.
   experimental: {

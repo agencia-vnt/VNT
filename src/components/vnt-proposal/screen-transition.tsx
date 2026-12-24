@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ComponentProps, useLayoutEffect } from "react";
+import { listenForHistory, markHistoryPosition } from "./inquiry-navigation";
 
 const isAudiovisual = (path: string) => /^\/(es|en)\/audiovisual(?:\/|$)/.test(path);
 const navigationDelay = 190;
@@ -19,7 +20,9 @@ function reset() {
 /** Release the shared click guard as soon as the route changes. */
 export function ProposalScreenTransition() {
   const path = usePathname();
+  useLayoutEffect(() => listenForHistory(window), []);
   useLayoutEffect(() => {
+    markHistoryPosition(window);
     if (path !== outgoingPath) reset();
   }, [path]);
   return null;

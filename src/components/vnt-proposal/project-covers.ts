@@ -90,3 +90,22 @@ export function getCoverDesign(slug: string, cover?: string) {
     position: c?.position ?? "50% 50%",
   };
 }
+
+const socialCovers = new Set(
+  [
+    "akdemia-autoescuela",
+    "aleatur",
+    "argenpel",
+    "el-faraon-catering",
+    "luquisound",
+    "luquisound-cotizador",
+    "mat-pilates",
+    "rodrigo-stampone",
+  ].map((slug) => `/projects/${slug}/portada-studio-v6.webp`),
+);
+
+export function getProjectSocialImage(url: string, alt: string) {
+  return socialCovers.has(url)
+    ? { url, alt, width: 1600, height: 1040, type: "image/webp" }
+    : { url, alt };
+}

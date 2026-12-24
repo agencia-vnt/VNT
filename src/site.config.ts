@@ -30,6 +30,9 @@ export const siteConfig = {
   email: "vntclub@gmail.com",
   contactSender: "web@vntagencia.com",
 
+  // Hobby incluye visitas y páginas vistas. Los eventos personalizados son opcionales.
+  analytics: { customEvents: false },
+
   signature: {
     url: "https://vntagencia.com/r/vnt",
   },

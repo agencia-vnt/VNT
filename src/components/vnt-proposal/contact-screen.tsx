@@ -16,8 +16,10 @@ export function ContactScreen({
   const embedded = useEmbeddedView();
   const focusPending = useRef(false);
   const gesture = useRef({ delta: 0, time: 0 });
-  const touch = useRef<{ x: number; y: number; canReturn: boolean } | null>(null);
-  const start = useRef<HTMLButtonElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const screen = useRef<HTMLElement>(null);
+  const intro = useRef<HTMLElement>(null);
+  const start = useRef<HTMLAnchorElement>(null);
   const pane = useRef<HTMLElement>(null);
 
   function changeStage(next: boolean) {
@@ -36,23 +38,26 @@ export function ContactScreen({
   }, [open]);
 
   useEffect(() => {
-    const el = pane.current;
-    if (!open || !el) return;
-    const preserveReturnGesture = (event: TouchEvent) => {
+    const el = open ? pane.current : screen.current;
+    if (!el) return;
+    const preserveStageGesture = (event: TouchEvent) => {
       const origin = touch.current;
       const point = event.touches[0];
-      if (!origin?.canReturn || !point || event.touches.length !== 1) return;
-      const travel = point.clientY - origin.y;
+      if (!origin || !point || event.touches.length !== 1) return;
+      const travel = open ? point.clientY - origin.y : origin.y - point.clientY;
+      // La inercia del desplazamiento nativo puede consumir el primer toque
+      // después de cambiar de etapa. Sólo interceptar el gesto que usamos.
       if (travel > 6 && travel > Math.abs(point.clientX - origin.x) && event.cancelable) {
         event.preventDefault();
       }
     };
-    el.addEventListener("touchmove", preserveReturnGesture, { passive: false });
-    return () => el.removeEventListener("touchmove", preserveReturnGesture);
+    el.addEventListener("touchmove", preserveStageGesture, { passive: false });
+    return () => el.removeEventListener("touchmove", preserveStageGesture);
   }, [open]);
 
   return (
     <main
+      ref={screen}
       id="contenido"
       tabIndex={-1}
       aria-label={es ? "Contacto" : "Contact"}
@@ -90,13 +95,15 @@ export function ContactScreen({
       }}
       onTouchStart={(event) => {
         const point = event.touches[0];
+        const canChange = open
+          ? (pane.current?.scrollTop ?? 0) <= 2
+          : start.current &&
+            intro.current &&
+            start.current.getBoundingClientRect().bottom <=
+              intro.current.getBoundingClientRect().bottom;
         touch.current =
-          event.touches.length === 1
-            ? {
-                x: point.clientX,
-                y: point.clientY,
-                canReturn: open && (pane.current?.scrollTop ?? 0) <= 2,
-              }
+          event.touches.length === 1 && canChange
+            ? { x: point.clientX, y: point.clientY }
             : null;
       }}
       onTouchCancel={() => {
@@ -106,13 +113,13 @@ export function ContactScreen({
         const origin = touch.current;
         touch.current = null;
         const point = event.changedTouches[0];
-        if (!origin || !point || (open && !origin.canReturn)) return;
+        if (!origin || !point) return;
         const travel = open ? point.clientY - origin.y : origin.y - point.clientY;
         if (travel >= 75 && travel > Math.abs(origin.x - point.clientX))
           changeStage(!open);
       }}
     >
-      <section className="vp-contact-intro" aria-hidden={open} inert={open}>
+      <section ref={intro} className="vp-contact-intro" aria-hidden={open} inert={open}>
         <h1 className="vp-display">
           {es ? "Hablemos de" : "Let’s talk about"}
           <br />
@@ -128,34 +135,52 @@ export function ContactScreen({
                 ? "Contanos qué necesitás y te escribimos."
                 : "Tell us what you need and we’ll get in touch."}
           </p>
-          <button
-            ref={start}
-            className="vp-compact vp-contact-interactive"
-            type="button"
-            aria-controls="formulario"
-            onClick={() => changeStage(true)}
-          >
-            {embedded ? (es ? "Ver formulario" : "View form") : es ? "Empezar" : "Start"}{" "}
-            <span aria-hidden="true">↓</span>
-          </button>
-          <noscript>
-            <div className="vp-contact-fallback">
-              <a
-                className="vp-compact"
-                href={`/${es ? "es" : "en"}/contacto/formulario`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {es ? "Empezar" : "Start"} <span aria-hidden="true">↗</span>
-              </a>
-              <p className="vp-alternative">
+          <div>
+            <a
+              ref={start}
+              className="vp-compact vp-contact-start"
+              href={`/${es ? "es" : "en"}/contacto/formulario`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-controls="formulario"
+              onClick={(event) => {
+                if (
+                  event.defaultPrevented ||
+                  event.button !== 0 ||
+                  event.altKey ||
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.shiftKey
+                )
+                  return;
+
+                event.preventDefault();
+                changeStage(true);
+              }}
+            >
+              {embedded
+                ? es
+                  ? "Ver formulario"
+                  : "View form"
+                : es
+                  ? "Empezar"
+                  : "Start"}{" "}
+              <span className="vp-contact-stage-arrow" aria-hidden="true">
+                ↓
+              </span>
+              <noscript>
+                <span aria-hidden="true">↗</span>
+              </noscript>
+            </a>
+            <noscript>
+              <p className="vp-alternative vp-contact-fallback">
                 {es ? "También podés escribirnos a" : "You can also write to"}{" "}
                 <a href={`mailto:${email}`} data-contact-source="contact-page">
                   {email}
                 </a>
               </p>
-            </div>
-          </noscript>
+            </noscript>
+          </div>
         </div>
       </section>
       <div

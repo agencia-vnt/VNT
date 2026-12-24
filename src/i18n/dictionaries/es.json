@@ -207,6 +207,7 @@
       "email": "Email",
       "dataUse": "Usamos estos datos para responder tu consulta.",
       "discardInquiry": "Si cambiás de idioma, se borrarán los datos de la consulta. ¿Querés continuar?",
+      "leaveInquiry": "Si salís, se borrarán los datos de la consulta. ¿Querés continuar?",
       "company": "Empresa (opcional)",
       "message": "Contanos del proyecto",
       "submit": "Enviar mensaje",

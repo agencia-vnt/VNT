@@ -1,5 +1,10 @@
 # Design QA
 
+> Historical reference for the former homepage. The local screenshots below
+> were temporary comparison files. For the current homepage, check both
+> languages, the link to Agency in the footer, keyboard focus, narrow screens
+> and reduced motion against the published version. See [README](README.md).
+
 ## Comparison target
 
 - Source visual truth:

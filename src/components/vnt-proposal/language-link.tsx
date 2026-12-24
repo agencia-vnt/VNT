@@ -27,22 +27,6 @@ export function ProposalLanguageLink({ current }: { current: Locale }) {
       rel={nativeForm ? "noopener noreferrer" : undefined}
       className="vp-nav-language"
       aria-label={current === "es" ? "Cambiar a inglés" : "Switch to Spanish"}
-      onClick={(event) => {
-        if (
-          event.defaultPrevented ||
-          event.button !== 0 ||
-          event.ctrlKey ||
-          event.metaKey ||
-          event.altKey ||
-          event.shiftKey
-        )
-          return;
-        const form = document.querySelector<HTMLFormElement>(
-          "form[data-discard-inquiry]",
-        );
-        const prompt = form?.dataset.discardInquiry;
-        if (prompt && !window.confirm(prompt)) event.preventDefault();
-      }}
     >
       <b data-current={current === "es"}>ES</b>
       <i aria-hidden="true">/</i>

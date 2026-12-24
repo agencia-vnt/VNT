@@ -12,16 +12,18 @@
 }
 .av-cover .vp-header {
   align-self: start;
+  opacity: var(--av-boot-opacity, 1);
+  visibility: var(--av-boot-hidden, visible);
+  transition: opacity 0.5s ease;
+}
+.av-cover:has(.av-intro[data-av-waiting="true"]) .vp-header {
   opacity: 0;
   visibility: hidden;
-  transition:
-    opacity 0.5s ease,
-    visibility 0s linear 0.5s;
 }
 .av-cover:has([data-av-ready="true"]) .vp-header {
   opacity: 1;
   visibility: visible;
-  transition-delay: 0.08s, 0s;
+  transition-delay: 0.08s;
 }
 .av-intro {
   display: grid;
@@ -43,7 +45,7 @@
   display: block;
 }
 .av-scrim {
-  opacity: 0;
+  opacity: var(--av-boot-opacity, 1);
   background:
     radial-gradient(
       ellipse at 50% 52%,
@@ -60,17 +62,8 @@
     );
   transition: opacity 0.64s ease;
 }
-.av-intro[data-av-ready="true"] .av-scrim {
-  opacity: 1;
-}
-@media (scripting: none) {
-  .av-cover .vp-header,
-  .av-intro .av-scrim,
-  .av-intro-copy [data-vp-page-piece="waiting"] {
-    opacity: 1;
-    visibility: visible;
-    translate: none;
-  }
+.av-intro[data-av-waiting="true"] .av-scrim {
+  opacity: 0;
 }
 .av-intro-grid {
   display: grid;
@@ -85,6 +78,8 @@
   display: flex;
   align-items: center;
   flex-direction: column;
+  opacity: var(--av-boot-opacity, 1);
+  visibility: var(--av-boot-hidden, visible);
 }
 .av-intro-copy h1,
 .av-category-copy h1 {
@@ -252,10 +247,26 @@
 .av-layer[data-poster-ready="true"] .av-original-clip[data-visible="true"] {
   transition: opacity 160ms ease;
 }
-/* Avoid flashing the default still before the shuffled opening clip is ready. */
+/* Retain the normal entrance without requiring the client bundle to finish loading. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .av-cover:has(.av-intro[data-av-booting="true"]),
+  .av-category-video[data-pending="true"] {
+    animation: av-await-hydration 1800ms linear;
+  }
+  .av-cover:focus-within :is(.vp-header, .av-intro) {
+    --av-boot-opacity: 1;
+    --av-boot-hidden: visible;
+  }
   .av-category-video[data-pending="true"] img {
-    display: none;
+    display: var(--av-boot-poster-display, block);
+  }
+  @keyframes av-await-hydration {
+    from,
+    to {
+      --av-boot-opacity: 0;
+      --av-boot-hidden: hidden;
+      --av-boot-poster-display: none;
+    }
   }
 }
 .av-intro-copy p span,

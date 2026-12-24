@@ -22,6 +22,7 @@ export async function sendContact(
     send: (submission, submissionId, reference) =>
       deliverContact(submission, submissionId, reference, siteConfig),
     onSubmitted: async (locale) => {
+      if (!siteConfig.analytics.customEvents) return;
       await track("contact_submitted", { locale }, { headers: await headers() });
     },
   });

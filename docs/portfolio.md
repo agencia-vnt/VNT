@@ -61,8 +61,10 @@ genera con la función real de exportación.
 Los originales documentales permanecen fuera del repositorio. En `public`
 entran solamente derivados de las capturas seleccionadas para el portfolio.
 
-La presentación de Luquisound incorpora fotografías públicas del Ford Mustang
-y la captura de su ficha de insonorización. Las capturas de Órdenes de trabajo
+La ficha de Luquisound permite recorrer la web pública y ver sus capturas de
+escritorio y celular. La ficha individual del Mustang, el panel de El Faraón
+y las piezas gráficas de AKDemia se conservan como material editorial
+fuera del visor actual. Las capturas de Órdenes de trabajo
 muestran un presupuesto y el trabajo realizado en la misma visita. Las del
 Asistente de IA muestran una consulta y la revisión de la ficha citada. Ambas
 interfaces se capturaron en local con datos ficticios.
@@ -74,8 +76,9 @@ capturas de `public/vista-vnt/casos/`, compartidos entre ES y EN. Cada destino d
 autorizar a `https://vntagencia.com` en su cabecera `frame-ancestors`.
 El enlace `url` del MDX y la portada se conservan como datos editoriales.
 
-En el dominio de producción, el visor carga el sitio al conocer su ancho,
-tanto en escritorio como en celular. «Ver captura» permite pasar a la imagen
+En producción, el visor habilita el sitio al conocer su ancho y deja al
+navegador diferir la carga del marco si está lejos de la pantalla, tanto en
+escritorio como en celular. «Ver captura» permite pasar a la imagen
 local si el sitio no se puede recorrer. «Ver sitio en vivo» recupera el visor
 y «Abrir sitio real» abre el destino externo. Localhost y los despliegues de
 preview muestran capturas. Sin JavaScript las pestañas abren las capturas

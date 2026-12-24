@@ -248,6 +248,7 @@ export function ProjectWebsiteCase({
           {url && displayWidth ? (
             <iframe
               src={url}
+              loading="lazy"
               title={`${client} · ${viewLabel}`}
               sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
               referrerPolicy="no-referrer"

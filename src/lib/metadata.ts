@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { type Locale, localeMap, locales } from "@/i18n/config";
 import { siteConfig } from "@/site.config";
 
-export const socialImageSize = { width: 1200, height: 630 };
+export const siteSocialImage = {
+  url: "/brand/social-vnt.png",
+  width: 1200,
+  height: 630,
+  type: "image/png",
+};
 
 const openGraphLocales: Record<Locale, string> = {
   es: "es_AR",
@@ -24,7 +29,13 @@ type PageMetadataOptions = {
   path?: string;
   title: string;
   description: string;
-  image?: { url: string; alt: string };
+  image?: {
+    url: string;
+    alt: string;
+    width?: number;
+    height?: number;
+    type?: string;
+  };
   imageAlt: string;
   type?: "website" | "article";
 };
@@ -40,14 +51,7 @@ export function pageMetadata({
 }: PageMetadataOptions): Metadata {
   const url = new URL(`/${locale}${path}`, siteConfig.url).href;
   const socialTitle = path ? `${title} — ${siteConfig.name}` : title;
-  const images = [
-    image ?? {
-      url: "/brand/social-vnt.png",
-      alt: imageAlt,
-      ...socialImageSize,
-      type: "image/png",
-    },
-  ];
+  const images = [image ?? { ...siteSocialImage, alt: imageAlt }];
 
   return {
     metadataBase: new URL(siteConfig.url),

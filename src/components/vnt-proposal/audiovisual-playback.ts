@@ -1,4 +1,5 @@
 const maxWaitMs = 6000;
+const maxRecoveryMs = 3 * maxWaitMs;
 
 export function shuffleClips(
   clips: readonly string[],
@@ -24,6 +25,18 @@ export function startClipSequence(
   onActive: (index: number | null) => void,
 ) {
   let stop: () => void;
+  let recoveryTimeout: ReturnType<typeof setTimeout> | undefined;
+
+  function clearRecovery() {
+    clearTimeout(recoveryTimeout);
+    recoveryTimeout = undefined;
+  }
+
+  function fallback() {
+    clearRecovery();
+    stop();
+    onActive(null);
+  }
 
   function play(index: number, skipped: number, retry = false) {
     const video = videos[index];
@@ -44,23 +57,29 @@ export function startClipSequence(
     function fail(reason?: unknown) {
       // A single failure can emit both an error event and a rejected play().
       if (signal.aborted) return;
+      const autoplayBlocked =
+        reason instanceof DOMException && reason.name === "NotAllowedError";
+      if (autoplayBlocked || (retry && skipped + 1 >= videos.length)) return fallback();
       stop();
-      // Un bloqueo de reproducción automática afecta a toda la lista.
-      if (reason instanceof DOMException && reason.name === "NotAllowedError")
-        onActive(null);
-      else if (!retry) play(index, skipped, true);
-      else if (skipped + 1 < videos.length) play(next, skipped + 1);
-      else onActive(null);
+      if (retry) play(next, skipped + 1);
+      else play(index, skipped, true);
     }
 
     function watchLoading() {
+      // Waiting events can extend an attempt, but not the total time without playback.
+      recoveryTimeout ??= setTimeout(fallback, maxRecoveryMs);
       clearTimeout(timeout);
       timeout = setTimeout(fail, maxWaitMs);
     }
 
+    function onPlaying() {
+      clearTimeout(timeout);
+      clearRecovery();
+    }
+
     video.addEventListener("error", fail, { signal });
     video.addEventListener("waiting", watchLoading, { signal });
-    video.addEventListener("playing", () => clearTimeout(timeout), { signal });
+    video.addEventListener("playing", onPlaying, { signal });
     video.addEventListener(
       "ended",
       () => {
@@ -76,11 +95,14 @@ export function startClipSequence(
     watchLoading();
     video.play().then(() => {
       if (signal.aborted) return;
-      clearTimeout(timeout);
+      onPlaying();
       onActive(index);
     }, fail);
   }
 
   play(0, 0);
-  return () => stop();
+  return () => {
+    clearRecovery();
+    stop();
+  };
 }

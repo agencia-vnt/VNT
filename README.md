@@ -50,7 +50,7 @@ en [Configurar el envío de consultas](#configurar-el-envío-de-consultas).
 | `pnpm lint` | Formato + lint (Biome) |
 | `pnpm lint:fix` | Igual, pero arreglando lo que se puede |
 | `pnpm typecheck` | `tsc --noEmit` |
-| `pnpm test` | Contacto, redirecciones y referencias de firma con proveedores simulados; Node 24 |
+| `pnpm test` | Contacto, navegación, firmas, visores, metadatos, portfolio y video con Node 24 |
 
 ## Cómo está organizado
 
@@ -100,9 +100,21 @@ los textos alternativos y epígrafes se traducen.
 Para agregar un idioma: sumarlo a `locales` en `src/i18n/config.ts`, crear el
 JSON del diccionario y listo.
 
-Hoy `/` redirige a `/es` de forma fija (`next.config.ts`). Si algún día se
-quiere detectar el idioma del navegador, va en un `src/proxy.ts` — el
-reemplazo de `middleware.ts` en Next 16.
+La raíz redirige a `/es` desde `next.config.ts`. La página 404 global se
+renderiza por pedido para que el HTML inicial de las URL bajo `/en/` esté en
+inglés incluso sin JavaScript. Las páginas publicadas se generan en el build.
+
+## Audiovisual
+
+Los MP4 y JPG públicos están en `public/audiovisual-media/`. Para sustituir
+un video, conservar el original en la biblioteca de VNT y verificar la copia.
+La versión web usa H.264, formato de píxel yuv420p y el índice al inicio del
+archivo para reproducción progresiva. Comparar encuadre, cuadros por segundo,
+duración y color con el original antes de publicar.
+
+Con movimiento reducido o ahorro de datos la vista usa pósteres. La portada
+y las categorías también deben quedar navegables cuando los scripts fallan.
+Comprobar ambos idiomas, las dos orientaciones y el cambio de categoría.
 
 ## Créditos en sitios de clientes
 
@@ -213,15 +225,23 @@ respuesta anterior fue incierta. Resend conserva esas claves durante 24 horas.
 La aceptación del proveedor y la recepción en Gmail se comprueban por separado.
 [Claves de idempotencia de Resend](https://resend.com/docs/dashboard/emails/idempotency-keys)
 
-Sin JavaScript, el enlace de inicio abre `/[locale]/contacto/formulario` en
-otra pestaña. Esa página permite el POST nativo, queda fuera de los visores y
-del sitemap y apunta a Contacto como URL canónica. La vista de VALMA sigue
-siendo de solo lectura. Con JavaScript, cambiar de idioma pide confirmación
-cuando hay una consulta sin enviar. No se persiste el borrador en el navegador.
+Antes de que la interfaz sea interactiva, incluso si falla la descarga de
+JavaScript, «Empezar» abre `/[locale]/contacto/formulario` en otra pestaña.
+Esa página admite el POST nativo, queda fuera de los visores y del sitemap y
+apunta a Contacto como URL canónica. La vista de VALMA es de solo lectura.
+
+Cuando hay una consulta sin enviar, la interfaz pide confirmación al cambiar
+de idioma, navegar por el menú o volver en el historial. Para recargar y
+cerrar la pestaña se usa el aviso nativo del navegador, sujeto a sus
+restricciones. El borrador se conserva en memoria mientras el formulario
+sigue abierto. No se copia en el historial ni en el almacenamiento web.
 
 ## Medición de consultas
 
-Se reutiliza `@vercel/analytics`, sin un servicio de seguimiento adicional:
+VNT usa Web Analytics de Vercel para visitas y páginas vistas. En el plan
+Hobby, `siteConfig.analytics.customEvents` queda en `false` tanto en el
+navegador como en el servidor. Los eventos siguientes requieren un plan
+compatible y están desactivados.
 
 | Evento | Qué demuestra | Propiedades |
 |---|---|---|

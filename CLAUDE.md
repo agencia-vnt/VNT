@@ -19,27 +19,21 @@ convenciones que no se deducen leyendo el código.
 
 ## Server / client
 
-Casi todo son React Server Components. Sólo llevan `"use client"`:
-`locale-switcher`, `contact-form`, `copy-button` y `reveal`. Antes de agregar
-uno nuevo, verificar que realmente haga falta estado o eventos del navegador.
+Las páginas y sus metadatos se resuelven en el servidor. La navegación,
+la galería, los visores, el reproductor y Contacto tienen componentes
+interactivos en `src/components/vnt-proposal/`. Antes de agregar otro
+componente cliente, verificar que haga falta estado o eventos del navegador.
 
 `src/lib/projects.ts` y `src/i18n/dictionaries.ts` importan `server-only`: no
 se pueden usar desde un componente cliente.
 
 ## Animación
 
-Dos cosas, y nada más:
-
-- `<Reveal />` para las apariciones al hacer scroll. No agregar variantes
-  nuevas — la consistencia es parte del argumento de venta del estudio.
-- `<Intro />`, la entrada animada de la home, que replica el prototipo del
-  Figma. Es un caso aparte y no se reutiliza en otras páginas.
-
-La coreografía de la intro está repartida en tres lugares y hay que tocarlos
-juntos: el script inline de `layout.tsx` (marca `<html data-intro>` antes del
-primer pintado, para que no se vea un fotograma del hero), los bloques
-`[data-intro]` de `globals.css` (el hero espera oculto y los glows arrancan
-achicados) y `components/intro.tsx` (el overlay y cuándo se va).
+La portada y las transiciones a Proyectos usan `proposal.css`,
+`projects-link.tsx` y `brand-flight.ts`. Los cambios de pantalla se coordinan
+en `screen-transition.tsx`. Audiovisual tiene estilos de ruta y componentes
+`audiovisual-*`. Verificar las entradas con movimiento reducido y la
+disponibilidad de contenido si falla la descarga del código cliente.
 
 ## Contenido
 
@@ -49,3 +43,6 @@ Los proyectos son MDX validados con zod en build. El esquema está en
 
 `draft: true` esconde un proyecto en producción, tanto de los listados como de
 su URL directa. Al tocar el filtrado, mantener las dos cosas.
+
+En las fichas con visor y relato propio, `project-case-copy.ts` define el
+texto visible. Revisar [Portfolio](docs/portfolio.md) antes de editar el cuerpo MDX.

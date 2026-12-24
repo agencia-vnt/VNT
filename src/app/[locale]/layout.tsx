@@ -80,7 +80,7 @@ export default async function LocaleLayout({
         <ProposalScreenTransition />
         <SignatureArrival />
         <Analytics />
-        <ContactAnalytics locale={locale} />
+        {siteConfig.analytics.customEvents && <ContactAnalytics locale={locale} />}
       </body>
     </html>
   );

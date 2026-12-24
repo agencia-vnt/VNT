@@ -1,5 +1,10 @@
 # Cierre de la landing VNT
 
+> Este plan conserva la entrega de octubre de 2026. Los recuentos de páginas,
+> las pruebas y los accesos descritos abajo corresponden a ese momento.
+> La guía vigente de contacto, video, medición y publicación está en el
+> [README](../README.md) y el alcance de los casos en [Portfolio](portfolio.md).
+
 ## Decisiones
 
 - Identidad y sitios web, y sistemas y herramientas tienen igual prioridad.
@@ -49,7 +54,7 @@
 Estos resultados validan la implementación local; la aceptación de correo,
 medición y dominio público sigue pendiente.
 
-## Comprobaciones externas
+## Comprobaciones externas previstas en octubre de 2026
 
 **Diferidas por decisión del usuario.** La conexión y la CLI actuales no tienen
 acceso al equipo `vnt4`. El 2026-10-08 se autorizó la entrega de todos los cambios

@@ -33,7 +33,7 @@ export default async function PreviewProjects({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const title = locale === "es" ? "Proyectos" : "Projects";
+  const dict = await getDictionary(locale);
   const projects = await getPortfolioProjects(locale);
   const cards = projects.map(({ slug, project }) => ({
     slug,
@@ -57,7 +57,7 @@ export default async function PreviewProjects({
               : "Horizontal project gallery"
           }
         />
-        <h1 className="vp-display">{title}</h1>
+        <h1 className="vp-display">{dict.work.title}</h1>
       </main>
     </>
   );

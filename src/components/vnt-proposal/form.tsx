@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import {
   sendProposalContact,
   sendStandaloneProposalContact,
@@ -12,6 +12,7 @@ import {
   proposalDraftLimits,
   proposalServices,
 } from "@/lib/proposal-contact";
+import { guardInquiry } from "./inquiry-navigation";
 import { useEmbeddedView } from "./use-embedded-view";
 
 export function ProposalForm({
@@ -41,6 +42,14 @@ export function ProposalForm({
   const locale = es ? "es" : "en";
   const [selected, setSelected] = useState<string[]>(state.draft?.services ?? []);
   const hasService = selected.length > 0;
+  const unsent =
+    !embedded &&
+    state.status !== "success" &&
+    (hasService || Object.values(values).some(Boolean));
+  useEffect(() => {
+    if (unsent)
+      return guardInquiry(window, messages.leaveInquiry, messages.discardInquiry);
+  }, [unsent, messages.leaveInquiry, messages.discardInquiry]);
   const showDetails = embedded || standalone || hasService;
   const locked = pending || state.status === "success";
   const services = proposalServices[locale];
@@ -221,11 +230,6 @@ export function ProposalForm({
     <form
       className="vp-form"
       data-has-service={standalone ? undefined : hasService}
-      data-discard-inquiry={
-        state.status !== "success" && (hasService || Object.values(values).some(Boolean))
-          ? messages.discardInquiry
-          : undefined
-      }
       action={action}
       aria-busy={pending}
       // El reinicio automático de React desmarcaría los servicios al reintentar.

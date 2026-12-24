@@ -5,7 +5,7 @@
     "ogAlt": "VNT — Design and development of digital solutions"
   },
   "nav": {
-    "work": "Work",
+    "work": "Projects",
     "contact": "Contact",
     "menu": "Menu",
     "language": "Language",
@@ -94,7 +94,7 @@
     }
   },
   "work": {
-    "title": "Work",
+    "title": "Projects",
     "featuredTitle": "Featured projects",
     "intro": "A selection of recent projects.",
     "viewAll": "See all projects",
@@ -169,7 +169,7 @@
       "externalOnly": "The interactive preview is available on the VNT website. You can also open the live site in a new tab."
     },
     "empty": "We're putting these case studies together. In the meantime, get in touch and we'll walk you through the work.",
-    "backToWork": "Back to work",
+    "backToWork": "Back to projects",
     "backToInternalTools": "Back to internal tools",
     "nextProject": "Next project",
     "statuses": {
@@ -203,6 +203,7 @@
       "email": "Email",
       "dataUse": "We use these details to respond to your inquiry.",
       "discardInquiry": "Changing languages will clear the details of your inquiry. Do you want to continue?",
+      "leaveInquiry": "Leaving this page will clear the details of your inquiry. Do you want to continue?",
       "company": "Company (optional)",
       "message": "Tell us about the project",
       "submit": "Send message",

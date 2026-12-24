@@ -10,6 +10,7 @@ import { ProposalHeader } from "@/components/vnt-proposal/chrome";
 import { getProjectCaseCopy } from "@/components/vnt-proposal/project-case-copy";
 import { getProjectDemo } from "@/components/vnt-proposal/project-case-demos";
 import { getProjectToolNotes } from "@/components/vnt-proposal/project-case-tools";
+import { getProjectSocialImage } from "@/components/vnt-proposal/project-covers";
 import { ProjectWebsiteCase } from "@/components/vnt-proposal/project-website-case";
 import { ProposalProjectsLink } from "@/components/vnt-proposal/projects-link";
 import { isLocale, locales } from "@/i18n/config";
@@ -87,7 +88,7 @@ export async function generateMetadata({
     description: summary,
     type: "article",
     image: cover
-      ? { url: cover, alt: coverAlt ? withClient(coverAlt) : heading }
+      ? getProjectSocialImage(cover, coverAlt ? withClient(coverAlt) : heading)
       : undefined,
     imageAlt: dict.meta.ogAlt,
   });

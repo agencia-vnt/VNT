@@ -19,6 +19,13 @@ import {
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
+function isBootstrapHidden(element: HTMLElement | null) {
+  return (
+    element !== null &&
+    getComputedStyle(element).getPropertyValue("--av-boot-hidden").trim() === "hidden"
+  );
+}
+
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState<boolean | null>(null);
   useEffect(() => {
@@ -83,8 +90,12 @@ function CoverVideo({ file, onPlaying }: { file: string; onPlaying: () => void }
 
 export function AudiovisualIntro({ locale }: { locale: Locale }) {
   const es = locale === "es";
+  const intro = useRef<HTMLElement>(null);
   const [ready, setReady] = useState(false);
+  const [animateEntrance, setAnimateEntrance] = useState(false);
   const autoplay = useVideoPreferences()?.autoplay ?? null;
+  const waiting = autoplay === true && !ready;
+  const piece = ready && animateEntrance ? "arrived" : waiting ? "waiting" : undefined;
   const mobile = useMediaQuery("(max-width: 800px) and (orientation: portrait)");
   const hero = mobile ? "porsche-caliper-mobile" : "audi-loop-original-1080";
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -92,6 +103,9 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
     if (autoplay === false) setReady(true);
   }, [autoplay]);
   useEffect(() => {
+    // If CSS has already revealed the static version, do not hide it on hydration.
+    if (isBootstrapHidden(intro.current)) setAnimateEntrance(true);
+    else setReady(true);
     const fallback = setTimeout(() => setReady(true), 1800);
     return () => {
       clearTimeout(fallback);
@@ -100,10 +114,13 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
   }, []);
   return (
     <main
+      ref={intro}
       id="contenido"
       tabIndex={-1}
       className="av-intro"
       data-av-ready={ready}
+      data-av-booting={autoplay === null && !ready}
+      data-av-waiting={waiting}
       onFocus={() => setReady(true)}
     >
       <div className="av-film" aria-hidden="true">
@@ -121,8 +138,8 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
       </div>
       <div className="av-scrim" aria-hidden="true" />
       <div className="av-intro-grid vp-bound">
-        <div className="av-intro-copy" inert={autoplay === true && !ready}>
-          <h1 data-vp-page-piece={ready ? "arrived" : "waiting"}>
+        <div className="av-intro-copy" inert={waiting}>
+          <h1 data-vp-page-piece={piece}>
             {es ? (
               <>
                 <span>Producciones</span> <span>audiovisuales</span>
@@ -134,7 +151,7 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
             )}
           </h1>
           <p
-            data-vp-page-piece={ready ? "arrived" : "waiting"}
+            data-vp-page-piece={piece}
             style={{ "--vp-piece-delay": "48ms" } as CSSProperties}
           >
             {es ? (
@@ -150,7 +167,7 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
             )}
           </p>
           <ProposalScreenLink
-            data-vp-page-piece={ready ? "arrived" : "waiting"}
+            data-vp-page-piece={piece}
             style={{ "--vp-piece-delay": "96ms" } as CSSProperties}
             className="vp-compact av-button"
             href={`/${locale}/audiovisual/automotriz`}
@@ -232,7 +249,19 @@ export function CategoryVideo({
   onPlaybackChange: (playing: Category | null) => void;
 }) {
   const preferences = useVideoPreferences();
+  const figure = useRef<HTMLElement>(null);
+  const initialCategory = useRef(category);
+  const [serverPoster, setServerPoster] = useState<Category | null>(null);
   const [preview, setPreview] = useState<Category | null>(null);
+
+  useEffect(() => {
+    // Keep a still that was already visible before hydration until its video starts.
+    if (!isBootstrapHidden(figure.current)) setServerPoster(initialCategory.current);
+  }, []);
+
+  useEffect(() => {
+    if (serverPoster && base !== serverPoster) setServerPoster(null);
+  }, [base, serverPoster]);
 
   useEffect(() => {
     if (category === preview || preferences?.preview === false) setPreview(null);
@@ -241,6 +270,7 @@ export function CategoryVideo({
   // Keep the base mounted and opaque until the destination covers it.
   return (
     <figure
+      ref={figure}
       className="av-category-video"
       aria-label={title}
       data-pending={preferences === null}
@@ -253,6 +283,7 @@ export function CategoryVideo({
             clips={clips}
             base={key === base}
             selected={key === category}
+            keepServerPoster={key === serverPoster}
             autoplay={preferences?.autoplay ?? null}
             previewAllowed={preferences?.preview ?? false}
             onPlaybackChange={onPlaybackChange}
@@ -270,6 +301,7 @@ function CategoryLayer({
   clips,
   base,
   selected,
+  keepServerPoster,
   autoplay,
   previewAllowed,
   onPlaybackChange,
@@ -280,6 +312,7 @@ function CategoryLayer({
   clips: Record<string, string>;
   base: boolean;
   selected: boolean;
+  keepServerPoster: boolean;
   autoplay: boolean | null;
   previewAllowed: boolean;
   onPlaybackChange: (playing: Category | null) => void;
@@ -289,14 +322,17 @@ function CategoryLayer({
   const [order, setOrder] = useState<string[] | null>(null);
   const layer = useRef<HTMLDivElement>(null);
   const [posters, setPosters] = useState<Record<string, "ready" | "failed">>({});
+  const [useOriginalPoster, setUseOriginalPoster] = useState(false);
   const [playback, setPlayback] = useState<CategoryPlayback>("pending");
   const [timedOut, setTimedOut] = useState(false);
   const live = base || selected;
   const playlist = autoplay ? order : null;
   const [first, second] = approvedClips[category];
-  const opener = playlist?.[0] ?? first;
+  const opener = keepServerPoster ? first : (playlist?.[0] ?? first);
   const backup = opener === first ? second : first;
   const poster = posters[opener] === "failed" && live ? backup : opener;
+  const showPoster =
+    (autoplay !== true || order || keepServerPoster) && posters[poster] !== "failed";
   const posterReady = posters[poster] === "ready";
   const playing = !!playlist && playback === "playing";
   const visual = categoryVisual({
@@ -349,7 +385,7 @@ function CategoryLayer({
       data-empty={visual === "fallback"}
       data-poster-ready={posterReady}
     >
-      {(autoplay !== true || order) && posters[poster] !== "failed" && (
+      {showPoster && (
         <Image
           key={poster}
           src={`/audiovisual-media/${poster}.jpg`}
@@ -357,12 +393,17 @@ function CategoryLayer({
           className="av-original-clip"
           style={framing(poster)}
           fill
-          unoptimized
-          decoding="sync"
+          sizes="(pointer: coarse) and (orientation: portrait) and (max-width: 600px) max(100vw, 56.25vh), (max-width: 800px) 318px, 405px"
+          quality={90}
+          unoptimized={useOriginalPoster}
+          decoding="async"
           loading={autoplay === null ? "lazy" : "eager"}
           fetchPriority={live ? "auto" : "low"}
           onLoad={() => setPosters((current) => ({ ...current, [poster]: "ready" }))}
-          onError={() => setPosters((current) => ({ ...current, [poster]: "failed" }))}
+          onError={() => {
+            if (!useOriginalPoster) setUseOriginalPoster(true);
+            else setPosters((current) => ({ ...current, [poster]: "failed" }));
+          }}
         />
       )}
       {playlist && live && (

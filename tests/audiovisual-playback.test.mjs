@@ -176,16 +176,75 @@ test("skips a clip whose playback does not start after a retry", async (t) => {
   const { active } = start(t, videos);
   await setImmediate();
 
-  t.mock.timers.runAll();
+  t.mock.timers.tick(6000);
   await setImmediate();
   assert.equal(videos[0].playCount, 2);
 
-  t.mock.timers.runAll();
+  t.mock.timers.tick(6000);
   await setImmediate();
   pending.resolve();
   await setImmediate();
   assert.equal(active.at(-1), 1);
   assert.ok(videos[0].paused);
+});
+
+test("stops a stalled playlist after one recovery window", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const videos = Array.from({ length: 14 }, () => new Video());
+  const pending = Promise.withResolvers();
+  for (const video of videos) video.pendingPlay = pending.promise;
+  const { active } = start(t, videos);
+
+  t.mock.timers.tick(6000);
+  t.mock.timers.tick(6000);
+  t.mock.timers.tick(5999);
+  assert.deepEqual(active, [0]);
+  t.mock.timers.tick(1);
+  assert.deepEqual(active, [0, null]);
+  assert.deepEqual(playCounts(videos).slice(0, 3), [2, 1, 0]);
+  assert.ok(videos.every((video) => video.paused));
+
+  pending.resolve();
+  await setImmediate();
+  assert.deepEqual(active, [0, null]);
+});
+
+test("repeated waiting events cannot prolong the recovery window", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const videos = [new Video(), new Video()];
+  const pending = Promise.withResolvers();
+  videos[0].pendingPlay = pending.promise;
+  const { active } = start(t, videos);
+
+  for (let i = 0; i < 4; i++) {
+    t.mock.timers.tick(4000);
+    videos[0].dispatchEvent(new Event("waiting"));
+  }
+  t.mock.timers.tick(2000);
+  assert.deepEqual(active, [0, null]);
+  assert.deepEqual(playCounts(videos), [1, 0]);
+
+  pending.resolve();
+  await setImmediate();
+  assert.deepEqual(active, [0, null]);
+});
+
+test("successful playback cancels the recovery deadline", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const videos = [new Video(), new Video()];
+  const pending = Promise.withResolvers();
+  videos[0].pendingPlay = pending.promise;
+  const { active } = start(t, videos);
+
+  t.mock.timers.tick(5999);
+  pending.resolve();
+  await setImmediate();
+  t.mock.timers.tick(18000);
+  assert.deepEqual(active, [0, 0]);
+
+  videos[0].finish();
+  await setImmediate();
+  assert.equal(active.at(-1), 1);
 });
 
 test("stopping pauses playback and ignores a late play result", async (t) => {
