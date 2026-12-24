@@ -53,11 +53,21 @@ test("does not hide during a gesture, scrolling or keyboard navigation", (t) => 
   panel.focused = true;
   panel.dispatchEvent(new Event("focusin"));
   tick(22_000);
-  assert.deepEqual(changes, []);
+  assert.deepEqual(changes, [false]);
   panel.focused = false;
   panel.dispatchEvent(new Event("focusout"));
   tick(20_000);
+  assert.deepEqual(changes, [false, true]);
+});
+
+test("keyboard or skip link focus restores a hidden panel immediately", (t) => {
+  const { panel, changes, tick } = start(t);
+  tick(10_000);
   assert.deepEqual(changes, [true]);
+  panel.focused = true;
+  panel.dispatchEvent(new Event("focusin"));
+  tick(60_000);
+  assert.deepEqual(changes, [true, false]);
 });
 
 test("returning from the background restores the full reading interval", (t) => {

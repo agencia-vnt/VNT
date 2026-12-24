@@ -4,19 +4,10 @@ import { getCoverDesign } from "@/components/vnt-proposal/project-covers";
 import { ProposalRail } from "@/components/vnt-proposal/rail";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { luquisoundToolSlugs } from "@/lib/luquisound";
 import { pageMetadata } from "@/lib/metadata";
-import { getAllProjects } from "@/lib/projects";
+import { getPortfolioProjects } from "@/lib/projects";
 
-const order = [
-  "luquisound",
-  "luquisound-cotizador",
-  "rodrigo-stampone",
-  "el-faraon-catering",
-  "argenpel",
-  "mat-pilates",
-  "akdemia-autoescuela",
-  "aleatur",
-];
 export async function generateMetadata({
   params,
 }: {
@@ -43,28 +34,21 @@ export default async function PreviewProjects({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const title = locale === "es" ? "Proyectos" : "Projects";
-  const projects = await getAllProjects(locale);
-  const cards = order.flatMap((slug) => {
-    const p = projects.find((project) => project.slug === slug);
-    if (!p) return [];
-    return [
-      {
-        slug,
-        name:
-          slug === "luquisound-cotizador"
-            ? locale === "es"
-              ? "Luquisound · Herramientas"
-              : "Luquisound · Tools"
-            : p.frontmatter.client,
-        cover: getCoverDesign(slug),
-        href: `/${locale}/proyectos/${slug === "luquisound-cotizador" ? "luquisound-herramientas" : slug}`,
-      },
-    ];
-  });
+  const projects = await getPortfolioProjects(locale);
+  const cards = projects.map(({ slug, project }) => ({
+    slug,
+    name:
+      project?.frontmatter.client ??
+      (locale === "es" ? "Luquisound · Herramientas" : "Luquisound · Tools"),
+    cover: project
+      ? getCoverDesign(slug, project.frontmatter.cover)
+      : getCoverDesign(luquisoundToolSlugs[0]),
+    href: `/${locale}/proyectos/${slug}`,
+  }));
   return (
     <>
       <ProposalHeader locale={locale} active="proyectos" />
-      <div className="vp-projects vp-bound">
+      <main id="contenido" tabIndex={-1} className="vp-projects vp-bound">
         <ProposalRail
           cards={cards}
           label={
@@ -74,7 +58,7 @@ export default async function PreviewProjects({
           }
         />
         <h1 className="vp-display">{title}</h1>
-      </div>
+      </main>
     </>
   );
 }

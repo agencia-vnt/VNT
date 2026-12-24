@@ -18,7 +18,7 @@ export function StudioScreen({
   children: ReactNode;
 }) {
   const [changed, setChanged] = useState(false);
-  const outer = useRef<HTMLDivElement>(null);
+  const outer = useRef<HTMLElement>(null);
   const panel = useRef<HTMLElement>(null);
   const visible = changed ? next : lines;
 
@@ -99,7 +99,7 @@ export function StudioScreen({
   }, []);
 
   return (
-    <div className="vp-studio-document" ref={outer}>
+    <main id="contenido" tabIndex={-1} className="vp-studio-document" ref={outer}>
       <article className="vp-bound vp-studio">
         <div className="vp-studio-hold" data-changed={changed}>
           <h1 className="vp-display" aria-label={visible.join(" ")}>
@@ -150,6 +150,6 @@ export function StudioScreen({
       >
         {banner}
       </section>
-    </div>
+    </main>
   );
 }

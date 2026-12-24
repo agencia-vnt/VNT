@@ -23,11 +23,13 @@ const phoneQuery =
 
 export function AudiovisualStage({
   copy,
+  clips,
   header,
   locale,
   children,
 }: {
   copy: Record<Category, readonly [string, string, string]>;
+  clips: Record<string, string>;
   header: ReactNode;
   locale: Locale;
   children: ReactNode;
@@ -92,9 +94,9 @@ export function AudiovisualStage({
             : "Show and keep content visible"}
         </button>
       )}
-      <div className="av-stage-ui" ref={panel} inert={automatic && hidden}>
+      <div className="av-stage-ui" ref={panel} data-hidden={automatic && hidden}>
         {header}
-        <section className="av-category-grid vp-bound">
+        <main id="contenido" tabIndex={-1} className="av-category-grid vp-bound">
           <div className="av-category-copy">
             <div className="vp-case-top av-back">
               <ProposalScreenLink
@@ -145,13 +147,14 @@ export function AudiovisualStage({
           <div className="av-category-player" data-vp-page-piece="arrived">
             <CategoryVideo
               category={category}
+              clips={clips}
               title={title}
               base={displayed}
               onCommit={setDisplayed}
               onPlaybackChange={setPlaying}
             />
           </div>
-        </section>
+        </main>
         {children}
       </div>
     </div>

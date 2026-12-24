@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "VNT — Diseño y desarrollo de soluciones digitales",
-    "description": "Diseñamos y desarrollamos sitios web, catálogos digitales y sistemas a medida para negocios.",
+    "description": "Diseñamos identidades visuales, sitios web, catálogos digitales y sistemas a medida. Producimos contenido audiovisual para marcas.",
     "ogAlt": "VNT — Diseño y desarrollo de soluciones digitales"
   },
   "nav": {
@@ -20,11 +20,15 @@
   },
   "services": {
     "title": "Qué podemos hacer por tu negocio",
-    "intro": "Desde tu primera web hasta una herramienta para simplificar el trabajo de tu equipo.",
+    "intro": "Conocé VNT y cómo trabajamos en identidad visual, producción audiovisual, sitios web, catálogos digitales y sistemas a medida.",
     "items": [
       {
         "title": "Sitios web y landings",
         "description": "Mostrá qué hacés y facilitá que tus clientes te contacten. Si necesitás un catálogo, organizamos tus productos con categorías, filtros y fichas."
+      },
+      {
+        "title": "Mantenimiento y mejoras",
+        "description": "Si el proyecto necesita ajustes o funciones nuevas después del lanzamiento, podemos seguir acompañándote."
       },
       {
         "title": "Sistemas a medida",
@@ -35,8 +39,12 @@
         "description": "Nos ocupamos de publicar el sitio y configurar el dominio, las métricas y las bases para que lo encuentren en buscadores."
       },
       {
-        "title": "Mantenimiento y mejoras",
-        "description": "Si el proyecto necesita ajustes o funciones nuevas después del lanzamiento, podemos seguir acompañándote."
+        "title": "Audiovisual",
+        "description": "Filmamos productos y vehículos y editamos las tomas para que puedas publicarlas en tus redes."
+      },
+      {
+        "title": "Identidad visual",
+        "description": "Definimos el logo, los colores y las tipografías de tu marca y cómo usarlos en tu web y en tus redes."
       }
     ]
   },
@@ -61,6 +69,30 @@
       }
     ]
   },
+  "audiovisual": {
+    "clips": {
+      "mustang-01": "Ford Mustang de frente con los faros encendidos bajo las luces del taller.",
+      "mustang-02": "Reflejos de las luces del taller sobre el capó de un Mustang oscuro.",
+      "mustang-05": "Detalle de las tres luces traseras rojas del Mustang.",
+      "abarth-01": "Frente de un Abarth rojo bajo luces hexagonales.",
+      "abarth-02": "Rueda delantera y reflejos sobre el lateral rojo del Abarth.",
+      "abarth-03": "Detalle del motor con conectores rojos y cables amarillos.",
+      "bmw-03": "Apoyabrazos y consola central de un BMW en primer plano.",
+      "audi-tt-01": "Audi TT oscuro frente a un mural en el taller.",
+      "viking-02": "Vista baja de la rueda trasera de un auto blanco clásico.",
+      "jeep-04": "Pinza de freno roja entre los rayos de una llanta negra.",
+      "jreel-optica": "Primer plano del faro de una Jeep gris con reflejos sobre el capó.",
+      "porsche-wheel": "Llanta plateada y freno rojo de un Porsche blanco.",
+      "porsche-escudo": "Escudo de Porsche sobre la carrocería blanca.",
+      "jeep-parrilla": "Parrilla delantera de una Jeep gris en el taller.",
+      "khamrah-01": "Frasco de perfume Khamrah a contraluz en tonos ámbar.",
+      "cristal-01": "Detalle de la luz sobre las facetas de un frasco de cristal.",
+      "midnight-01": "Silueta de un frasco sobre un fondo azul oscuro.",
+      "midnight-02": "Asa y tapa naranja de un frasco en primer plano.",
+      "studio-01": "Frasco turquesa con tapa dorada sobre fondo negro.",
+      "studio-02": "Detalle de la tapa dorada y el cuello turquesa del frasco."
+    }
+  },
   "work": {
     "title": "Proyectos",
     "featuredTitle": "Proyectos destacados",
@@ -70,6 +102,10 @@
     "visitSite": "Visitar el sitio",
     "luquisound": {
       "cardLabel": "Web y sistemas a medida",
+      "toolsDescription": "Presupuestos, órdenes de trabajo y un asistente de IA con el conocimiento de Luquisound.",
+      "toolsSummary": "Presupuestos desde el celular, el historial de cada vehículo y un asistente de IA con el conocimiento del taller. Tres herramientas que acompañan el trabajo de Luquisound, de la primera consulta a la próxima visita.",
+      "partialToolsDescription": "Herramientas internas desarrolladas para el taller de Luquisound.",
+      "partialToolsSummary": "Conocé las herramientas que desarrollamos para el taller de Luquisound.",
       "cardTitle": "Luquisound",
       "cardSummary": "Una web para mostrar las instalaciones del taller y tres herramientas para preparar presupuestos, seguir órdenes de trabajo y consultar el conocimiento del equipo.",
       "cardCta": "Ver los cuatro trabajos",
@@ -98,6 +134,29 @@
       "contactCta": "Hablemos de tu proyecto"
     },
     "preview": {
+      "captures": {
+        "luquisound": [
+          "Inicio del taller de audio automotriz con acceso a los trabajos realizados."
+        ],
+        "aleatur": [
+          "Portada de la tienda de perfumes con acceso al catálogo.",
+          "Catálogo de perfumes con buscador, filtros y fichas de producto."
+        ],
+        "el-faraon-catering": [
+          "Portada del servicio de catering con una foto del salón.",
+          "Menú digital con los platos del día y acceso a WhatsApp."
+        ],
+        "mat-pilates": [
+          "Inicio del estudio de pilates con una foto del espacio y horarios de clases."
+        ],
+        "akdemia-autoescuela": [
+          "Portada de la autoescuela con un auto entre conos de práctica."
+        ],
+        "argenpel": ["Ficha de papel higiénico industrial con imagen del producto."],
+        "rodrigo-stampone": [
+          "Agenda de próximos eventos con fechas y enlaces para comprar entradas."
+        ]
+      },
       "title": "Sitio web",
       "storefront": {
         "home": "Portada",
@@ -109,6 +168,8 @@
       "desktop": "Escritorio",
       "mobile": "Móvil",
       "openSite": "Abrir sitio real",
+      "showCapture": "Ver captura",
+      "showLive": "Ver sitio en vivo",
       "externalOnly": "La vista navegable está disponible en el sitio de VNT. También podés abrir la web real en una pestaña nueva."
     },
     "empty": "Estamos preparando los casos de esta sección. Mientras tanto, escribinos y te mostramos el trabajo en detalle.",
@@ -144,6 +205,8 @@
     "form": {
       "name": "Nombre",
       "email": "Email",
+      "dataUse": "Usamos estos datos para responder tu consulta.",
+      "discardInquiry": "Si cambiás de idioma, se borrarán los datos de la consulta. ¿Querés continuar?",
       "company": "Empresa (opcional)",
       "message": "Contanos del proyecto",
       "submit": "Enviar mensaje",
@@ -155,6 +218,7 @@
       "reference": "Referencia del intento:",
       "honeypot": "Dejá este campo vacío",
       "validation": {
+        "services": "Elegí al menos un servicio antes de enviar.",
         "name": "Poné tu nombre (hasta 200 caracteres).",
         "email": "Necesitamos un email válido para responderte.",
         "company": "La empresa puede tener hasta 200 caracteres.",

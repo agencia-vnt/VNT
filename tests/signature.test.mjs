@@ -39,6 +39,9 @@ function harness(overrides = {}) {
         track_visits: true,
         is_internal: false,
       }),
+      isPublishedProject: async () => {
+        throw new Error("Unexpected project lookup");
+      },
       record: async (value, kind) => events.push({ value, kind }),
       schedule: (task) => tasks.push(task),
       secret,
@@ -243,6 +246,50 @@ test("invalid configured destination falls back without measuring", async () => 
   });
   const response = await signatureRedirect(access(), "example-site", h.deps);
   assert.equal(response.headers.get("location"), SIGNATURE_FALLBACK);
+  await h.flush();
+  assert.equal(h.events.length, 0);
+});
+
+test("a published project receives referrals in its destination language", async () => {
+  const destination_url = "https://vntagencia.com/en/proyectos/published-project/";
+  const projects = [];
+  const h = harness({
+    resolve: async () => ({ destination_url, track_visits: true, is_internal: false }),
+    isPublishedProject: async (...project) => {
+      projects.push(project);
+      return true;
+    },
+  });
+
+  const response = await signatureRedirect(access(), "example-site", h.deps);
+  const target = new URL(response.headers.get("location"));
+  assert.equal(response.headers.get("x-vnt-signature"), "active");
+  assert.equal(`${target.origin}${target.pathname}`, destination_url);
+  assert.match(target.hash, /^#vnt_ref=/);
+  assert.deepEqual(projects, [["published-project", "en"]]);
+  await h.flush();
+  assert.deepEqual(
+    h.events.map(({ kind }) => kind),
+    ["access"],
+  );
+});
+
+test("an unpublished project falls back for both visitors and verifiers", async () => {
+  const h = harness({
+    resolve: async () => ({
+      destination_url: "https://vntagencia.com/es/proyectos/unpublished-project",
+      track_visits: true,
+      is_internal: false,
+    }),
+    isPublishedProject: async () => false,
+  });
+
+  for (const method of ["GET", "HEAD"]) {
+    const response = await signatureRedirect(access({ method }), "example-site", h.deps);
+    assert.equal(response.status, 307);
+    assert.equal(response.headers.get("x-vnt-signature"), "invalid-destination");
+    assert.equal(response.headers.get("location"), SIGNATURE_FALLBACK);
+  }
   await h.flush();
   assert.equal(h.events.length, 0);
 });

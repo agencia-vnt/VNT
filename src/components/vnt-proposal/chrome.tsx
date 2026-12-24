@@ -32,7 +32,7 @@ export function ProposalHeader({ locale, active }: { locale: Locale; active: Are
       )}
       <nav
         aria-label={locale === "es" ? "Navegación principal" : "Main navigation"}
-        className="vp-nav vp-nav-audiovisual"
+        className="vp-nav"
       >
         {items.map(([key, label]) => {
           const NavLink =

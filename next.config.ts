@@ -38,6 +38,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/r/:id",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      {
+        source: "/api/signature-arrival",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      {
         source: `/((?!${valmaPagePattern}/?$).*)`,
         headers: [
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },

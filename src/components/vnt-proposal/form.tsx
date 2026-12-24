@@ -1,41 +1,78 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
-import { sendProposalContact } from "@/app/[locale]/contacto/actions";
+import { useActionState, useId, useRef, useState } from "react";
+import {
+  sendProposalContact,
+  sendStandaloneProposalContact,
+} from "@/app/[locale]/contacto/actions";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { initialContactState } from "@/lib/contact";
-import { proposalServices } from "@/lib/proposal-contact";
+import {
+  type ProposalContactState,
+  proposalDraftLimits,
+  proposalServices,
+} from "@/lib/proposal-contact";
 import { useEmbeddedView } from "./use-embedded-view";
 
-export function ProposalForm({ es, email }: { es: boolean; email: string }) {
-  const [state, action, pending] = useActionState(
-    sendProposalContact,
+export function ProposalForm({
+  es,
+  email,
+  messages,
+  standalone = false,
+}: {
+  es: boolean;
+  email: string;
+  messages: Dictionary["contact"]["form"];
+  standalone?: boolean;
+}) {
+  const [state, action, pending] = useActionState<ProposalContactState, FormData>(
+    standalone ? sendStandaloneProposalContact : sendProposalContact,
     initialContactState,
   );
   const embedded = useEmbeddedView();
+  const id = useId();
   const submissionId = useRef<HTMLInputElement>(null);
-  const [values, setValues] = useState({ name: "", email: "", tel: "", message: "" });
+  const [values, setValues] = useState({
+    name: state.draft?.name ?? "",
+    email: state.draft?.email ?? "",
+    tel: state.draft?.tel ?? "",
+    message: state.draft?.message ?? "",
+  });
   const locale = es ? "es" : "en";
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>(state.draft?.services ?? []);
   const hasService = selected.length > 0;
-  const showDetails = embedded || hasService;
+  const showDetails = embedded || standalone || hasService;
+  const locked = pending || state.status === "success";
   const services = proposalServices[locale];
-  const result =
-    state.status === "success"
-      ? es
-        ? "Recibimos tu consulta. Te vamos a responder por email."
-        : "We received your inquiry and will reply by email."
-      : state.status === "error"
-        ? state.deliveryError
-          ? es
-            ? "No pudimos confirmar el envío. Escribinos por email."
-            : "We couldn’t confirm delivery. Please email us."
-          : es
-            ? "Revisá tus datos e intentá de nuevo."
-            : "Check your details and try again."
-        : null;
+  let result: string | null = null;
+  if (state.status === "success") {
+    result = es
+      ? "Recibimos tu consulta. Te vamos a responder por email."
+      : "We received your inquiry and will reply by email.";
+  } else if (state.deliveryError) {
+    result = messages[state.deliveryError.reason];
+  } else if (state.status === "error") {
+    result =
+      state.draft?.services.length === 0
+        ? messages.validation.services
+        : messages.validation.summary;
+  }
+  const feedback = result ? (
+    <output
+      className="vp-preview-notice"
+      role={state.status === "error" ? "alert" : "status"}
+    >
+      {result}
+      {state.deliveryError && (
+        <span className="block wrap-anywhere">
+          {messages.reference} {state.deliveryError.reference}
+        </span>
+      )}
+    </output>
+  ) : null;
   const fields = (
     <>
-      <fieldset className="vp-choice" disabled={embedded}>
+      <fieldset className="vp-choice" disabled={embedded || locked}>
         <legend>
           {es ? "¿Qué servicio buscás?" : "What service are you looking for?"}
         </legend>
@@ -73,39 +110,60 @@ export function ProposalForm({ es, email }: { es: boolean; email: string }) {
       </fieldset>
       <fieldset
         className="vp-details"
-        disabled={embedded || !hasService}
+        disabled={embedded || locked || !showDetails}
         aria-hidden={!showDetails}
         inert={!showDetails}
       >
         <legend>{es ? "Tus datos de contacto" : "Your contact details"}</legend>
+        {!embedded && <p className="vp-data-use">{messages.dataUse}</p>}
         <div className="vp-detail-fields">
-          <label>
-            {es ? "Nombre" : "Name"}
-            <input
-              name="name"
-              value={values.name}
-              onChange={(e) => setValues({ ...values, name: e.currentTarget.value })}
-              aria-invalid={state.fieldErrors?.name || undefined}
-              autoComplete="name"
-              placeholder={es ? "Tu nombre" : "Your name"}
-              required
-              maxLength={200}
-            />
-          </label>
-          <label>
-            Email
-            <input
-              name="email"
-              value={values.email}
-              onChange={(e) => setValues({ ...values, email: e.currentTarget.value })}
-              aria-invalid={state.fieldErrors?.email || undefined}
-              type="email"
-              autoComplete="email"
-              placeholder={es ? "nombre@ejemplo.com" : "name@example.com"}
-              required
-              maxLength={254}
-            />
-          </label>
+          <div>
+            <label>
+              {messages.name}
+              <input
+                name="name"
+                value={values.name}
+                onChange={(e) => setValues({ ...values, name: e.currentTarget.value })}
+                aria-invalid={state.fieldErrors?.name}
+                aria-describedby={
+                  state.fieldErrors?.name ? `${id}-name-error` : undefined
+                }
+                autoComplete="name"
+                placeholder={es ? "Tu nombre" : "Your name"}
+                required
+                maxLength={proposalDraftLimits.name}
+              />
+            </label>
+            {state.fieldErrors?.name && (
+              <p id={`${id}-name-error`} className="text-sm text-lima">
+                {messages.validation.name}
+              </p>
+            )}
+          </div>
+          <div>
+            <label>
+              {messages.email}
+              <input
+                name="email"
+                value={values.email}
+                onChange={(e) => setValues({ ...values, email: e.currentTarget.value })}
+                aria-invalid={state.fieldErrors?.email}
+                aria-describedby={
+                  state.fieldErrors?.email ? `${id}-email-error` : undefined
+                }
+                type="email"
+                autoComplete="email"
+                placeholder={es ? "nombre@ejemplo.com" : "name@example.com"}
+                required
+                maxLength={proposalDraftLimits.email}
+              />
+            </label>
+            {state.fieldErrors?.email && (
+              <p id={`${id}-email-error`} className="text-sm text-lima">
+                {messages.validation.email}
+              </p>
+            )}
+          </div>
           <label>
             {es ? "WhatsApp (opcional)" : "WhatsApp (optional)"}
             <input
@@ -115,7 +173,7 @@ export function ProposalForm({ es, email }: { es: boolean; email: string }) {
               type="tel"
               autoComplete="tel"
               placeholder={es ? "Tu número de contacto" : "Contact number"}
-              maxLength={35}
+              maxLength={proposalDraftLimits.tel}
             />
           </label>
           <label className="vp-message">
@@ -127,7 +185,7 @@ export function ProposalForm({ es, email }: { es: boolean; email: string }) {
               value={values.message}
               onChange={(e) => setValues({ ...values, message: e.currentTarget.value })}
               rows={2}
-              maxLength={4500}
+              maxLength={proposalDraftLimits.message}
               placeholder={
                 es
                   ? "Si elegiste «Otros», contanos qué necesitás."
@@ -162,16 +220,18 @@ export function ProposalForm({ es, email }: { es: boolean; email: string }) {
   return (
     <form
       className="vp-form"
-      data-has-service={hasService}
+      data-has-service={standalone ? undefined : hasService}
+      data-discard-inquiry={
+        state.status !== "success" && (hasService || Object.values(values).some(Boolean))
+          ? messages.discardInquiry
+          : undefined
+      }
       action={action}
       aria-busy={pending}
+      // El reinicio automático de React desmarcaría los servicios al reintentar.
+      onReset={(event) => event.preventDefault()}
       onSubmit={(e) => {
-        if (
-          window.self !== window.top ||
-          !hasService ||
-          pending ||
-          state.status === "success"
-        ) {
+        if (window.self !== window.top || (!standalone && !hasService) || locked) {
           e.preventDefault();
           return;
         }
@@ -180,27 +240,26 @@ export function ProposalForm({ es, email }: { es: boolean; email: string }) {
       }}
     >
       <input type="hidden" name="locale" value={locale} />
-      <input type="hidden" name="submissionId" ref={submissionId} defaultValue="" />
+      <input
+        type="hidden"
+        name="submissionId"
+        ref={submissionId}
+        defaultValue={state.submissionId ?? ""}
+      />
       <div aria-hidden="true" className="absolute left-[-9999px]">
         <label>
           Website
           <input name="website" type="text" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
+      {standalone && feedback}
       {fields}
-      <div className="vp-form-actions" aria-hidden={!hasService} inert={!hasService}>
-        {result ? (
-          <output
-            className="vp-preview-notice"
-            role={state.status === "error" ? "alert" : "status"}
-          >
-            {result}
-          </output>
-        ) : null}
+      <div className="vp-form-actions" aria-hidden={!showDetails} inert={!showDetails}>
+        {!standalone && feedback}
         <button
           className="vp-compact vp-submit"
           type="submit"
-          disabled={!hasService || pending || state.status === "success"}
+          disabled={!showDetails || locked}
         >
           {pending
             ? es

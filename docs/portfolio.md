@@ -1,10 +1,12 @@
-# Portfolio: estructura y primera versión
+# Portfolio de VNT
 
 ## Alcance editorial
 
 El portfolio presenta trabajos con su propio alcance, evidencia y recorrido.
-Luquisound tiene una entrada de marca en `/[locale]/proyectos/marcas/luquisound`
-que reúne cuatro fichas independientes. La home y el índice enlazan a esa entrada.
+La portada enlaza a la galería de Proyectos. Luquisound tiene una tarjeta para
+la web y otra para las herramientas. La antigua ruta de marca
+`/[locale]/proyectos/marcas/luquisound` redirige a
+`/[locale]/proyectos/luquisound-herramientas`.
 
 | Trabajo | Slug | Estado registrado |
 |---|---|---|
@@ -36,10 +38,12 @@ colaboración directa. La gestión estudiada no llegó a implementarse.
   en desarrollo puede tener un caso público.
 - `kind` identifica el tipo de trabajo y `scope` enumera entregables concretos.
 - ES y EN se completan juntos. Se traducen textos, roles, epígrafes y alt.
-- Las fichas de Luquisound siguen el orden web, cotizador, órdenes de trabajo y
-  laboratorio. Todas enlazan a la marca. Los demás casos siguen el orden del índice.
-- La home abre la sección de proyectos con Luquisound y conserva la selección
-  de destacados a continuación.
+- Las herramientas de Luquisound enlazan al agrupador, que lista las publicadas
+  en orden de cotizador, órdenes de trabajo y laboratorio. Si no queda ninguna,
+  se retira su entrada de la galería y el sitemap y la URL devuelve 404.
+- La selección de tarjetas está en `src/lib/luquisound.ts`. El
+  [README de contenido](../content/projects/README.md) explica cómo se agregan
+  casos y cómo se elige el texto visible entre el MDX y los registros de las fichas.
 - Las tecnologías se muestran después del relato para priorizar el alcance.
 
 ## Evidencia visual
@@ -65,14 +69,17 @@ interfaces se capturaron en local con datos ficticios.
 
 ## Sitios en vivo
 
-Las fichas con visor usan los destinos y las capturas de
-`src/lib/project-previews.ts`, compartidos entre ES y EN. Cada destino debe
+Las fichas con visor usan los destinos de `src/lib/project-previews.ts` y
+capturas de `public/vista-vnt/casos/`, compartidos entre ES y EN. Cada destino debe
 autorizar a `https://vntagencia.com` en su cabecera `frame-ancestors`.
 El enlace `url` del MDX y la portada se conservan como datos editoriales.
 
-En el dominio de producción, el visor carga el sitio al acercarse a la vista
-de escritorio. En celular empieza con la captura y ofrece abrir la vista
-interactiva. Localhost y los despliegues de preview muestran capturas.
+En el dominio de producción, el visor carga el sitio al conocer su ancho,
+tanto en escritorio como en celular. «Ver captura» permite pasar a la imagen
+local si el sitio no se puede recorrer. «Ver sitio en vivo» recupera el visor
+y «Abrir sitio real» abre el destino externo. Localhost y los despliegues de
+preview muestran capturas. Sin JavaScript las pestañas abren las capturas
+locales en otra pestaña del navegador.
 Las tres herramientas internas usan las capturas locales de
 `src/components/vnt-proposal/project-case-demos.ts` en ambos idiomas.
 

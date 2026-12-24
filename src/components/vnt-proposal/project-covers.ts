@@ -1,13 +1,18 @@
 type Cover = {
   surface: string;
   position?: string;
-  photo?: { src: string; width: number; height: number };
+  photo: { src: string; width: number; height: number };
 };
 
 const covers: Record<string, Cover> = {
   luquisound: {
     surface: "#392d12",
     position: "50% 44%",
+    photo: {
+      src: "/vista-vnt/luquisound.jpg",
+      width: 420,
+      height: 543,
+    },
   },
   "el-faraon-catering": {
     surface: "#3f2016",
@@ -74,13 +79,11 @@ const covers: Record<string, Cover> = {
   },
 };
 
-export function getCoverDesign(slug: string) {
-  const c = covers[slug];
-  const photograph = {
-    src: `/vista-vnt/${slug}.${slug === "luquisound" ? "jpg" : "webp"}`,
-    width: slug === "luquisound" ? 420 : 760,
-    height: slug === "luquisound" ? 543 : 980,
-  };
+export function getCoverDesign(slug: string, cover?: string) {
+  const c = Object.hasOwn(covers, slug) ? covers[slug] : undefined;
+  const photograph = cover
+    ? { src: cover, width: 244, height: 370 }
+    : { src: "/brand/isotipo-lime.svg", width: 1394, height: 1170 };
   return {
     ...(c?.photo ?? photograph),
     surface: c?.surface ?? "#201b29",

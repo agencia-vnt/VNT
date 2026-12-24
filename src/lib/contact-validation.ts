@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import type { ContactDeliveryIssue, ContactField, ContactState } from "./contact";
+import type { ContactField, ContactState } from "./contact";
+import type { DeliveryStatus } from "./contact-delivery";
 
 const fieldLimits = { name: 200, email: 254, company: 200, message: 5000 } as const;
 
@@ -19,7 +20,7 @@ type ContactDelivery = {
     submission: ContactSubmission,
     submissionId: string | undefined,
     reference: string,
-  ) => Promise<"sent" | ContactDeliveryIssue>;
+  ) => Promise<DeliveryStatus>;
   onSubmitted?: (locale: ContactSubmission["locale"]) => Promise<void>;
 };
 
@@ -70,13 +71,14 @@ export async function submitContact(
   }
 
   const reference = randomUUID();
-  let result: "sent" | ContactDeliveryIssue;
+  let result: DeliveryStatus;
   try {
     result = await delivery.send(parsed.data, submissionId, reference);
   } catch {
     console.error("[contacto]", { reference, code: "unexpected_delivery_error" });
     result = "uncertain";
   }
+  if (result === "duplicate") return { status: "success" };
   if (result !== "sent") {
     return { ...errorState, deliveryError: { reason: result, reference } };
   }

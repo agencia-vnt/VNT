@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import type { Locale } from "@/i18n/config";
 
 const sources = ["hero", "contact-cta", "footer", "navigation", "contact-page"] as const;
+const contactPath = /^\/(es|en)\/contacto\/?$/;
 
 /** Mide enlaces existentes sin convertir sus secciones en componentes cliente. */
 export function ContactAnalytics({ locale }: { locale: Locale }) {
@@ -19,8 +20,10 @@ export function ContactAnalytics({ locale }: { locale: Locale }) {
       const name =
         url.protocol === "mailto:"
           ? "email_clicked"
-          : url.origin === window.location.origin &&
-              /^\/(es|en)\/contacto\/?$/.test(url.pathname)
+          : !link.hreflang &&
+              url.origin === window.location.origin &&
+              contactPath.test(url.pathname) &&
+              !contactPath.test(window.location.pathname)
             ? "contact_clicked"
             : null;
       if (!name) return;

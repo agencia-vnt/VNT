@@ -191,6 +191,7 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
     screen.addEventListener("wheel", wheel, { passive: false });
     el.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("pointerdown", stop);
+    el.addEventListener("focusin", stop);
     el.addEventListener("touchstart", trackTouch, { passive: true });
     el.addEventListener("touchmove", trackTouch, { passive: true });
     el.addEventListener("touchend", releaseTouch);
@@ -202,6 +203,7 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
       screen.removeEventListener("wheel", wheel);
       el.removeEventListener("scroll", onScroll);
       el.removeEventListener("pointerdown", stop);
+      el.removeEventListener("focusin", stop);
       el.removeEventListener("touchstart", trackTouch);
       el.removeEventListener("touchmove", trackTouch);
       el.removeEventListener("touchend", releaseTouch);
@@ -223,8 +225,10 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
   }
   function onMove(e: PointerEvent<HTMLUListElement>) {
     const d = drag.current;
-    if (!d || d.id !== e.pointerId || (Math.abs(e.clientX - d.start) < 6 && !d.moved))
-      return;
+    if (!d || d.id !== e.pointerId) return;
+    // Antes de capturar el puntero se puede soltar el botón fuera de la galería.
+    if (!(e.buttons & 1)) return onEnd(e);
+    if (Math.abs(e.clientX - d.start) < 6 && !d.moved) return;
     if (!d.moved) {
       d.moved = true;
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -241,14 +245,26 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
     delete e.currentTarget.dataset.dragging;
   }
   function onKey(e: KeyboardEvent<HTMLUListElement>) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    e.preventDefault();
     const el = e.currentTarget;
-    const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
-    const width =
-      el.querySelector("li:not([data-vp-copy])")?.getBoundingClientRect().width ??
-      el.clientWidth;
-    move.current((e.key === "ArrowLeft" ? -1 : 1) * (width + gap));
+    const current = e.target;
+    if (!(current instanceof HTMLAnchorElement)) return;
+    // Las copias permiten el bucle visual, pero el foco recorre sólo los originales.
+    const links = Array.from(
+      el.querySelectorAll<HTMLAnchorElement>("li:not([data-vp-copy]) > a"),
+    );
+    const index = links.findIndex((link) => link.href === current.href);
+    if (index === -1) return;
+    e.preventDefault();
+    const step = e.key === "ArrowLeft" ? -1 : 1;
+    const next = links[(index + step + links.length) % links.length];
+    const railLeft = el.getBoundingClientRect().left;
+    const offset = Math.max(0, current.getBoundingClientRect().left - railLeft);
+    const bounds = next.getBoundingClientRect();
+    next.focus({ preventScroll: true });
+    el.scrollLeft +=
+      bounds.left - railLeft - Math.min(offset, el.clientWidth - bounds.width);
   }
   function revealOnTap(event: MouseEvent<HTMLAnchorElement>, card: Card) {
     if (
@@ -281,6 +297,7 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
         ref={rail}
         id="vp-project-rail"
         className="vp-rail"
+        tabIndex={-1}
         aria-label={label}
         onPointerDown={onDown}
         onPointerMove={onMove}
@@ -288,7 +305,7 @@ export function ProposalRail({ cards, label }: { cards: Card[]; label: string })
         onPointerCancel={onEnd}
         onKeyDown={onKey}
         onClickCapture={(e) => {
-          if (cancelClick.current) {
+          if (cancelClick.current && e.detail > 0) {
             e.preventDefault();
             cancelClick.current = false;
           }

@@ -44,7 +44,9 @@ and untracked, inactive or internal projects. Public users cannot query totals.
 
 - `GET /r/<id>` resolves a single identifier, returns 307 and disables browser/CDN
   caching. It ignores visitor-provided destination parameters and validates the
-  stored destination against a small fixed allowlist.
+  stored destination against a small fixed allowlist. A project case must be
+  published in the destination language. A missing or unpublished case redirects
+  to `/es` without attribution and returns `X-VNT-Signature: invalid-destination`.
 - `HEAD /r/<id>` checks routing without counting anything.
 - Eligible production document navigations schedule access recording with
   Next.js `after`. Database lookup has a 1.5-second timeout, recording 2.5 seconds.

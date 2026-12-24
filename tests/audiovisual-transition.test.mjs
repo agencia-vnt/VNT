@@ -4,6 +4,9 @@ import { setImmediate } from "node:timers/promises";
 import {
   afterLayerPaint,
   allowPosterPreview,
+  categoryVisual,
+  mediaPreferences,
+  startCategoryTimeout,
 } from "../src/components/vnt-proposal/audiovisual-transition.ts";
 
 test("avoids speculative downloads with data saver or a slow connection", () => {
@@ -12,6 +15,58 @@ test("avoids speculative downloads with data saver or a slow connection", () => 
   assert.equal(allowPosterPreview({ saveData: true, effectiveType: "4g" }), false);
   assert.equal(allowPosterPreview({ effectiveType: "slow-2g" }), false);
   assert.equal(allowPosterPreview({ effectiveType: "2g" }), false);
+});
+
+test("autoplays only when motion and data preferences allow it", () => {
+  assert.deepEqual(mediaPreferences(false), { autoplay: true, preview: true });
+  assert.deepEqual(mediaPreferences(true), { autoplay: false, preview: true });
+  assert.deepEqual(mediaPreferences(false, { saveData: true }), {
+    autoplay: false,
+    preview: false,
+  });
+  assert.deepEqual(mediaPreferences(false, { effectiveType: "2g" }), {
+    autoplay: true,
+    preview: false,
+  });
+});
+
+test("shows a neutral frame when both posters and playback fail", () => {
+  const waitingForVideo = {
+    posterReady: false,
+    postersFailed: true,
+    playback: "pending",
+    timedOut: false,
+  };
+  assert.equal(categoryVisual(waitingForVideo), "pending");
+  assert.equal(
+    categoryVisual({ ...waitingForVideo, playback: "unavailable" }),
+    "fallback",
+  );
+  assert.equal(categoryVisual({ ...waitingForVideo, playback: "playing" }), "media");
+});
+
+test("a stalled destination stops holding the previous category after six seconds", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let timedOut = false;
+  const stop = startCategoryTimeout(() => {
+    timedOut = true;
+  });
+  t.after(stop);
+  const waiting = { posterReady: false, postersFailed: false, playback: "pending" };
+
+  t.mock.timers.tick(5999);
+  assert.equal(categoryVisual({ ...waiting, timedOut }), "pending");
+  t.mock.timers.tick(1);
+  assert.equal(categoryVisual({ ...waiting, timedOut }), "fallback");
+  assert.equal(categoryVisual({ ...waiting, timedOut, posterReady: true }), "media");
+});
+
+test("a superseded destination cancels its timeout", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const stop = startCategoryTimeout(() => assert.fail("released a superseded category"));
+  t.mock.timers.tick(5999);
+  stop();
+  t.mock.timers.tick(6000);
 });
 
 function frames(t) {

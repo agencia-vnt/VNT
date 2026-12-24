@@ -4,8 +4,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import matter from "gray-matter";
+import { getCoverDesign } from "../src/components/vnt-proposal/project-covers.ts";
 import { defaultLocale, locales } from "../src/i18n/config.ts";
-import { luquisoundWorkSlugs } from "../src/lib/luquisound.ts";
+import {
+  getLuquisoundTools,
+  getPortfolioEntries,
+  luquisoundToolSlugs,
+  luquisoundToolsSlug,
+} from "../src/lib/luquisound.ts";
 import { createProjectContent, isPublished } from "../src/lib/project-content.ts";
 
 const base = {
@@ -134,6 +140,7 @@ test("development keeps drafts and the locale fallback", async (t) => {
   const [project] = await content.getAllProjects("en");
   assert.equal(project.slug, "draft");
   assert.equal(project.locale, "es");
+  assert.deepEqual(getPortfolioEntries([project]), []);
 });
 
 test("production requires every translation and consistent publication flags", async (t) => {
@@ -166,6 +173,73 @@ test("sorting and featured fallback preserve editorial order and limit", async (
     (await content.getFeaturedProjects("es")).map(({ slug }) => slug),
     ["older"],
   );
+});
+
+test("the portfolio appends new public cases in content order without disturbing its leading cases", async (t) => {
+  const content = await fixture(t);
+  await content.publish("first-new", { order: 1 });
+  await content.publish("second-new", { order: 2 });
+  const leading = [
+    "luquisound",
+    "luquisound-cotizador",
+    "rodrigo-stampone",
+    "el-faraon-catering",
+    "argenpel",
+    "mat-pilates",
+    "akdemia-autoescuela",
+    "aleatur",
+  ];
+  for (const [index, slug] of leading.entries()) {
+    await content.publish(slug, { order: 50 - index });
+  }
+  await content.publish("unlisted-draft", { draft: true, order: 0 });
+  const entries = getPortfolioEntries(await content.getAllProjects("en"));
+  assert.deepEqual(
+    entries.map(({ slug }) => slug),
+    ["luquisound", luquisoundToolsSlug, ...leading.slice(2), "first-new", "second-new"],
+  );
+});
+
+test("the Luquisound group stays reachable while any tool is public", async (t) => {
+  const content = await fixture(t, false);
+  await content.publish("luquisound", { order: 10 });
+  await content.publish("luquisound-cotizador", { draft: true });
+  await content.publish("luquisound-ot", { order: 2 });
+  await content.publish("luquisound-laboratorio", { order: 1 });
+  const projects = await content.getAllProjects("es");
+
+  assert.deepEqual(
+    getLuquisoundTools(projects).map(({ slug }) => slug),
+    ["luquisound-ot", "luquisound-laboratorio"],
+  );
+  const entries = getPortfolioEntries(projects);
+  assert.deepEqual(
+    entries.map(({ slug }) => slug),
+    ["luquisound", luquisoundToolsSlug],
+  );
+  assert.equal(entries.at(-1).project, null);
+
+  await content.publish("luquisound-ot", { draft: true });
+  await content.publish("luquisound-laboratorio", { draft: true });
+  const draftProjects = await content.getAllProjects("es");
+  assert.deepEqual(getLuquisoundTools(draftProjects), []);
+  assert.deepEqual(
+    getPortfolioEntries(draftProjects).map(({ slug }) => slug),
+    ["luquisound"],
+  );
+});
+
+test("portfolio covers keep curated designs and use the MDX cover for a new case", () => {
+  const mdxCover = "/projects/new-case/cover.webp";
+  assert.deepEqual(getCoverDesign("luquisound", mdxCover), {
+    src: "/vista-vnt/luquisound.jpg",
+    width: 420,
+    height: 543,
+    surface: "#392d12",
+    position: "50% 44%",
+  });
+  assert.equal(getCoverDesign("new-case", mdxCover).src, mdxCover);
+  assert.equal(getCoverDesign("another-new-case").src, "/brand/isotipo-lime.svg");
 });
 
 test("cover alt and local cover existence are required when a cover is supplied", async (t) => {
@@ -224,13 +298,17 @@ test("repository portfolio validates both locales and hides every draft", async 
     en.map(({ slug }) => slug),
   );
   for (const locale of locales) {
-    const visibleSlugs = (await production.getAllProjects(locale)).map(
-      ({ slug }) => slug,
+    const projects = await production.getAllProjects(locale);
+    const visibleSlugs = projects.map(({ slug }) => slug);
+    const entrySlugs = getPortfolioEntries(projects).map(({ slug }) => slug);
+    assert.equal(
+      entrySlugs.includes(luquisoundToolsSlug),
+      luquisoundToolSlugs.some((slug) => visibleSlugs.includes(slug)),
     );
-    for (const slug of luquisoundWorkSlugs) {
-      assert.ok(
-        visibleSlugs.includes(slug),
-        `Missing Luquisound case: ${locale}/${slug}`,
+    for (const slug of visibleSlugs) {
+      assert.equal(
+        entrySlugs.includes(slug),
+        !luquisoundToolSlugs.some((toolSlug) => toolSlug === slug),
       );
     }
     for (const project of await development.getAllProjects(locale)) {

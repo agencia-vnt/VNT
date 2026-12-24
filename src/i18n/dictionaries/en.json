@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "VNT — Design and development of digital solutions",
-    "description": "We design and build websites, online catalogs, and custom systems for businesses.",
+    "description": "We design visual identities, websites, online catalogs, and custom systems. We also produce video content for brands.",
     "ogAlt": "VNT — Design and development of digital solutions"
   },
   "nav": {
@@ -20,23 +20,31 @@
   },
   "services": {
     "title": "What we can build for your business",
-    "intro": "From your first website to a tool that makes work easier for your team.",
+    "intro": "Meet VNT and see how we work on visual identity, video production, websites, online catalogs, and custom systems.",
     "items": [
       {
         "title": "Websites and landing pages",
-        "description": "Show what you do and make it easy for customers to get in touch. If you need a catalog, we organize products with categories, filters, and detail pages."
-      },
-      {
-        "title": "Custom systems",
-        "description": "Booking tools, quote calculators, and admin dashboards. We build around the way your team works."
-      },
-      {
-        "title": "Launch",
-        "description": "We get your site live and set up your domain, analytics, and the basics for search visibility."
+        "description": "Show what you do and make it easy for customers to get in touch. We can organize your catalog with categories, filters, and product pages."
       },
       {
         "title": "Maintenance and improvements",
-        "description": "If you need changes or new features after launch, we can keep working with you."
+        "description": "We can stay involved after launch if your project needs changes or new features."
+      },
+      {
+        "title": "Custom systems",
+        "description": "Booking tools, quote calculators, and admin dashboards built around how your team works."
+      },
+      {
+        "title": "Launch",
+        "description": "We publish the site and set up the domain, analytics, and the basics for search visibility."
+      },
+      {
+        "title": "Video production",
+        "description": "We film products and vehicles and edit the footage into videos for your social channels."
+      },
+      {
+        "title": "Visual identity",
+        "description": "We design your logo, choose colors and typefaces, and show you how to use them on your website and social channels."
       }
     ]
   },
@@ -61,6 +69,30 @@
       }
     ]
   },
+  "audiovisual": {
+    "clips": {
+      "mustang-01": "A Ford Mustang faces the camera with its headlights on under the workshop lights.",
+      "mustang-02": "Workshop lights reflected on the hood of a dark Mustang.",
+      "mustang-05": "Close-up of the Mustang’s three red tail lights.",
+      "abarth-01": "A red Abarth viewed from the front under hexagonal lights.",
+      "abarth-02": "Front wheel and reflections on the red side of the Abarth.",
+      "abarth-03": "Engine close-up with red connectors and yellow cables.",
+      "bmw-03": "Close-up of a BMW armrest and center console.",
+      "audi-tt-01": "A dark Audi TT in front of a workshop mural.",
+      "viking-02": "Low-angle view of the rear wheel of a classic white car.",
+      "jeep-04": "Red brake caliper behind the spokes of a black wheel.",
+      "jreel-optica": "Close-up of a gray Jeep’s headlight and reflections on the hood.",
+      "porsche-wheel": "Silver wheel and red brake caliper on a white Porsche.",
+      "porsche-escudo": "Porsche crest on white bodywork.",
+      "jeep-parrilla": "Front grille of a gray Jeep in the workshop.",
+      "khamrah-01": "A Khamrah perfume bottle backlit in amber.",
+      "cristal-01": "Light catching the facets of a glass bottle.",
+      "midnight-01": "Silhouette of a bottle against a dark blue background.",
+      "midnight-02": "Close-up of an orange bottle cap and handle.",
+      "studio-01": "Turquoise bottle with a gold cap against a black background.",
+      "studio-02": "Detail of the gold cap and turquoise neck of the bottle."
+    }
+  },
   "work": {
     "title": "Work",
     "featuredTitle": "Featured projects",
@@ -70,6 +102,10 @@
     "visitSite": "Visit the site",
     "luquisound": {
       "cardLabel": "Website and custom systems",
+      "toolsDescription": "Quotes, work orders and an AI assistant with Luquisound’s workshop knowledge.",
+      "toolsSummary": "Quotes from a phone, every vehicle’s history and an AI assistant with the workshop’s knowledge. Three tools that support Luquisound’s work, from the first inquiry to the next visit.",
+      "partialToolsDescription": "Internal tools built for Luquisound’s workshop.",
+      "partialToolsSummary": "Explore the tools we built for Luquisound’s workshop.",
       "cardTitle": "Luquisound",
       "cardSummary": "A website to showcase the workshop's installations and three tools to prepare quotes, track work orders, and consult the team's knowledge.",
       "cardCta": "Explore the four projects",
@@ -98,6 +134,25 @@
       "contactCta": "Let's talk about your project"
     },
     "preview": {
+      "captures": {
+        "luquisound": ["Car audio workshop homepage with a link to past installations."],
+        "aleatur": [
+          "Perfume store homepage with a link to the catalog.",
+          "Perfume catalog with search, filters, and product cards."
+        ],
+        "el-faraon-catering": [
+          "Catering homepage featuring a photograph of the venue.",
+          "Digital menu with daily specials and a WhatsApp link."
+        ],
+        "mat-pilates": [
+          "Pilates studio homepage with a photo of the space and a link to class times."
+        ],
+        "akdemia-autoescuela": [
+          "Driving school homepage featuring a car among practice cones."
+        ],
+        "argenpel": ["Industrial toilet paper product page with a product image."],
+        "rodrigo-stampone": ["Upcoming events with dates and ticket links."]
+      },
       "title": "Website",
       "storefront": {
         "home": "Homepage",
@@ -109,6 +164,8 @@
       "desktop": "Desktop",
       "mobile": "Mobile",
       "openSite": "Open live site",
+      "showCapture": "View screenshot",
+      "showLive": "View live site",
       "externalOnly": "The interactive preview is available on the VNT website. You can also open the live site in a new tab."
     },
     "empty": "We're putting these case studies together. In the meantime, get in touch and we'll walk you through the work.",
@@ -144,6 +201,8 @@
     "form": {
       "name": "Name",
       "email": "Email",
+      "dataUse": "We use these details to respond to your inquiry.",
+      "discardInquiry": "Changing languages will clear the details of your inquiry. Do you want to continue?",
       "company": "Company (optional)",
       "message": "Tell us about the project",
       "submit": "Send message",
@@ -155,6 +214,7 @@
       "reference": "Submission reference:",
       "honeypot": "Leave this field empty",
       "validation": {
+        "services": "Choose at least one service before sending.",
         "name": "Enter your name (up to 200 characters).",
         "email": "We need a valid email to reply.",
         "company": "Company names can have up to 200 characters.",

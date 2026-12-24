@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deliverContact } from "../src/lib/contact-delivery.ts";
+import { submitContact } from "../src/lib/contact-validation.ts";
 import { siteConfig } from "../src/site.config.ts";
 
 const submission = {
@@ -98,6 +99,30 @@ test("retries preserve the provider key and changed content or submission create
   assert.notEqual(keys[0], keys[2]);
   assert.notEqual(keys[0], keys[3]);
   assert.match(keys[0], /^vnt-contact\/[a-f0-9]{64}$/);
+});
+
+test("replaying a receipt on one instance succeeds without repeating the analytics event", async (t) => {
+  let receiptId = "replayed-receipt";
+  const { requests } = harness(t, async () => Response.json({ id: receiptId }));
+  const events = [];
+  const delivery = {
+    send: (...args) => deliverContact(...args, siteConfig),
+    onSubmitted: async (...properties) => events.push(properties),
+  };
+  const form = new FormData();
+  for (const [key, value] of Object.entries({ ...submission, submissionId })) {
+    form.set(key, value);
+  }
+  for (let i = 0; i < 2; i++) {
+    assert.deepEqual(await submitContact(form, delivery), { status: "success" });
+  }
+  assert.equal(requests.length, 2);
+  assert.deepEqual(events, [["es"]]);
+
+  receiptId = "another-receipt";
+  form.set("message", "Please tell me about a different project.");
+  assert.deepEqual(await submitContact(form, delivery), { status: "success" });
+  assert.deepEqual(events, [["es"], ["es"]]);
 });
 
 test("native retries without a submission UUID reuse the content key", async (t) => {

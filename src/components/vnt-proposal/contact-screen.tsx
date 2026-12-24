@@ -3,7 +3,15 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useEmbeddedView } from "./use-embedded-view";
 
-export function ContactScreen({ es, children }: { es: boolean; children: ReactNode }) {
+export function ContactScreen({
+  es,
+  email,
+  children,
+}: {
+  es: boolean;
+  email: string;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const embedded = useEmbeddedView();
   const focusPending = useRef(false);
@@ -44,7 +52,9 @@ export function ContactScreen({ es, children }: { es: boolean; children: ReactNo
   }, [open]);
 
   return (
-    <section
+    <main
+      id="contenido"
+      tabIndex={-1}
       aria-label={es ? "Contacto" : "Contact"}
       className="vp-bound vp-contact"
       data-open={open}
@@ -120,7 +130,7 @@ export function ContactScreen({ es, children }: { es: boolean; children: ReactNo
           </p>
           <button
             ref={start}
-            className="vp-compact"
+            className="vp-compact vp-contact-interactive"
             type="button"
             aria-controls="formulario"
             onClick={() => changeStage(true)}
@@ -128,6 +138,24 @@ export function ContactScreen({ es, children }: { es: boolean; children: ReactNo
             {embedded ? (es ? "Ver formulario" : "View form") : es ? "Empezar" : "Start"}{" "}
             <span aria-hidden="true">↓</span>
           </button>
+          <noscript>
+            <div className="vp-contact-fallback">
+              <a
+                className="vp-compact"
+                href={`/${es ? "es" : "en"}/contacto/formulario`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {es ? "Empezar" : "Start"} <span aria-hidden="true">↗</span>
+              </a>
+              <p className="vp-alternative">
+                {es ? "También podés escribirnos a" : "You can also write to"}{" "}
+                <a href={`mailto:${email}`} data-contact-source="contact-page">
+                  {email}
+                </a>
+              </p>
+            </div>
+          </noscript>
         </div>
       </section>
       <div
@@ -146,6 +174,6 @@ export function ContactScreen({ es, children }: { es: boolean; children: ReactNo
           {children}
         </section>
       </div>
-    </section>
+    </main>
   );
 }

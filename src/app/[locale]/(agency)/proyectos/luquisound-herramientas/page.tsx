@@ -4,7 +4,11 @@ import { ProposalHeader } from "@/components/vnt-proposal/chrome";
 import { ProposalProjectsLink } from "@/components/vnt-proposal/projects-link";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { luquisoundWorkSlugs } from "@/lib/luquisound";
+import {
+  getLuquisoundTools,
+  luquisoundToolSlugs,
+  luquisoundToolsSlug,
+} from "@/lib/luquisound";
 import { pageMetadata } from "@/lib/metadata";
 import { getAllProjects, isPublished } from "@/lib/projects";
 
@@ -16,14 +20,16 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const es = locale === "es";
+  const tools = getLuquisoundTools(await getAllProjects(locale));
+  if (tools.length === 0) notFound();
   const dictionary = await getDictionary(locale);
+  const labels = dictionary.work.luquisound;
+  const allTools = tools.length === luquisoundToolSlugs.length;
   return pageMetadata({
     locale,
-    path: "/proyectos/luquisound-herramientas",
+    path: `/proyectos/${luquisoundToolsSlug}`,
     title: es ? "Luquisound · Herramientas internas" : "Luquisound · Internal tools",
-    description: es
-      ? "Presupuestos, órdenes de trabajo y un asistente de IA con el conocimiento de Luquisound."
-      : "Quotes, work orders and an AI assistant with Luquisound’s workshop knowledge.",
+    description: allTools ? labels.toolsDescription : labels.partialToolsDescription,
     imageAlt: dictionary.meta.ogAlt,
   });
 }
@@ -38,16 +44,18 @@ export default async function LuquisoundTools({
   const es = locale === "es";
   const root = `/${locale}/proyectos`;
   const projects = await getAllProjects(locale);
-  const tools = luquisoundWorkSlugs
-    .filter((slug) => slug !== "luquisound")
-    .flatMap((slug) =>
-      projects.filter((entry) => entry.slug === slug && isPublished(entry, true)),
-    );
+  const labels = (await getDictionary(locale)).work.luquisound;
+  const tools = getLuquisoundTools(projects);
+  if (tools.length === 0) notFound();
+  const allTools = tools.length === luquisoundToolSlugs.length;
+  const hasSite = projects.some(
+    (project) => project.slug === "luquisound" && isPublished(project),
+  );
 
   return (
     <>
       <ProposalHeader locale={locale} active="proyectos" />
-      <div className="vp-case-document">
+      <main id="contenido" tabIndex={-1} className="vp-case-document">
         <article className="vp-bound vp-case vp-luqui-overview">
           <header className="vp-case-hero vp-case-grid">
             <div className="vp-case-top">
@@ -60,16 +68,18 @@ export default async function LuquisoundTools({
               <h1 className="vp-display">
                 {es ? "Herramientas internas" : "Internal tools"}
               </h1>
-              <Link href={`${root}/luquisound`} className="vp-case-back vp-luqui-site">
-                {es ? "Ver el caso de la web pública" : "Explore the public website case"}
-                <span aria-hidden="true">↗</span>
-              </Link>
+              {hasSite && (
+                <Link href={`${root}/luquisound`} className="vp-case-back vp-luqui-site">
+                  {es
+                    ? "Ver el caso de la web pública"
+                    : "Explore the public website case"}
+                  <span aria-hidden="true">↗</span>
+                </Link>
+              )}
             </div>
             <div className="vp-case-information">
               <p className="vp-case-summary">
-                {es
-                  ? "Presupuestos desde el celular, el historial de cada vehículo y un asistente de IA con el conocimiento del taller. Tres herramientas que acompañan el trabajo de Luquisound, de la primera consulta a la próxima visita."
-                  : "Quotes from a phone, every vehicle’s history and an AI assistant with the workshop’s knowledge. Three tools that support Luquisound’s work, from the first inquiry to the next visit."}
+                {allTools ? labels.toolsSummary : labels.partialToolsSummary}
               </p>
               <ul className="vp-luqui-tools">
                 {tools.map(({ slug, frontmatter }, index) => (
@@ -90,7 +100,7 @@ export default async function LuquisoundTools({
             </div>
           </header>
         </article>
-      </div>
+      </main>
     </>
   );
 }

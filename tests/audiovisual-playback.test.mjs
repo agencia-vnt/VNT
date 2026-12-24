@@ -141,6 +141,17 @@ test("retries a clip that errors during playback before advancing", async (t) =>
   assert.equal(active.at(-1), 1);
 });
 
+test("blocked autoplay keeps the poster without retrying or loading other clips", async (t) => {
+  const videos = [new Video(), new Video()];
+  videos[0].pendingPlay = Promise.reject(new DOMException("Blocked", "NotAllowedError"));
+  const { active } = start(t, videos);
+  await setImmediate();
+
+  assert.deepEqual(active, [0, null]);
+  assert.deepEqual(playCounts(videos), [1, 0]);
+  assert.ok(videos.every((video) => video.paused && video.loadCount === 0));
+});
+
 test("falls back to a static image when every clip fails", async (t) => {
   const videos = [new Video(), new Video()];
   for (const video of videos) video.failures = 2;

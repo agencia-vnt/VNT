@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { buttonStyles } from "@/components/ui/button";
@@ -88,31 +88,44 @@ function NotFoundContent({ locale }: { locale: Locale }) {
 }
 
 export function NotFoundScreen({ withChrome = false }: { withChrome?: boolean }) {
-  const locale = getPathLocale(usePathname());
+  const pathname = usePathname();
+  // La 404 global se genera una sola vez. La URL real se conoce al hidratar.
+  const [requestedPath, setRequestedPath] = useState("");
+  useEffect(() => {
+    setRequestedPath(pathname);
+  }, [pathname]);
+  const locale = getPathLocale(withChrome ? requestedPath : pathname);
   const dict = dictionaries[locale];
+  const title = `${dict.notFound.title} — ${siteConfig.name}`;
 
   // La 404 global no pasa por el layout localizado; sincronizamos el idioma
   // del documento una vez que conocemos el prefijo real de la URL.
   useEffect(() => {
-    document.title = `${dict.notFound.title} — ${siteConfig.name}`;
     if (withChrome) document.documentElement.lang = localeMap[locale];
-  }, [dict.notFound.title, locale, withChrome]);
-
-  const content = <NotFoundContent locale={locale} />;
-
-  if (!withChrome) return content;
+    else document.title = title;
+  }, [title, locale, withChrome]);
 
   return (
     <>
-      <a
-        href="#contenido"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-lima focus:px-4 focus:py-2 focus:text-sm focus:text-ink"
-      >
-        {dict.nav.skipToContent}
-      </a>
-      <Header locale={locale} dict={dict} />
-      <main id="contenido" className="flex-1">
-        {content}
+      {withChrome && (
+        <>
+          <title>{title}</title>
+          <meta name="description" content={dict.notFound.description} />
+          <a
+            href="#contenido"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-lima focus:px-4 focus:py-2 focus:text-sm focus:text-ink"
+          >
+            {dict.nav.skipToContent}
+          </a>
+        </>
+      )}
+      <Header
+        locale={locale}
+        dict={dict}
+        localePath={withChrome ? requestedPath : pathname}
+      />
+      <main id="contenido" tabIndex={-1} className="flex-1">
+        <NotFoundContent locale={locale} />
       </main>
       <Footer dict={dict} />
     </>

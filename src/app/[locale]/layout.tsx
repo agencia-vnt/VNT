@@ -5,8 +5,6 @@ import "@/app/globals.css";
 import { hostGrotesk } from "@/app/fonts";
 import { ContactAnalytics } from "@/components/contact-analytics";
 import { EmbeddedNavigation } from "@/components/embedded-navigation";
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
 import { SignatureArrival } from "@/components/signature-arrival";
 import { ProposalScreenTransition } from "@/components/vnt-proposal/screen-transition";
 import { isLocale, localeMap, locales } from "@/i18n/config";
@@ -77,11 +75,7 @@ export default async function LocaleLayout({
           {dict.nav.skipToContent}
         </a>
 
-        <Header locale={locale} dict={dict} />
-        <main id="contenido" className="flex-1">
-          {children}
-        </main>
-        <Footer dict={dict} />
+        {children}
 
         <ProposalScreenTransition />
         <SignatureArrival />

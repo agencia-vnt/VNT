@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import {
   type CSSProperties,
   type MouseEvent,
@@ -11,7 +11,11 @@ import {
 } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { getProjectViewport, type ProjectPreview } from "@/lib/project-previews";
+import {
+  getFallbackScreen,
+  getProjectViewport,
+  type ProjectPreview,
+} from "@/lib/project-previews";
 import { ProjectCaptureViewer } from "./project-capture-viewer";
 import type { CaseText } from "./project-case-copy";
 import type { DemoScreen } from "./project-case-demos";
@@ -64,31 +68,13 @@ const copy = {
   },
 } as const;
 
-function getFallbackScreen(slug: string, selected: 0 | 1, compact: boolean) {
-  if (slug === "aleatur") {
-    const page = selected === 0 ? "home" : "catalog";
-    const device = compact ? "mobile" : "desktop";
-    return {
-      src: `/vista-vnt/casos/aleatur-${page}-${device}.webp`,
-      ...getProjectViewport(slug, compact),
-    };
-  }
-  if (slug === "el-faraon-catering" && selected === 0) {
-    return { src: "/vista-vnt/casos/faraon-tour-inicio.webp", width: 1920, height: 1080 };
-  }
-  return {
-    src: `/vista-vnt/casos/${slug}-${selected ? "mobile" : "desktop"}.webp`,
-    width: selected ? 780 : 1600,
-    height: selected ? 1520 : 1000,
-  };
-}
-
 export function ProjectWebsiteCase({
   slug,
   client,
   locale,
   preview,
   demo,
+  previewLabels,
   storefront,
   story,
   stack,
@@ -99,6 +85,9 @@ export function ProjectWebsiteCase({
   locale: Locale;
   preview?: ProjectPreview;
   demo?: DemoScreen[];
+  previewLabels: Pick<Dictionary["work"]["preview"], "showCapture" | "showLive"> & {
+    captures?: string[];
+  };
   storefront?: Dictionary["work"]["preview"]["storefront"];
   story: CaseText;
   stack: string[];
@@ -108,6 +97,7 @@ export function ProjectWebsiteCase({
   const faraon = slug === "el-faraon-catering";
   const argen = slug === "argenpel";
   const [selection, setSelection] = useState<0 | 1 | null>(null);
+  const [showCapture, setShowCapture] = useState(false);
   const [viewerStart, setViewerStart] = useState<0 | 1 | null>(null);
   const [displayWidth, setDisplayWidth] = useState(0);
   const frame = useRef<HTMLDivElement>(null);
@@ -127,11 +117,12 @@ export function ProjectWebsiteCase({
       window.location.origin === argenLocalHost,
     () => false,
   );
-  const mobile = useSyncExternalStore(
+  const mobile = useSyncExternalStore<boolean | null>(
     subscribeMobile,
     () => window.matchMedia(mobileQuery).matches,
-    () => false,
+    () => null,
   );
+  const interactive = mobile !== null;
   const selected = selection ?? (mobile && !demo && !faraon && !storefront ? 1 : 0);
   const demoScreen = demo?.[selected];
   const screenLabels = storefront
@@ -142,22 +133,52 @@ export function ProjectWebsiteCase({
         ? [labels.landing, labels.menu]
         : [labels.desktop, labels.mobile];
   const external = selected === 0 ? preview?.desktop.url : preview?.mobile.url;
-  const url = localArgen ? argenLocalFrame : live ? external : null;
+  const liveUrl = localArgen ? argenLocalFrame : live ? external : null;
+  const url = showCapture ? null : liveUrl;
   const gutter = usePreviewGutter(localArgen ? null : url);
-  const compact = storefront ? mobile : selected === 1 || (faraon && mobile);
+  const compact = storefront ? !!mobile : selected === 1 || (faraon && !!mobile);
   const screen = demoScreen ?? getFallbackScreen(slug, selected, compact);
   const size = getProjectViewport(slug, compact);
   const aspect = url ? size.width / size.height : screen.width / screen.height;
   const viewLabel = screenLabels[selected];
   const viewerScreens = demoScreen?.captureWidth ? demo : undefined;
+  const details = previewLabels.captures;
+  const alt =
+    demoScreen?.alt ??
+    [
+      client,
+      interactive || storefront || faraon ? viewLabel : null,
+      details?.[selected] ?? details?.[0],
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  // La primera respuesta HTML desconoce el ancho de pantalla. El navegador
+  // puede elegir la captura móvil antes de hidratar, sin descargar las dos.
+  const mobileScreen =
+    !demo && !faraon && (storefront || selection === null)
+      ? getFallbackScreen(slug, storefront ? selected : 1, true)
+      : null;
+  const compactSizes = "min(90vw, 360px)";
   const screenshot = (
-    <Image
-      src={screen.src}
-      width={screen.width}
-      height={screen.height}
-      alt={demoScreen?.alt ?? `${client} · ${viewLabel}`}
-      unoptimized
-    />
+    <picture>
+      {mobileScreen && (
+        <source
+          media={mobileQuery}
+          sizes={compactSizes}
+          srcSet={
+            getImageProps({ ...mobileScreen, alt, sizes: compactSizes }).props.srcSet
+          }
+        />
+      )}
+      <Image
+        src={screen.src}
+        width={screen.width}
+        height={screen.height}
+        alt={alt}
+        unoptimized={Boolean(demoScreen)}
+        sizes={demoScreen ? undefined : compact ? compactSizes : "min(90vw, 1120px)"}
+      />
+    </picture>
   );
 
   function openViewer(event: MouseEvent<HTMLButtonElement>) {
@@ -183,16 +204,28 @@ export function ProjectWebsiteCase({
             <legend className="sr-only">
               {locale === "es" ? "Cambiar vista" : "Change view"}
             </legend>
-            {([0, 1] as const).map((index) => (
-              <button
-                type="button"
-                key={index}
-                aria-pressed={selected === index}
-                onClick={() => setSelection(index)}
-              >
-                {screenLabels[index]}
-              </button>
-            ))}
+            {([0, 1] as const).map((index) =>
+              interactive ? (
+                <button
+                  type="button"
+                  key={index}
+                  aria-pressed={selected === index}
+                  onClick={() => setSelection(index)}
+                >
+                  {screenLabels[index]}
+                </button>
+              ) : (
+                <a
+                  key={index}
+                  href={demo?.[index].src ?? getFallbackScreen(slug, index, false).src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="sr-only">{labels.enlarge} · </span>
+                  {screenLabels[index]}
+                </a>
+              ),
+            )}
           </fieldset>
         </div>
       </div>
@@ -203,7 +236,11 @@ export function ProjectWebsiteCase({
           ref={frame}
           style={
             {
-              "--vp-faraon-aspect": aspect,
+              "--vp-screen-aspect": aspect,
+              "--vp-mobile-aspect":
+                !url && mobileScreen
+                  ? mobileScreen.width / mobileScreen.height
+                  : undefined,
               maxWidth: demoScreen?.captureWidth,
             } as CSSProperties
           }
@@ -228,7 +265,7 @@ export function ProjectWebsiteCase({
                 transform: `scale(${displayWidth / size.width})`,
               }}
             />
-          ) : viewerScreens ? (
+          ) : viewerScreens && interactive ? (
             <button
               type="button"
               aria-haspopup="dialog"
@@ -238,22 +275,29 @@ export function ProjectWebsiteCase({
               {screenshot}
             </button>
           ) : (
-            <a
-              href={external ?? screen.src}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={external ? labels.open : undefined}
-            >
+            <a href={external ?? screen.src} target="_blank" rel="noopener noreferrer">
+              {external && <span className="sr-only">{labels.open} · </span>}
               {screenshot}
             </a>
           )}
         </div>
       </div>
       <div className="vp-case-grid vp-project-website-links">
-        {demo || url ? (
-          <p>{demo ? labels.private : localArgen ? null : labels.live}</p>
+        {demo ? (
+          <p>{labels.private}</p>
+        ) : liveUrl ? (
+          <p>
+            {!showCapture && !localArgen && <span>{labels.live}</span>}
+            <button type="button" onClick={() => setShowCapture(!showCapture)}>
+              {showCapture ? previewLabels.showLive : previewLabels.showCapture}
+            </button>
+          </p>
         ) : null}
-        {viewerScreens ? (
+        {viewerScreens && !interactive ? (
+          <a href={screen.src} target="_blank" rel="noopener noreferrer">
+            {labels.enlarge}
+          </a>
+        ) : viewerScreens ? (
           <button type="button" aria-haspopup="dialog" onClick={openViewer}>
             {labels.enlarge}
           </button>

@@ -3,7 +3,7 @@ import "server-only";
 import path from "node:path";
 import { cache } from "react";
 import { defaultLocale, type Locale, locales } from "@/i18n/config";
-import { isLuquisoundWork, luquisoundWorkSlugs } from "./luquisound";
+import { getPortfolioEntries } from "./luquisound";
 import { createProjectContent } from "./project-content";
 
 export type { Project, ProjectFrontmatter } from "./project-content";
@@ -23,9 +23,6 @@ export const getProject = cache(content.getProject);
 export const getAllProjects = cache(content.getAllProjects);
 export const getFeaturedProjects = cache(content.getFeaturedProjects);
 
-/** El índice usa la posición histórica del sitio como entrada a la marca. */
 export const getPortfolioProjects = cache(async (locale: Locale) =>
-  (await getAllProjects(locale)).filter(
-    ({ slug }) => !isLuquisoundWork(slug) || slug === luquisoundWorkSlugs[0],
-  ),
+  getPortfolioEntries(await getAllProjects(locale)),
 );

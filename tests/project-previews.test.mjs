@@ -6,7 +6,11 @@ import matter from "gray-matter";
 import { getProjectCaseCopy } from "../src/components/vnt-proposal/project-case-copy.ts";
 import { getProjectDemo } from "../src/components/vnt-proposal/project-case-demos.ts";
 import { getProjectToolNotes } from "../src/components/vnt-proposal/project-case-tools.ts";
-import { getProjectPreview, getProjectViewport } from "../src/lib/project-previews.ts";
+import {
+  getFallbackScreen,
+  getProjectPreview,
+  getProjectViewport,
+} from "../src/lib/project-previews.ts";
 
 const cases = [
   ["mat-pilates", "https://matpilatescn.com/"],
@@ -37,6 +41,42 @@ test("public previews use the authorized live documents in both locales", async 
       const { data } = matter(await readFile(file, "utf8"));
       assert.equal(data.draft, false);
       assert.equal(new URL(data.url).origin, new URL(desktopUrl).origin);
+    }
+  }
+});
+
+test("every live case has local screenshots and localized descriptions for each page", async () => {
+  for (const locale of ["es", "en"]) {
+    const file = path.join(
+      process.cwd(),
+      "src",
+      "i18n",
+      "dictionaries",
+      `${locale}.json`,
+    );
+    const { captures } = JSON.parse(await readFile(file, "utf8")).work.preview;
+    for (const [slug, desktopUrl, mobileUrl = desktopUrl] of cases) {
+      const captions = captures[slug];
+      assert.equal(
+        captions?.length,
+        desktopUrl === mobileUrl ? 1 : 2,
+        `${locale}/${slug}`,
+      );
+      assert.ok(
+        captions.every((text) => text.trim()),
+        slug,
+      );
+      assert.equal(new Set(captions).size, captions.length, slug);
+    }
+  }
+  for (const [slug] of cases) {
+    for (const compact of [false, true]) {
+      const first = getFallbackScreen(slug, 0, compact);
+      const second = getFallbackScreen(slug, 1, compact);
+      assert.notEqual(first.src, second.src, slug);
+      for (const screen of [first, second]) {
+        await access(path.join(process.cwd(), "public", screen.src));
+      }
     }
   }
 });

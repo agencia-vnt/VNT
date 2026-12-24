@@ -1,14 +1,17 @@
 .av-shell {
   isolation: isolate;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 .av-cover {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(max-content, 1fr) auto minmax(0, 1fr);
   min-height: 100svh;
 }
 .av-cover .vp-header {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  align-self: start;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -21,12 +24,9 @@
   transition-delay: 0.08s, 0s;
 }
 .av-intro {
-  position: relative;
   display: grid;
   place-items: center;
-  min-height: 100dvh;
-  isolation: isolate;
-  background: #0f0b16;
+  min-height: 0;
 }
 .av-film,
 .av-scrim {
@@ -62,6 +62,15 @@
 }
 .av-intro[data-av-ready="true"] .av-scrim {
   opacity: 1;
+}
+@media (scripting: none) {
+  .av-cover .vp-header,
+  .av-intro .av-scrim,
+  .av-intro-copy [data-vp-page-piece="waiting"] {
+    opacity: 1;
+    visibility: visible;
+    translate: none;
+  }
 }
 .av-intro-grid {
   display: grid;
@@ -101,7 +110,9 @@
   text-wrap: pretty;
 }
 .av-button {
-  width: clamp(112px, 12.72vw, 183px);
+  min-width: clamp(112px, 12.72vw, 183px);
+  width: max-content;
+  padding-inline: clamp(6px, 1vw, 15px);
   text-align: left;
   font-size: 15px;
   text-decoration: none;
@@ -121,7 +132,6 @@
   translate: calc(100% + 7px + 2px) 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* The shared :not(:focus-within) entrance would replay on every tab click. */
   .av-tabs {
     animation: vp-page-piece-in 630ms cubic-bezier(0.25, 0.7, 0.3, 1) 95ms backwards;
   }
@@ -171,9 +181,14 @@
   text-wrap: balance;
 }
 .av-tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: max-content;
+  max-width: 100%;
   gap: 7px;
-  flex-wrap: wrap;
+}
+.av-tabs .av-button {
+  width: auto;
 }
 .av-category-player {
   grid-column: 7 / 13;
@@ -190,6 +205,11 @@
   height: auto;
   background: #0f0b16;
 }
+@media (min-width: 801px) and (max-height: 640px) {
+  .av-category-video {
+    width: min(100%, calc(max(240px, 100dvh - 135px) * 9 / 16));
+  }
+}
 .av-layer {
   position: absolute;
   inset: 0;
@@ -200,6 +220,9 @@
 .av-layer[data-base="true"] {
   z-index: 0;
   opacity: 1;
+}
+.av-layer[data-empty="true"] {
+  background: #0f0b16;
 }
 .av-layer[data-base="false"][data-show="true"] {
   opacity: 1;
@@ -268,7 +291,7 @@
     );
   }
   .av-button {
-    width: 90.85px;
+    min-width: 90.85px;
     justify-content: center;
     padding-inline: 6px;
     font-size: 12px;
@@ -277,7 +300,7 @@
     display: none;
   }
   .av-category-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     padding-block: 14px 37px;
   }
@@ -314,6 +337,9 @@
   }
 }
 @media (max-width: 420px) {
+  .av-tabs .av-button {
+    padding-inline: clamp(2px, 10vw - 30px, 6px);
+  }
   .av-intro-copy p span,
   .av-category-copy p span {
     display: inline;
@@ -329,7 +355,7 @@
   .av-category-grid {
     flex: 1 1 0;
     min-height: 0;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(min(45dvh, 240px), 1fr);
     align-items: stretch;
     padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
@@ -441,13 +467,13 @@
     max-height: 160px;
     background: linear-gradient(180deg, #0f0b16bc, #0f0b1600);
   }
-  .av-stage-ui[inert] .vp-header,
-  .av-stage-ui[inert] .av-category-copy {
+  .av-stage-ui[data-hidden="true"]:not(:focus-within) .vp-header,
+  .av-stage-ui[data-hidden="true"]:not(:focus-within) .av-category-copy {
     translate: 0 -12px;
     opacity: 0;
   }
-  .av-stage-ui[inert]::before,
-  .av-stage-ui[inert]::after {
+  .av-stage-ui[data-hidden="true"]:not(:focus-within)::before,
+  .av-stage-ui[data-hidden="true"]:not(:focus-within)::after {
     opacity: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -461,12 +487,12 @@
     .av-stage-ui::after {
       transition: opacity 350ms var(--av-ease);
     }
-    .av-stage-ui[inert] .vp-header,
-    .av-stage-ui[inert] .av-category-copy {
+    .av-stage-ui[data-hidden="true"]:not(:focus-within) .vp-header,
+    .av-stage-ui[data-hidden="true"]:not(:focus-within) .av-category-copy {
       transition-duration: 480ms;
     }
-    .av-stage-ui[inert]::before,
-    .av-stage-ui[inert]::after {
+    .av-stage-ui[data-hidden="true"]:not(:focus-within)::before,
+    .av-stage-ui[data-hidden="true"]:not(:focus-within)::after {
       transition-duration: 600ms;
     }
   }

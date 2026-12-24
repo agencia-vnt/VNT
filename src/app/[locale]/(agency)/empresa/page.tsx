@@ -13,24 +13,6 @@ const copy = {
     title: ["Qué podemos hacer", "por tu negocio"],
     method: "Cómo trabajamos",
     photo: "Notebook con el logo de VNT Agencia sobre una pantalla violeta",
-    services: [
-      [
-        "Sitios web y landings",
-        "Mostrá qué hacés y facilitá que tus clientes te contacten. Si necesitás un catálogo, organizamos tus productos con categorías, filtros y fichas.",
-      ],
-      [
-        "Mantenimiento y mejoras",
-        "Si el proyecto necesita ajustes o funciones nuevas después del lanzamiento, podemos seguir acompañándote.",
-      ],
-      [
-        "Sistemas a medida",
-        "Turnos, cotizadores y paneles de gestión. Diseñamos la herramienta alrededor de cómo trabaja tu equipo.",
-      ],
-      [
-        "Puesta en marcha",
-        "Nos ocupamos de publicar el sitio y configurar el dominio, las métricas y las bases para que lo encuentren en buscadores.",
-      ],
-    ],
     steps: [
       [
         "Un equipo, de principio a fin",
@@ -50,24 +32,6 @@ const copy = {
     title: ["What we can build", "for your business"],
     method: "How we work",
     photo: "Laptop displaying the VNT Agency logo on a violet screen",
-    services: [
-      [
-        "Websites and landing pages",
-        "Show what you do and make it easy for customers to get in touch. We can organize your catalog with categories, filters, and product pages.",
-      ],
-      [
-        "Maintenance and improvements",
-        "We can stay involved after launch if your project needs changes or new features.",
-      ],
-      [
-        "Custom systems",
-        "Booking tools, quote calculators, and admin dashboards built around how your team works.",
-      ],
-      [
-        "Launch",
-        "We publish the site and set up the domain, analytics, and the basics for search visibility.",
-      ],
-    ],
     steps: [
       [
         "One team from start to finish",
@@ -95,9 +59,7 @@ export async function generateMetadata({
     locale,
     path: "/empresa",
     title: es ? "Agencia" : "Agency",
-    description: es
-      ? "Diseño y desarrollo digital para negocios: conocé la agencia y cómo trabajamos."
-      : "Digital design and development for businesses: meet the agency and see how we work.",
+    description: dictionary.services.intro,
     imageAlt: dictionary.meta.ogAlt,
   });
 }
@@ -110,6 +72,7 @@ export default async function PreviewStudio({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = copy[locale];
+  const { services } = await getDictionary(locale);
   const es = locale === "es";
   return (
     <>
@@ -136,13 +99,22 @@ export default async function PreviewStudio({
                   : "Need a new website or a simpler way to run part of your business? Tell us what you want to solve."}
               </p>
               <div className="vp-banner-actions">
-                <Link href={`/${locale}/contacto`} className="vp-compact vp-banner-link">
+                <Link
+                  href={`/${locale}/contacto`}
+                  className="vp-compact vp-banner-link"
+                  data-contact-source="contact-cta"
+                >
                   {es ? "Hablemos" : "Let’s talk"} <span aria-hidden="true">↗</span>
                 </Link>
                 <p className="vp-studio-social">
                   <span>
                     {es ? "O escribinos a" : "Or email us at"}{" "}
-                    <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+                    <a
+                      href={`mailto:${siteConfig.email}`}
+                      data-contact-source="contact-cta"
+                    >
+                      {siteConfig.email}
+                    </a>
                   </span>
                   <a
                     className="vp-studio-instagram"
@@ -170,16 +142,16 @@ export default async function PreviewStudio({
             alt={t.photo}
             width={2048}
             height={1365}
-            unoptimized
+            sizes="(max-width: 800px) 89vw, (max-width: 1440px) 36vw, 516px"
             priority
           />
         }
       >
         <ul className="vp-services">
-          {t.services.map(([title, desc]) => (
+          {services.items.map(({ title, description }) => (
             <li key={title}>
               <h2>{title}</h2>
-              <p>{desc}</p>
+              <p>{description}</p>
             </li>
           ))}
         </ul>

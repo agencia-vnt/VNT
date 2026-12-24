@@ -3,8 +3,21 @@ import type { ErrorResponse } from "resend";
 import type { ContactDeliveryIssue } from "./contact";
 import type { ContactSubmission } from "./contact-validation";
 
-type DeliveryStatus = "sent" | ContactDeliveryIssue;
+export type DeliveryStatus = "sent" | "duplicate" | ContactDeliveryIssue;
 type ContactConfig = { email: string; contactSender: string };
+
+// Los reintentos pueden devolver el mismo acuse de Resend. Sólo se recuerdan
+// identificadores recientes en este proceso, sin datos del formulario.
+const recentReceipts = new Set<string>();
+function acknowledge(id: string): DeliveryStatus {
+  if (recentReceipts.has(id)) return "duplicate";
+  if (recentReceipts.size >= 1024) {
+    const oldest = recentReceipts.values().next();
+    if (!oldest.done) recentReceipts.delete(oldest.value);
+  }
+  recentReceipts.add(id);
+  return "sent";
+}
 
 const providerCodes = new Set<string>([
   "application_error",
@@ -109,7 +122,7 @@ export async function deliverContact(
       logFailure("invalid_receipt", response.status);
       return "uncertain";
     }
-    return "sent";
+    return acknowledge(receipt.id);
   } catch {
     logFailure("network_or_timeout");
     return "uncertain";

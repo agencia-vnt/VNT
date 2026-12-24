@@ -75,15 +75,20 @@ export async function generateMetadata({
   if (!project || !isPublished(project)) notFound();
 
   const dict = await getDictionary(locale);
-  const { title, summary, cover, coverAlt } = project.frontmatter;
+  const { title, client, summary, cover, coverAlt } = project.frontmatter;
+  const withClient = (text: string) =>
+    text.toLowerCase().includes(client.toLowerCase()) ? text : `${client} · ${text}`;
+  const heading = withClient(title.replaceAll("\n", " "));
 
   return pageMetadata({
     locale,
     path: `/proyectos/${slug}`,
-    title: title.replaceAll("\n", " "),
+    title: heading,
     description: summary,
     type: "article",
-    image: cover ? { url: cover, alt: coverAlt ?? title } : undefined,
+    image: cover
+      ? { url: cover, alt: coverAlt ? withClient(coverAlt) : heading }
+      : undefined,
     imageAlt: dict.meta.ogAlt,
   });
 }
@@ -106,6 +111,7 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
   const demo = getProjectDemo(slug, locale);
   const story = (preview || demo) && getProjectCaseCopy(slug, locale);
   const storefront = slug === "aleatur" ? dict.work.preview.storefront : undefined;
+  const captures: Record<string, string[]> = dict.work.preview.captures;
   const site = url ?? preview?.desktop.url;
   const alternate =
     preview?.mobile.url !== preview?.desktop.url ? preview?.mobile.url : undefined;
@@ -119,7 +125,7 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
   return (
     <>
       <ProposalHeader locale={locale} active="proyectos" />
-      <div className="vp-case-document">
+      <main id="contenido" tabIndex={-1} className="vp-case-document">
         <article className="vp-bound vp-case">
           <header className="vp-case-hero vp-case-grid">
             <div className="vp-case-top">
@@ -198,6 +204,11 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
               locale={locale}
               preview={preview}
               demo={demo}
+              previewLabels={{
+                showCapture: dict.work.preview.showCapture,
+                showLive: dict.work.preview.showLive,
+                captures: captures[slug],
+              }}
               storefront={storefront}
               story={story}
               stack={stack}
@@ -259,7 +270,11 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
                     : "Tell us what you need and we’ll figure out how to make it happen."}
                 </p>
                 <div className="vp-banner-actions">
-                  <Link href={`${root}/contacto`} className="vp-compact vp-banner-link">
+                  <Link
+                    href={`${root}/contacto`}
+                    className="vp-compact vp-banner-link"
+                    data-contact-source="contact-cta"
+                  >
                     {es ? "Hablemos" : "Let’s talk"} <span aria-hidden="true">↗</span>
                   </Link>
                 </div>
@@ -274,7 +289,7 @@ export default async function PreviewCase({ params }: { params: Promise<Params> 
             />
           </div>
         </section>
-      </div>
+      </main>
     </>
   );
 }

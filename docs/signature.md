@@ -43,7 +43,7 @@ fila, conservando su alineación.
 
 | Proyecto | Variante y ubicación |
 | --- | --- |
-| VNT | Mantiene 11/28/12 px también en móvil. En escritorio comparte fila con el mail, a la derecha; en móvil cierra el footer, a la izquierda. Es la firma del propio estudio. |
+| VNT | La firma propia aparece en el pie de la página 404. Mantiene 11/28/12 px también en móvil. La portada usa un pie distinto con enlace a Agencia y ubicación. |
 | Rodrigo Stampone | Conserva Rodrigo y 4SIDE a la izquierda y la firma a la derecha, también en móvil. Hasta 42rem usa texto fluido entre 10 y 12 px, logo entre 22 y 28 px, separación de 8 px y espaciado entre letras de 0. La variante responde a la referencia visual elegida. |
 | Aleatur | Variante compacta por debajo de 768 px. En móvil comparte fila con la marca; los contactos quedan debajo. |
 | AKDemia | Variante compacta por debajo de 768 px. En móvil queda debajo del copyright, alineada a la derecha. |

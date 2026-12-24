@@ -33,11 +33,12 @@ export default async function PreviewContact({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const es = locale === "es";
+  const dict = await getDictionary(locale);
   return (
     <>
       <ProposalHeader locale={locale} active="contacto" />
-      <ContactScreen es={es}>
-        <ProposalForm es={es} email={siteConfig.email} />
+      <ContactScreen es={es} email={siteConfig.email}>
+        <ProposalForm es={es} email={siteConfig.email} messages={dict.contact.form} />
       </ContactScreen>
     </>
   );

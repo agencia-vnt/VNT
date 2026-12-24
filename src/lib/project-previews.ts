@@ -76,3 +76,22 @@ export function getProjectViewport(slug: string, compact: boolean) {
   if (slug === "argenpel") return { width: 1440, height: 900 };
   return { width: 1280, height: slug === "el-faraon-catering" ? 720 : 800 };
 }
+
+export function getFallbackScreen(slug: string, selected: 0 | 1, compact: boolean) {
+  if (slug === "aleatur") {
+    const page = selected === 0 ? "home" : "catalog";
+    const device = compact ? "mobile" : "desktop";
+    return {
+      src: `/vista-vnt/casos/aleatur-${page}-${device}.webp`,
+      ...getProjectViewport(slug, compact),
+    };
+  }
+  if (slug === "el-faraon-catering" && selected === 0) {
+    return { src: "/vista-vnt/casos/faraon-tour-inicio.webp", width: 1920, height: 1080 };
+  }
+  return {
+    src: `/vista-vnt/casos/${slug}-${selected ? "mobile" : "desktop"}.webp`,
+    width: selected ? 780 : 1600,
+    height: selected ? 1520 : 1000,
+  };
+}

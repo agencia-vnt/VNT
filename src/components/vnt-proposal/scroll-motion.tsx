@@ -134,7 +134,9 @@ function MotionPage({ children, ambient }: { children: ReactNode; ambient: boole
         const pane = node.closest<HTMLElement>("[data-vp-scroll]");
         const clip = pane ? clips.get(pane) : undefined;
         const mobileStudio = narrow && pane?.classList.contains("vp-studio-aside");
-        const focused = node.contains(document.activeElement);
+        const focused =
+          node.contains(document.activeElement) &&
+          document.activeElement?.matches(":focus-visible");
         const entry = clip
           ? scrollEase((clip.bottom - top) / (mobileStudio ? 55 : edge * 2.35))
           : 1;

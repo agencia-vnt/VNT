@@ -34,7 +34,14 @@ export function startAutoHide(
   // Wait for the click so the same gesture cannot hit a newly revealed link.
   stage.addEventListener("click", reveal, { signal });
   panel.addEventListener("scroll", extend, { signal });
-  panel.addEventListener("focusin", cancel, { signal });
+  panel.addEventListener(
+    "focusin",
+    () => {
+      cancel();
+      setHidden(false);
+    },
+    { signal },
+  );
   panel.addEventListener("focusout", extend, { signal });
   page.addEventListener("visibilitychange", reveal, { signal });
 

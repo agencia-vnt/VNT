@@ -41,11 +41,14 @@ export function startClipSequence(
       video.pause();
     };
 
-    function fail() {
+    function fail(reason?: unknown) {
       // A single failure can emit both an error event and a rejected play().
       if (signal.aborted) return;
       stop();
-      if (!retry) play(index, skipped, true);
+      // Un bloqueo de reproducción automática afecta a toda la lista.
+      if (reason instanceof DOMException && reason.name === "NotAllowedError")
+        onActive(null);
+      else if (!retry) play(index, skipped, true);
       else if (skipped + 1 < videos.length) play(next, skipped + 1);
       else onActive(null);
     }

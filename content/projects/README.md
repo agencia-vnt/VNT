@@ -39,9 +39,9 @@ descubrirlo en producción).
 | `url`      | no | Link al sitio publicado |
 | `cover`    | no | Ruta dentro de `/public`, ej: `/projects/slug/cover.jpg` |
 | `coverAlt` | si hay `cover` | Descripción de la portada (accesibilidad y SEO) |
-| `featured` | no | `true` para que aparezca en la home |
-| `order`    | no | Número: más chico = más arriba. Por defecto 999 |
-| `draft`    | no | `true` = se ve en local, nunca en producción |
+| `featured` | no | Selección de `getFeaturedProjects`. La portada actual no muestra una lista de destacados |
+| `order`    | no | Orden ascendente de los casos que se añaden después de la selección fija. Por defecto 999 |
+| `draft`    | no | `true` permite revisar la URL en desarrollo y la excluye de la galería y de producción |
 
 `draft` controla únicamente la publicación del caso. `status` describe el
 trabajo: `live` significa que está publicado o en uso, `delivered` que se
@@ -56,6 +56,21 @@ ejemplo: `["Sitio institucional", "Panel de contenidos"]`. `status`, `kind` y
 `draft` deben coincidir en ambos idiomas; `scope` se traduce. Los casos
 anteriores que no definan estos campos conservan los valores por defecto.
 
+## Qué se muestra en cada ficha
+
+La cabecera y los metadatos siempre salen del frontmatter. En una ficha
+nueva se muestra el cuerpo MDX. Si la ficha tiene un visor o una demo y
+un relato en `src/components/vnt-proposal/project-case-copy.ts`, ese relato
+sustituye al cuerpo MDX. Las imágenes del MDX se siguen validando en el build.
+Las notas de herramientas están en `project-case-tools.ts`, las demos en
+`project-case-demos.ts` y las direcciones de los visores en `src/lib/project-previews.ts`.
+
+El índice conserva las primeras posiciones de `portfolioOrder` y agrupa las
+herramientas publicadas de Luquisound en una sola tarjeta. Los casos nuevos
+se agregan automáticamente. Para cada tarjeta se usa la imagen de
+`project-covers.ts`, la portada del MDX o, si faltan ambas, el isotipo de VNT.
+Los detalles del recorrido están en [Portfolio](../../docs/portfolio.md).
+
 ## Imágenes
 
 Van en `public/projects/<slug>/`. En el MDX se referencian desde la raíz:
@@ -67,8 +82,8 @@ Van en `public/projects/<slug>/`. En el MDX se referencian desde la raíz:
 
 Componentes disponibles dentro del `.mdx`, sin importar nada:
 
-- `<Figure src width height alt caption narrow />` — imagen optimizada; `narrow`
-  es opcional y limita el ancho de una captura vertical
+- `<Figure src width height alt caption narrow />` muestra una imagen con enlace
+  al original. `narrow` es opcional y limita el ancho de una captura vertical
 - `<Grid>` — dos imágenes lado a lado
 - `<Quote author="...">` — cita destacada del cliente
 

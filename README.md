@@ -1,8 +1,8 @@
 # VNT — sitio del estudio
 
-Landing y portfolio de VNT: identidad y sitios web, y sistemas y herramientas
-a medida. Las firmas de los sitios de clientes usan enlaces estables de VNT;
-el contrato vive en `docs/signature.md` y su registro e informes son privados.
+Landing y portfolio de VNT con identidad visual, producción audiovisual,
+sitios web y sistemas a medida. Los sitios de clientes usan enlaces estables de VNT.
+El contrato vive en `docs/signature.md` y su registro e informes son privados.
 
 ## Stack
 
@@ -11,13 +11,15 @@ el contrato vive en `docs/signature.md` y su registro e informes son privados.
 | Framework | Next.js 16 (App Router) | Páginas estáticas, contacto y rutas de firma en servidor; Vercel |
 | Lenguaje | TypeScript en modo estricto | |
 | Estilos | Tailwind CSS v4 | Los tokens de marca viven en `src/app/globals.css` |
-| Contenido | MDX en `content/projects/` | Sin CMS: los casos se versionan en git como el código |
-| Animación | `motion` | Una sola primitiva (`<Reveal />`), respeta `prefers-reduced-motion` |
-| Formulario | Server Action + Resend | Funciona incluso con JavaScript deshabilitado |
+| Contenido | MDX y registros de casos en TypeScript | Casos y recursos versionados junto al sitio |
+| Animación | CSS y componentes de `vnt-proposal` | Respetan `prefers-reduced-motion` |
+| Formulario | Server Action + Resend | Con JavaScript en Contacto y sin JavaScript en la ruta auxiliar |
 | Lint y formato | Biome | Una herramienta en vez de ESLint + Prettier |
 | Paquetes | pnpm | |
 
 ## Arrancar
+
+Usar Node 24 y pnpm como en CI.
 
 ```bash
 pnpm install
@@ -61,12 +63,12 @@ src/
   app/
     fonts/                  Host Grotesk, autohospedada con next/font/local.
     globals.css            Tokens de marca: colores, tipografías, espaciados.
-    [locale]/              Todas las páginas, bajo /es y /en.
+    [locale]/(agency)/     Inicio, Proyectos, Audiovisual, Agencia y Contacto.
     robots.ts sitemap.ts   Se generan solos a partir del contenido.
   components/
     ui/                    Piezas base (Container, Button, Section, Reveal).
-    layout/                Header, Footer, cambio de idioma.
-    sections/              Bloques de la home.
+    layout/                Cabecera y pie de la página 404.
+    vnt-proposal/          Navegación, estilos, galería, fichas, videos y formulario.
     mdx.tsx                Estilos y componentes disponibles dentro de un .mdx.
   i18n/                    Idiomas y textos de interfaz.
   lib/projects.ts          Acceso de servidor al portfolio y caché por render.
@@ -76,8 +78,9 @@ src/
 ## Dónde tocar cada cosa
 
 - **Nombre, mail, redes, integrantes** → `src/site.config.ts`
-- **Colores y tipografías** → el bloque `@theme` de `src/app/globals.css`
-- **Textos de la interfaz** → `src/i18n/dictionaries/es.json` (y `en.json`)
+- **Apariencia** → `src/app/globals.css`, `src/components/vnt-proposal/proposal.css` y los estilos de Audiovisual
+- **Textos** → `src/i18n/dictionaries/{es,en}.json`, páginas en `(agency)` y registros de casos en `vnt-proposal`
+- **Servicios de Contacto** → `src/lib/proposal-contact.ts` contiene las opciones aceptadas en ambos idiomas
 - **Proyectos del portfolio** → `content/projects/`, ver el
   [README de contenido](content/projects/README.md)
 - **Crédito para sitios de clientes** → `docs/signature.md`
@@ -210,19 +213,28 @@ respuesta anterior fue incierta. Resend conserva esas claves durante 24 horas.
 La aceptación del proveedor y la recepción en Gmail se comprueban por separado.
 [Claves de idempotencia de Resend](https://resend.com/docs/dashboard/emails/idempotency-keys)
 
+Sin JavaScript, el enlace de inicio abre `/[locale]/contacto/formulario` en
+otra pestaña. Esa página permite el POST nativo, queda fuera de los visores y
+del sitemap y apunta a Contacto como URL canónica. La vista de VALMA sigue
+siendo de solo lectura. Con JavaScript, cambiar de idioma pide confirmación
+cuando hay una consulta sin enviar. No se persiste el borrador en el navegador.
+
 ## Medición de consultas
 
 Se reutiliza `@vercel/analytics`, sin un servicio de seguimiento adicional:
 
 | Evento | Qué demuestra | Propiedades |
 |---|---|---|
-| `contact_clicked` | Clic a la página de contacto | `locale`, `source` |
+| `contact_clicked` | Entrada a Contacto desde otra sección, sin cambios de idioma | `locale`, `source` |
 | `email_clicked` | Clic a un enlace de correo, no un mensaje enviado | `locale`, `source` |
 | `contact_submitted` | Envío aceptado por Resend, no recepción en la casilla | `locale` |
 
 Las propiedades tienen valores controlados: no se envían nombres, direcciones,
 mensajes, texto de enlaces ni URLs aportadas por visitantes. Los errores de
 medición no interrumpen la navegación ni cambian el resultado de un envío.
+Para no volver a contar un acuse repetido, cada proceso recuerda los últimos
+1024 identificadores de Resend. El registro se pierde al reiniciar y no se
+comparte entre instancias. El proveedor mantiene la idempotencia del correo.
 
 Los [eventos personalizados de Vercel](https://vercel.com/docs/analytics/custom-events)
 requieren Pro o Enterprise. Verificar el plan del equipo antes de dar por
@@ -230,5 +242,5 @@ aceptada la medición; este cambio no contrata ni modifica planes.
 La medición de firmas usa contadores propios en Postgres y no depende de esos
 eventos personalizados: diferencia accesos y llegadas confirmadas a VNT.
 
-El alcance, los criterios de cierre y los pendientes editoriales están en
-[`docs/action-plan.md`](docs/action-plan.md).
+El plan de octubre está en [docs/action-plan.md](docs/action-plan.md).
+La estructura vigente de las fichas está en [docs/portfolio.md](docs/portfolio.md).

@@ -5,17 +5,20 @@ import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { ProposalScreenLink } from "@/components/vnt-proposal/screen-transition";
 import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { shuffleClips, startClipSequence } from "./audiovisual-playback";
 import {
   afterLayerPaint,
-  allowPosterPreview,
   type Category,
+  type CategoryPlayback,
   categories,
+  categoryVisual,
+  mediaPreferences,
+  startCategoryTimeout,
 } from "./audiovisual-transition";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
-// Keep MP4 sources out of the initial HTML until the preference is known.
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState<boolean | null>(null);
   useEffect(() => {
@@ -26,6 +29,30 @@ function useMediaQuery(query: string) {
     return () => media.removeEventListener("change", update);
   }, [query]);
   return matches;
+}
+
+// Keep MP4 sources out of the initial HTML until both preferences are known.
+function useVideoPreferences() {
+  const [preferences, setPreferences] = useState<ReturnType<
+    typeof mediaPreferences
+  > | null>(null);
+  useEffect(() => {
+    const motion = window.matchMedia(reducedMotionQuery);
+    const connection = (
+      navigator as Navigator & {
+        connection?: EventTarget & { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    const update = () => setPreferences(mediaPreferences(motion.matches, connection));
+    update();
+    motion.addEventListener("change", update);
+    connection?.addEventListener("change", update);
+    return () => {
+      motion.removeEventListener("change", update);
+      connection?.removeEventListener("change", update);
+    };
+  }, []);
+  return preferences;
 }
 
 function CoverVideo({ file, onPlaying }: { file: string; onPlaying: () => void }) {
@@ -46,7 +73,7 @@ function CoverVideo({ file, onPlaying }: { file: string; onPlaying: () => void }
       loop
       playsInline
       disablePictureInPicture
-      preload="auto"
+      preload="none"
       poster={`/audiovisual-media/${file}.jpg`}
       onPlaying={onPlaying}
       src={`/audiovisual-media/${file}.mp4`}
@@ -57,13 +84,13 @@ function CoverVideo({ file, onPlaying }: { file: string; onPlaying: () => void }
 export function AudiovisualIntro({ locale }: { locale: Locale }) {
   const es = locale === "es";
   const [ready, setReady] = useState(false);
-  const reduceMotion = useMediaQuery(reducedMotionQuery);
+  const autoplay = useVideoPreferences()?.autoplay ?? null;
   const mobile = useMediaQuery("(max-width: 800px) and (orientation: portrait)");
   const hero = mobile ? "porsche-caliper-mobile" : "audi-loop-original-1080";
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (reduceMotion) setReady(true);
-  }, [reduceMotion]);
+    if (autoplay === false) setReady(true);
+  }, [autoplay]);
   useEffect(() => {
     const fallback = setTimeout(() => setReady(true), 1800);
     return () => {
@@ -72,9 +99,15 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
     };
   }, []);
   return (
-    <section className="av-intro" data-av-ready={ready}>
+    <main
+      id="contenido"
+      tabIndex={-1}
+      className="av-intro"
+      data-av-ready={ready}
+      onFocus={() => setReady(true)}
+    >
       <div className="av-film" aria-hidden="true">
-        {reduceMotion === false && mobile !== null && (
+        {autoplay === true && mobile !== null && (
           <CoverVideo
             key={hero}
             file={hero}
@@ -88,7 +121,7 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
       </div>
       <div className="av-scrim" aria-hidden="true" />
       <div className="av-intro-grid vp-bound">
-        <div className="av-intro-copy" inert={!ready}>
+        <div className="av-intro-copy" inert={autoplay === true && !ready}>
           <h1 data-vp-page-piece={ready ? "arrived" : "waiting"}>
             {es ? (
               <>
@@ -127,11 +160,11 @@ export function AudiovisualIntro({ locale }: { locale: Locale }) {
           </ProposalScreenLink>
         </div>
       </div>
-    </section>
+    </main>
   );
 }
 
-const approvedClips: Record<Category, string[]> = {
+const approvedClips = {
   automotriz: [
     "mustang-01",
     "mustang-02",
@@ -156,7 +189,7 @@ const approvedClips: Record<Category, string[]> = {
     "studio-01",
     "studio-02",
   ],
-};
+} satisfies Record<Category, (keyof Dictionary["audiovisual"]["clips"])[]>;
 
 // Horizontal framing within the small amount cropped from a 9:16 source.
 const focalPoints: Record<string, string> = {
@@ -185,6 +218,7 @@ function orderFor(category: Category) {
 
 export function CategoryVideo({
   category,
+  clips,
   title,
   base,
   onCommit,
@@ -192,127 +226,152 @@ export function CategoryVideo({
 }: {
   category: Category;
   title: string;
+  clips: Record<string, string>;
   base: Category;
   onCommit: (category: Category) => void;
   onPlaybackChange: (playing: Category | null) => void;
 }) {
-  const reduced = useMediaQuery(reducedMotionQuery);
+  const preferences = useVideoPreferences();
   const [preview, setPreview] = useState<Category | null>(null);
 
   useEffect(() => {
-    if (category === preview) setPreview(null);
-  }, [category, preview]);
+    if (category === preview || preferences?.preview === false) setPreview(null);
+  }, [category, preferences?.preview, preview]);
 
   // Keep the base mounted and opaque until the destination covers it.
   return (
-    <div
+    <figure
       className="av-category-video"
-      role="img"
       aria-label={title}
-      data-pending={reduced === null}
+      data-pending={preferences === null}
     >
       {categories.map((key) =>
-        key === base || key === category || key === preview ? (
+        key === base || key === category || (preferences?.preview && key === preview) ? (
           <CategoryLayer
             key={key}
             category={key}
+            clips={clips}
             base={key === base}
             selected={key === category}
-            reduced={reduced}
+            autoplay={preferences?.autoplay ?? null}
+            previewAllowed={preferences?.preview ?? false}
             onPlaybackChange={onPlaybackChange}
             onPreview={setPreview}
             onCommit={onCommit}
           />
         ) : null,
       )}
-    </div>
+    </figure>
   );
 }
 
 function CategoryLayer({
   category,
+  clips,
   base,
   selected,
-  reduced,
+  autoplay,
+  previewAllowed,
   onPlaybackChange,
   onPreview,
   onCommit,
 }: {
   category: Category;
+  clips: Record<string, string>;
   base: boolean;
   selected: boolean;
-  reduced: boolean | null;
+  autoplay: boolean | null;
+  previewAllowed: boolean;
   onPlaybackChange: (playing: Category | null) => void;
   onPreview: (category: Category | null) => void;
   onCommit: (category: Category) => void;
 }) {
   const [order, setOrder] = useState<string[] | null>(null);
   const layer = useRef<HTMLDivElement>(null);
-  const [posterReady, setPosterReady] = useState<string | null>(null);
-  const [posterFailed, setPosterFailed] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  const [posters, setPosters] = useState<Record<string, "ready" | "failed">>({});
+  const [playback, setPlayback] = useState<CategoryPlayback>("pending");
+  const [timedOut, setTimedOut] = useState(false);
   const live = base || selected;
-  const playlist = reduced === false ? order : null;
+  const playlist = autoplay ? order : null;
   const [first, second] = approvedClips[category];
   const opener = playlist?.[0] ?? first;
   const backup = opener === first ? second : first;
-  const poster = posterFailed && live ? backup : opener;
-  const ready = posterReady === poster || (!!playlist && playing);
+  const poster = posters[opener] === "failed" && live ? backup : opener;
+  const posterReady = posters[poster] === "ready";
+  const playing = !!playlist && playback === "playing";
+  const visual = categoryVisual({
+    posterReady,
+    postersFailed: posters[opener] === "failed" && posters[backup] === "failed",
+    playback: autoplay === false ? "unavailable" : playlist ? playback : "pending",
+    timedOut,
+  });
+  const show = selected && visual !== "pending";
+  const shouldPreview =
+    base && selected && previewAllowed && (autoplay ? playing : posterReady);
 
   useEffect(() => {
-    if (reduced === false && !order) setOrder(orderFor(category));
-  }, [category, order, reduced]);
+    if (autoplay && !order) setOrder(orderFor(category));
+  }, [autoplay, category, order]);
 
   useEffect(() => {
-    if (selected) onPlaybackChange(playlist && playing ? category : null);
-  }, [category, onPlaybackChange, selected, playlist, playing]);
+    if (selected) onPlaybackChange(playing ? category : null);
+  }, [category, onPlaybackChange, playing, selected]);
 
   useEffect(() => {
-    if (!base || !selected || !(reduced ? ready : playing)) return;
-    const network = (
-      navigator as Navigator & {
-        connection?: { saveData?: boolean; effectiveType?: string };
-      }
-    ).connection;
-    if (!allowPosterPreview(network)) return;
+    if (!shouldPreview) return;
     // Only prepare a single low-priority still once the visible clip is running.
     const timer = setTimeout(() => {
       onPreview(category === "automotriz" ? "producto" : "automotriz");
     }, 400);
     return () => clearTimeout(timer);
-  }, [base, category, onPreview, playing, ready, reduced, selected]);
+  }, [category, onPreview, shouldPreview]);
 
   useEffect(() => {
-    if (base || !selected || !ready || !layer.current) return;
+    if (!selected) {
+      setTimedOut(false);
+      return;
+    }
+    if (!base) return startCategoryTimeout(() => setTimedOut(true));
+  }, [base, selected]);
+
+  useEffect(() => {
+    if (base || !show || !layer.current) return;
     return afterLayerPaint(layer.current, () => onCommit(category));
-  }, [base, category, onCommit, ready, selected]);
+  }, [base, category, onCommit, show]);
 
   return (
     <div
       className="av-layer"
       ref={layer}
+      aria-hidden={!base}
       data-base={base}
-      data-show={selected && ready}
-      data-poster-ready={posterReady === poster}
+      data-show={show}
+      data-empty={visual === "fallback"}
+      data-poster-ready={posterReady}
     >
-      {(reduced !== false || order) && (
+      {(autoplay !== true || order) && posters[poster] !== "failed" && (
         <Image
           key={poster}
           src={`/audiovisual-media/${poster}.jpg`}
-          alt=""
+          alt={playing || visual === "fallback" ? "" : clips[poster]}
           className="av-original-clip"
           style={framing(poster)}
           fill
           unoptimized
           decoding="sync"
-          loading={reduced === null ? "lazy" : "eager"}
+          loading={autoplay === null ? "lazy" : "eager"}
           fetchPriority={live ? "auto" : "low"}
-          onLoad={() => setPosterReady(poster)}
-          onError={() => setPosterFailed(true)}
+          onLoad={() => setPosters((current) => ({ ...current, [poster]: "ready" }))}
+          onError={() => setPosters((current) => ({ ...current, [poster]: "failed" }))}
         />
       )}
       {playlist && live && (
-        <RotatingVideos category={category} files={playlist} onPlaying={setPlaying} />
+        <RotatingVideos
+          category={category}
+          files={playlist}
+          clips={clips}
+          onPlayback={setPlayback}
+        />
       )}
     </div>
   );
@@ -320,12 +379,14 @@ function CategoryLayer({
 
 function RotatingVideos({
   files,
+  clips,
   category,
-  onPlaying,
+  onPlayback,
 }: {
   files: string[];
+  clips: Record<string, string>;
   category: Category;
-  onPlaying: (playing: boolean) => void;
+  onPlayback: (playback: CategoryPlayback) => void;
 }) {
   const videos = useRef<HTMLVideoElement[]>([]);
   const [active, setActive] = useState<number | null>(null);
@@ -333,7 +394,7 @@ function RotatingVideos({
     let first = true;
     const stop = startClipSequence(videos.current, (index) => {
       setActive(index);
-      onPlaying(index !== null);
+      onPlayback(index === null ? "unavailable" : "playing");
       if (index === null || !first) return;
       first = false;
       try {
@@ -344,12 +405,13 @@ function RotatingVideos({
     });
     return () => {
       stop();
-      onPlaying(false);
+      onPlayback("pending");
     };
-  }, [files, category, onPlaying]);
+  }, [files, category, onPlayback]);
 
   return (
     <>
+      {active !== null && <span className="sr-only">{clips[files[active]]}</span>}
       {files.map((file, index) => (
         <video
           key={file}
@@ -372,7 +434,7 @@ function RotatingVideos({
           disablePictureInPicture
           disableRemotePlayback
           preload={
-            index === (active ?? 0) || index === ((active ?? 0) + 1) % files.length
+            active !== null && (index === active || index === (active + 1) % files.length)
               ? "auto"
               : "none"
           }

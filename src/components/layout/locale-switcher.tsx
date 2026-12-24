@@ -9,7 +9,15 @@ import { cn } from "@/lib/utils";
  * Mantiene la ruta y sólo cambia el prefijo de idioma:
  * /es/proyectos/foo -> /en/proyectos/foo
  */
-export function LocaleSwitcher({ current, label }: { current: Locale; label: string }) {
+export function LocaleSwitcher({
+  current,
+  label,
+  path,
+}: {
+  current: Locale;
+  label: string;
+  path?: string;
+}) {
   const pathname = usePathname();
 
   // Es un <nav> propio, no un <div>: cambiar de idioma es navegación, y así
@@ -20,7 +28,7 @@ export function LocaleSwitcher({ current, label }: { current: Locale; label: str
         <span key={locale} className="flex items-center">
           {index > 0 ? <span className="hidden text-line sm:inline">/</span> : null}
           <Link
-            href={switchLocalePath(pathname, locale)}
+            href={switchLocalePath(path ?? pathname, locale)}
             hrefLang={locale}
             aria-current={locale === current ? "true" : undefined}
             className={cn(

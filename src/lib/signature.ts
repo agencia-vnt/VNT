@@ -33,6 +33,10 @@ export type SignatureDependencies = {
   onError?: (operation: "lookup" | "access" | "arrival") => void;
 };
 
+type SignatureRedirectDependencies = SignatureDependencies & {
+  isPublishedProject: (slug: string, locale: string) => Promise<boolean>;
+};
+
 export function signatureHeaders(): Headers {
   return new Headers({
     "Cache-Control": "private, no-store, max-age=0",
@@ -145,22 +149,28 @@ function scheduleMetric(
 export async function signatureRedirect(
   request: Request,
   id: string,
-  deps: SignatureDependencies,
+  deps: SignatureRedirectDependencies,
 ): Promise<Response> {
   const headers = signatureHeaders();
   if (!idPattern.test(id)) return new Response(null, { status: 404, headers });
-  let destination: SignatureDestination | null;
+  let destination: SignatureDestination;
+  let configured: URL | null;
   try {
-    destination = await deps.resolve(id);
+    const stored = await deps.resolve(id);
+    if (!stored) return new Response(null, { status: 404, headers });
+    destination = stored;
+    configured = allowedSignatureDestination(destination.destination_url);
+    if (configured?.origin === SIGNATURE_ORIGIN) {
+      const [, locale, , slug] = configured.pathname.split("/");
+      if (slug && !(await deps.isPublishedProject(slug, locale))) configured = null;
+    }
   } catch {
     deps.onError?.("lookup");
     headers.set("Location", SIGNATURE_FALLBACK);
     headers.set("X-VNT-Signature", "unavailable");
     return new Response(null, { status: 307, headers });
   }
-  if (!destination) return new Response(null, { status: 404, headers });
 
-  const configured = allowedSignatureDestination(destination.destination_url);
   const target = configured ?? new URL(SIGNATURE_FALLBACK);
   const mode = request.headers.get("sec-fetch-mode");
   const eligible =

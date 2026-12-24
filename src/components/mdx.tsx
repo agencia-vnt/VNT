@@ -1,6 +1,7 @@
 import type { MDXComponents } from "mdx/types";
 import Image from "next/image";
 import type { ComponentProps } from "react";
+import { hostGroteskItalic } from "@/app/fonts";
 import { cn } from "@/lib/utils";
 
 /**
@@ -134,6 +135,9 @@ export const mdxComponents: MDXComponents = {
     />
   ),
   hr: () => <hr className="my-14 border-line" />,
+  em: ({ className, ...props }: ComponentProps<"em">) => (
+    <em className={cn(hostGroteskItalic.className, className)} {...props} />
+  ),
   strong: ({ className, ...props }: ComponentProps<"strong">) => (
     <strong className={cn("font-semibold text-blanco", className)} {...props} />
   ),

@@ -10,9 +10,10 @@ import { siteConfig } from "@/site.config";
 type HeaderProps = {
   locale: Locale;
   dict: Dictionary;
+  localePath?: string;
 };
 
-export function Header({ locale, dict }: HeaderProps) {
+export function Header({ locale, dict, localePath }: HeaderProps) {
   // Los segmentos de URL quedan en español en los dos idiomas a propósito:
   // mantiene los links estables si algún día se agregan más idiomas.
   const links = [
@@ -54,11 +55,11 @@ export function Header({ locale, dict }: HeaderProps) {
             ))}
           </nav>
 
-          <LocaleSwitcher current={locale} label={dict.nav.language} />
+          <LocaleSwitcher current={locale} label={dict.nav.language} path={localePath} />
         </div>
 
         <MobileNav links={links} menuLabel={dict.nav.menu}>
-          <LocaleSwitcher current={locale} label={dict.nav.language} />
+          <LocaleSwitcher current={locale} label={dict.nav.language} path={localePath} />
         </MobileNav>
       </Container>
     </header>
